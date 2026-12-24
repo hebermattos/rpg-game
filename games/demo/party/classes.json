@@ -32,6 +32,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_sword"
     }
   },
   {
@@ -67,6 +70,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_sword"
     }
   },
   {
@@ -102,6 +108,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_axe"
     }
   },
   {
@@ -137,6 +146,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_dagger"
     }
   },
   {
@@ -172,6 +184,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_bow"
     }
   },
   {
@@ -210,6 +225,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_staff"
     }
   },
   {
@@ -245,6 +263,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_mace"
     }
   },
   {
@@ -283,6 +304,9 @@
         "amount": 1,
         "interval": 3
       }
+    },
+    "starting_equipment": {
+      "main_hand": "training_lute"
     }
   }
 ]

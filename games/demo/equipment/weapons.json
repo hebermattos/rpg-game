@@ -681,5 +681,132 @@
       "magic": 16,
       "agility": 12
     }
+  },
+  {
+    "id": "training_sword",
+    "name": "Training Sword",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_axe",
+    "name": "Training Axe",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "berserker"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_dagger",
+    "name": "Training Dagger",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_bow",
+    "name": "Training Bow",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_staff",
+    "name": "Training Staff",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_mace",
+    "name": "Training Mace",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
+  },
+  {
+    "id": "training_lute",
+    "name": "Training Lute",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "starter",
+    "price": 0,
+    "sell_price": 0,
+    "modifiers": {
+      "strength": 0
+    }
   }
 ]

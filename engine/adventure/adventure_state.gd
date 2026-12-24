@@ -2,6 +2,7 @@ extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
+const Equipment = preload("res://engine/party/equipment.gd")
 const Progression = preload("res://engine/party/progression.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
 const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
@@ -16,7 +17,7 @@ var gold := 0
 var healer: Dictionary = {}
 var shop: Dictionary = {}
 var shop_member := -1
-var equipment = preload("res://engine/party/equipment.gd").new()
+var equipment = Equipment.new()
 var battle: RefCounted
 var encounter_key := ""
 var random_encounters := EncounterTable.new()
@@ -33,6 +34,22 @@ static func tile_in(rows: Array, at: Vector2i) -> String:
 
 static func validate_config(data: Dictionary, party: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
+	var loadout_service := Equipment.new()
+	var items: Array = []
+	for group: Array in data.get("equipment_catalogs", []):
+		items.append_array(group)
+	if not loadout_service.setup(items):
+		errors.append("Adventure: duplicate equipment ID")
+	for job: Dictionary in party.classes:
+		var member := {"class_id": job.id, "attributes": job.attributes, "level": 1}
+		var loadout: Dictionary = job.get("starting_equipment", {})
+		for slot: String in loadout:
+			var id: String = loadout[slot]
+			if not loadout_service.can_equip(member, slot, id):
+				errors.append("Adventure: invalid starting equipment %s for %s" % [id, job.id])
+				continue
+			loadout_service.add(id)
+			loadout_service.equip(member, slot, id)
 	var map_index: Dictionary = {}
 	var enemy_index: Dictionary = {}
 	var attribute_ids: Dictionary = {}
@@ -138,7 +155,13 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	gold = int(config.starting_gold)
 	members = party.duplicate(true)
 	for member: Dictionary in members:
-		member.max_hp = maxi(1, int(member.attributes[config.vitality_attribute]) * int(config.hp_per_vitality))
+		member.equipment = {}
+		for slot: String in member.get("starting_equipment", {}):
+			var id: String = member.starting_equipment[slot]
+			if equipment.can_equip(member, slot, id):
+				equipment.add(id)
+				equipment.equip(member, slot, id)
+		member.max_hp = maxi(1, int(equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
 		member.hp = member.max_hp
 		if config.has("mana"):
 			member.max_mp = _mana_max(member)

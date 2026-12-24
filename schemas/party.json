@@ -145,6 +145,14 @@
                 }
               }
             }
+          },
+          "starting_equipment": {
+            "type": "object",
+            "maxProperties": 6,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
           }
         }
       }

@@ -30,6 +30,11 @@ func _initialize() -> void:
 	var state := Adventure.new()
 	state.setup(config, roster.snapshot())
 	check(state.map_id == "village" and state.members.size() == 4, "village start")
+	for member: Dictionary in state.members:
+		check(member.equipment.main_hand == member.starting_equipment.main_hand, "Starting weapon equipped")
+	var invalid_party: Dictionary = loaded.data.modules.party.duplicate(true)
+	invalid_party.classes[0].starting_equipment.main_hand = "missing"
+	check(not Adventure.validate_config(config, invalid_party).is_empty(), "Unknown starter equipment rejected")
 	check(state.gold == int(config.starting_gold) and state.members[0].hp == 45, "initial HP and gold")
 	for route: Array in [[Vector2i.LEFT, 4], [Vector2i.RIGHT, 8], [Vector2i.DOWN, 2]]:
 		state.setup(config, roster.snapshot())
@@ -144,7 +149,7 @@ func _initialize() -> void:
 		check(not state.buy_equipment(item_id, "main_hand") and state.gold == price * 2, "Purchase requires character selection")
 		check(state.select_shop_member(0), "Select shop character")
 		var preview: Dictionary = state.equipment.comparison(state.members[0], "main_hand", item_id)
-		check(preview.compatible and preview.current.is_empty(), "Preview empty equipment slot")
+		check(preview.compatible and preview.current.id == state.members[0].starting_equipment.main_hand, "Preview starting equipment slot")
 		check(state.buy_equipment(item_id, "main_hand") and state.gold == price, "Purchase deducts gold")
 		check(state.members[0].equipment.main_hand == item_id, "Purchase equips selected character")
 		preview = state.equipment.comparison(state.members[0], "main_hand", item_id)
