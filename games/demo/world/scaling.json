@@ -1,0 +1,7 @@
+{
+  "enemy_hp": 0.2,
+  "enemy_attack": 0.12,
+  "enemy_defense": 0.15,
+  "enemy_gold": 0.2,
+  "enemy_xp": 0.25
+}

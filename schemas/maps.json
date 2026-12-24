@@ -341,6 +341,9 @@
                 "type": "string"
               },
               "uniqueItems": true
+            },
+            "automatic_stock": {
+              "type": "boolean"
             }
           }
         }
