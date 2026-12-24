@@ -45,16 +45,37 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 		var list := VBoxContainer.new()
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(list)
-		for id: String in state.shop.stock:
-			if not state.equipment.catalog.has(id):
-				continue
-			var item: Dictionary = state.equipment.catalog[id]
-			var button := Button.new()
-			button.text = "Buy %s - %d G" % [item.name, int(item.price)]
-			button.disabled = state.gold < int(item.price)
-			button.custom_minimum_size.y = 42
-			button.pressed.connect(shop_action.bind("buy", id))
-			list.add_child(button)
+		var selector := OptionButton.new()
+		selector.add_item("Select character")
+		selector.set_item_disabled(0, true)
+		for index in state.members.size():
+			var member: Dictionary = state.members[index]
+			selector.add_item("%d. %s (Lv %d)" % [index + 1, member.class_name, int(member.level)])
+		selector.select(state.shop_member + 1)
+		selector.item_selected.connect(func(index: int) -> void: shop_action.call("select_member", str(index - 1)))
+		list.add_child(selector)
+		if state.shop_member >= 0:
+			var member: Dictionary = state.members[state.shop_member]
+			for id: String in state.shop.stock:
+				if not state.equipment.catalog.has(id):
+					continue
+				var item: Dictionary = state.equipment.catalog[id]
+				var slots: Array = ["accessory_1", "accessory_2"] if item.slot == "accessory" else [item.slot]
+				for slot: String in slots:
+					var preview: Dictionary = state.equipment.comparison(member, slot, id)
+					var label := Label.new()
+					var current: Dictionary = preview.current
+					label.text = "%s: %s -> %s" % [slot, current.get("name", "Empty"), item.name]
+					for attribute: String in preview.delta:
+						label.text += "\n%s: %d -> %d (%+d)" % [attribute, int(current.get("modifiers", {}).get(attribute, 0)), int(item.modifiers.get(attribute, 0)), int(preview.delta[attribute])]
+					label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					list.add_child(label)
+					var button := Button.new()
+					button.text = "Buy and equip - %d G" % int(item.price) if preview.compatible else "Incompatible (class, level or slot)"
+					button.disabled = not preview.compatible or state.gold < int(item.price)
+					button.custom_minimum_size.y = 42
+					button.pressed.connect(shop_action.bind("buy", id + ":" + slot))
+					list.add_child(button)
 		for id: String in state.equipment.inventory:
 			if int(state.equipment.inventory[id]) <= 0:
 				continue
