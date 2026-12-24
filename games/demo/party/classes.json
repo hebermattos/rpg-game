@@ -16,8 +16,22 @@
     },
     "growth": {
       "strength": 2,
-      "vitality": 1,
-      "defense": 1
+      "defense": 1,
+      "vitality": 1
+    },
+    "periodic_growth": {
+      "agility": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      },
+      "spirit": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -37,8 +51,22 @@
     },
     "growth": {
       "defense": 2,
-      "vitality": 1,
-      "spirit": 1
+      "spirit": 1,
+      "vitality": 1
+    },
+    "periodic_growth": {
+      "strength": {
+        "amount": 1,
+        "interval": 3
+      },
+      "agility": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -58,7 +86,22 @@
     },
     "growth": {
       "strength": 2,
-      "vitality": 1
+      "vitality": 1,
+      "agility": 1
+    },
+    "periodic_growth": {
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      },
+      "spirit": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -78,7 +121,22 @@
     },
     "growth": {
       "agility": 2,
-      "strength": 1
+      "strength": 1,
+      "vitality": 1
+    },
+    "periodic_growth": {
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      },
+      "spirit": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -97,8 +155,23 @@
       "$file": "skills/archer.json"
     },
     "growth": {
-      "agility": 2,
-      "strength": 1
+      "strength": 2,
+      "agility": 1,
+      "vitality": 1
+    },
+    "periodic_growth": {
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      },
+      "spirit": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -119,6 +192,24 @@
     "growth": {
       "magic": 2,
       "spirit": 1
+    },
+    "periodic_growth": {
+      "strength": {
+        "amount": 1,
+        "interval": 3
+      },
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "agility": {
+        "amount": 1,
+        "interval": 3
+      },
+      "vitality": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -140,6 +231,20 @@
       "spirit": 2,
       "magic": 1,
       "vitality": 1
+    },
+    "periodic_growth": {
+      "strength": {
+        "amount": 1,
+        "interval": 3
+      },
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "agility": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   },
   {
@@ -160,6 +265,24 @@
     "growth": {
       "spirit": 2,
       "agility": 1
+    },
+    "periodic_growth": {
+      "strength": {
+        "amount": 1,
+        "interval": 3
+      },
+      "defense": {
+        "amount": 1,
+        "interval": 3
+      },
+      "magic": {
+        "amount": 1,
+        "interval": 3
+      },
+      "vitality": {
+        "amount": 1,
+        "interval": 3
+      }
     }
   }
 ]
