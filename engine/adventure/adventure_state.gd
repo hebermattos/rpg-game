@@ -158,7 +158,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 
 func _mana_max(member: Dictionary) -> int:
 	var rule: Dictionary = config.mana
-	return int(rule.base) + int(member.attributes[rule.attribute]) * int(rule.per_attribute) + (int(member.get("level", 1)) - 1) * int(rule.per_level)
+	return maxi(0, int(rule.base) + int(equipment.effective_attributes(member)[rule.attribute]) * int(rule.per_attribute) + (int(member.get("level", 1)) - 1) * int(rule.per_level) + int(equipment.modifiers(member).get("max_mp", 0)))
 
 func current_map() -> Dictionary:
 	return maps[map_id]
@@ -219,7 +219,7 @@ func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
 	if not enemies.has(enemy_id):
 		return
 	battle = TurnBattle.new()
-	battle.setup(members, ZoneRules.scaled_enemy(enemies[enemy_id], zone_level(), config.get("zone_scaling", {})), config, catalog)
+	battle.setup(members, ZoneRules.scaled_enemy(enemies[enemy_id], zone_level(), config.get("zone_scaling", {})), config, catalog, equipment)
 	encounter_key = fixed_key
 	message = battle.message
 	if battle.outcome == "defeat":
@@ -267,7 +267,7 @@ func combat_action(command: String) -> bool:
 		var progression_message := ""
 		for member: Dictionary in members:
 			var previous_xp := int(member.get("xp", 0))
-			var levels := Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality))
+			var levels := Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality), int(equipment.modifiers(member).get(config.vitality_attribute, 0)))
 			if int(member.get("xp", 0)) > previous_xp:
 				progression_message += catalog.text("xp_reward", [member.class_name, int(member.xp) - previous_xp])
 			if levels > 0:
@@ -307,6 +307,7 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 	if not equipment.equip(member, slot, id):
 		equipment.inventory[id] = int(equipment.inventory[id]) - 1
 		return false
+	_refresh_equipment_resources(member)
 	gold -= int(item.price)
 	message = "Purchased %s" % item.name
 	return true
@@ -326,3 +327,14 @@ func close_shop() -> void:
 
 func zone_level() -> int:
 	return ZoneRules.level_for(config, map_id)
+
+func _refresh_equipment_resources(member: Dictionary) -> void:
+	var old_hp := int(member.max_hp)
+	var new_hp := maxi(1, int(equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
+	member.max_hp = new_hp
+	if int(member.hp) > 0:
+		member.hp = clampi(int(member.hp) + new_hp - old_hp, 1, new_hp)
+	if config.has("mana"):
+		var old_mp := int(member.max_mp)
+		member.max_mp = _mana_max(member)
+		member.mp = clampi(int(member.mp) + int(member.max_mp) - old_mp, 0, int(member.max_mp))
