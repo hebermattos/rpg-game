@@ -8,3 +8,7 @@ The two accessory slots accept the same item category. Duplicate accessories req
 Effective attributes are calculated on demand. Direct maximum MP modifiers are exposed separately through modifiers().
 This foundation does not yet wire the catalog into adventure loading, combat, HP/MP recalculation, shops, or the user interface.
 Prices and bonuses are provisional.
+
+## Exploration equipment menu
+
+Open Equipment during exploration to select a party member, inspect effective attributes, compare compatible inventory items, equip or unequip them. Removed equipment returns to shared inventory. Changes recalculate HP and MP limits. Equipment changes are blocked during battles, shops and clinic interactions.

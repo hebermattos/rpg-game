@@ -1,0 +1,58 @@
+extends Control
+
+func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> void:
+	var scroll := ScrollContainer.new()
+	ui.place(scroll, "clinic_list")
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var selector := OptionButton.new()
+	for i in state.members.size():
+		selector.add_item("%d. %s" % [i + 1, state.members[i].class_name])
+	selector.select(index)
+	selector.item_selected.connect(func(i: int) -> void: action.call("select", "", str(i)))
+	list.add_child(selector)
+	var member: Dictionary = state.members[index]
+	var attributes: Dictionary = state.equipment.effective_attributes(member)
+	for attribute: String in attributes:
+		_label(list, "%s: %d -> %d" % [attribute, int(member.attributes[attribute]), int(attributes[attribute])])
+	for slot: String in state.equipment.SLOTS:
+		var current: String = member.equipment.get(slot, "")
+		_label(list, "%s: %s" % [slot, state.equipment.catalog.get(current, {}).get("name", "Empty")])
+		if not current.is_empty():
+			_button(list, "Unequip", action.bind("unequip", slot, ""))
+		for id: String in state.equipment.inventory:
+			var quantity := int(state.equipment.inventory[id])
+			if quantity <= 0 or not state.equipment.can_equip(member, slot, id):
+				continue
+			var preview: Dictionary = state.equipment.comparison(member, slot, id)
+			var item: Dictionary = state.equipment.catalog[id]
+			var description := "%s x%d" % [item.name, quantity]
+			for attribute: String in preview.delta:
+				description += " | %s %+d" % [attribute, int(preview.delta[attribute])]
+			_label(list, description)
+			_button(list, "Equip", action.bind("equip", slot, id))
+	_label(list, "Shared inventory")
+	for id: String in state.equipment.inventory:
+		if int(state.equipment.inventory[id]) > 0:
+			_label(list, "%s x%d" % [state.equipment.catalog[id].name, int(state.equipment.inventory[id])])
+	var close := Button.new()
+	close.text = "Close"
+	ui.place(close, "clinic_leave")
+	close.pressed.connect(action.bind("close", "", ""))
+	add_child(close)
+
+func _label(parent: Control, value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)
+
+func _button(parent: Control, value: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = value
+	button.custom_minimum_size.y = 42
+	button.pressed.connect(action)
+	parent.add_child(button)

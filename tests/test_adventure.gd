@@ -171,6 +171,13 @@ func _initialize() -> void:
 	equipped_battle.setup(state.members, config.enemies[0], config, null, state.equipment)
 	var enemy_hp_before := equipped_battle.enemy_hp
 	check(equipped_battle.act("attack") and enemy_hp_before - equipped_battle.enemy_hp == base_strength + 10 - int(config.enemies[0].defense), "Equipment increases attack damage")
+	state.setup(config, roster.snapshot())
+	var starter: String = state.members[0].equipment.main_hand
+	check(state.unequip_inventory(0, "main_hand"), "Unequip outside shop")
+	check(int(state.equipment.inventory.get(starter, 0)) == 1, "Unequipped item enters shared inventory")
+	check(state.equip_inventory(0, "main_hand", starter), "Equip from shared inventory")
+	check(int(state.equipment.inventory.get(starter, 0)) == 0, "Equipping consumes inventory item")
+	check(not state.equip_inventory(0, "main_hand", starter), "Cannot duplicate equipped item")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

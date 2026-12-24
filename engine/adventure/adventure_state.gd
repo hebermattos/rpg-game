@@ -361,3 +361,24 @@ func _refresh_equipment_resources(member: Dictionary) -> void:
 		var old_mp := int(member.max_mp)
 		member.max_mp = _mana_max(member)
 		member.mp = clampi(int(member.mp) + int(member.max_mp) - old_mp, 0, int(member.max_mp))
+
+func can_manage_equipment() -> bool:
+	return battle == null and not game_over and healer.is_empty() and shop.is_empty()
+
+func equip_inventory(member_index: int, slot: String, id: String) -> bool:
+	if not can_manage_equipment() or member_index < 0 or member_index >= members.size():
+		return false
+	var member: Dictionary = members[member_index]
+	if not equipment.equip(member, slot, id):
+		return false
+	_refresh_equipment_resources(member)
+	return true
+
+func unequip_inventory(member_index: int, slot: String) -> bool:
+	if not can_manage_equipment() or member_index < 0 or member_index >= members.size():
+		return false
+	var member: Dictionary = members[member_index]
+	if not equipment.unequip(member, slot):
+		return false
+	_refresh_equipment_resources(member)
+	return true

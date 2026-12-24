@@ -50,8 +50,7 @@ Prioritize Android while preserving desktop portability. Work entirely offline; 
 
 ## Git workflow
 
-- Create a feature or documentation branch from `main` for each change.
-- Open a pull request targeting `main` and merge it when the requested changes are ready and the repository permits the merge.
+- Commit changes directly to `main` without opening pull requests. Prefer atomic commits and respect repository protections.
 - Run relevant local tests where available. Do not poll, inspect, rerun, or wait for GitHub Actions executions as part of routine implementation or merge work unless explicitly requested.
 - Automatic CI runs tests only on pushes to `main`; Android APK generation remains a separate manually dispatched workflow. Do not trigger it unless explicitly requested.
 - Report any merge blocker instead of bypassing repository protections.

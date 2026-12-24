@@ -37,6 +37,8 @@ var status: Label
 var roster: Label
 var controls: Control
 var panel: Control
+var equipment_member := -1
+const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
 
 func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null) -> void:
 	if settings != null:
@@ -81,6 +83,8 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	_direction_button("←", "left", Vector2i.LEFT)
 	_direction_button("↓", "down", Vector2i.DOWN)
 	_direction_button("→", "right", Vector2i.RIGHT)
+	var equipment_button := _button(controls, "Equipment", ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, _open_equipment)
+	equipment_button.position = ui.rect("roster").end - Vector2(equipment_button.size.x, 0)
 	fade_overlay = ColorRect.new()
 	fade_overlay.color = ui.color("fade")
 	fade_overlay.color.a = 0
@@ -207,7 +211,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
-	if suspended or presentation_battle != null:
+	if suspended or presentation_battle != null or equipment_member >= 0:
 		return
 	facing = direction
 	var old_map := state.map_id
@@ -313,10 +317,16 @@ func _refresh() -> void:
 		remove_child(panel)
 		panel.queue_free()
 		panel = null
-	var modal := (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
+	var modal := equipment_member >= 0 or (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
 	controls.visible = not modal
 	map_canvas.visible = not modal
-	if modal:
+	if equipment_member >= 0:
+		_stop_repeat()
+		header.text = "Equipment"
+		panel = EquipmentPanel.new()
+		add_child(panel)
+		panel.setup(state, ui, equipment_member, _equipment_action)
+	elif modal:
 		_stop_repeat()
 		panel = AdventurePanel.new()
 		add_child(panel)
@@ -386,4 +396,20 @@ func _shop_action(action: String, id: String) -> void:
 				state.buy_equipment(parts[0], parts[1])
 		"sell": state.sell_equipment(id)
 		"leave": state.close_shop()
+	_refresh()
+
+func _open_equipment() -> void:
+	if suspended or presentation_battle != null or not state.can_manage_equipment() or state.equipment.catalog.is_empty():
+		return
+	equipment_member = 0
+	_refresh()
+
+func _equipment_action(action: String, slot: String, id: String) -> void:
+	if suspended or equipment_member < 0:
+		return
+	match action:
+		"close": equipment_member = -1
+		"select": equipment_member = clampi(int(id), 0, state.members.size() - 1)
+		"equip": state.equip_inventory(equipment_member, slot, id)
+		"unequip": state.unequip_inventory(equipment_member, slot)
 	_refresh()
