@@ -1,64 +1,122 @@
 [
   {
-    "id": "taunt",
-    "name": "Taunt"
-  },
-  {
     "id": "heavy_strike",
     "name": "Heavy Strike",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
       "bonus": 4,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
   },
   {
-    "id": "guard",
-    "name": "Guard"
-  },
-  {
     "id": "warrior_mastery_5",
-    "name": "Power Strike I",
+    "name": "Shield Bash",
     "required_level": 5,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 6,
-      "uses": 2
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "warrior_mastery_10",
-    "name": "Power Strike II",
+    "id": "warrior_skill_3",
+    "name": "Power Slash",
     "required_level": 10,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "warrior_mastery_15",
-    "name": "Power Strike III",
+    "id": "warrior_skill_4",
+    "name": "Cleave",
     "required_level": 15,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 14,
-      "uses": 2
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "warrior_mastery_20",
-    "name": "Power Strike IV",
+    "id": "warrior_skill_5",
+    "name": "Iron Strike",
     "required_level": 20,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "warrior_skill_6",
+    "name": "Heroic Blow",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "warrior_skill_7",
+    "name": "Armor Break",
+    "required_level": 30,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "warrior_skill_8",
+    "name": "Blade Storm",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "warrior_skill_9",
+    "name": "Titan Strike",
+    "required_level": 40,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "warrior_skill_10",
+    "name": "Final Blade",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]
