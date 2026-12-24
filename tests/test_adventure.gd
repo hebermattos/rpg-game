@@ -86,6 +86,13 @@ func _initialize() -> void:
 	var invalid: Dictionary = config.duplicate(true)
 	invalid.maps[0].portals[0].target_map = "missing"
 	check(not Adventure.validate_config(invalid, loaded.data.modules.party).is_empty(), "invalid portal rejected")
+	invalid = config.duplicate(true)
+	invalid.maps[0].edge_exit.target_map = "missing"
+	check(not Adventure.validate_config(invalid, loaded.data.modules.party).is_empty(), "Unknown edge destination rejected")
+	invalid = config.duplicate(true)
+	invalid.maps[0].edge_exit.target_x = 0
+	invalid.maps[0].edge_exit.target_y = 0
+	check(not Adventure.validate_config(invalid, loaded.data.modules.party).is_empty(), "Blocked edge destination rejected")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
