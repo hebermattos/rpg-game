@@ -92,6 +92,9 @@ func _run() -> void:
 		view._move(direction)
 	check(view.state.battle != null and not view.map_canvas.visible, "Random battle opens and hides map")
 	var battle = view.state.battle
+	var gold_before_battle := int(view.state.gold)
+	var reward_base := int(battle.enemy.reward_gold)
+	var reward_variance := int(battle.enemy.get("reward_gold_variance", 0))
 	view._combat("attack")
 	var elapsed: float = view.battle_animation.elapsed
 	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
@@ -109,15 +112,18 @@ func _run() -> void:
 		view._combat("attack")
 		view._process(3.0)
 		turns += 1
-	check(view.state.battle == null and view.state.gold == 50 and view.map_canvas.visible, "Victory returns to exploration with reward")
+	var reward := int(view.state.gold) - gold_before_battle
+	check(view.state.battle == null and reward >= maxi(0, reward_base - reward_variance) and reward <= mini(99999, reward_base + reward_variance) and view.map_canvas.visible, "Victory returns to exploration with reward")
 	check(view.state.members[0].hp < view.state.members[0].max_hp, "Damage persists")
 	view.state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
 		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		view._move(direction)
 	check(not view.state.healer.is_empty(), "Clinic remains reachable after combat")
+	var gold_before_healing := int(view.state.gold)
+	var treatment_cost := int(view.state.healer.cost)
 	view._heal(0)
-	check(view.state.gold == 40 and view.state.members[0].hp == view.state.members[0].max_hp, "Paid healer restores injured party member")
+	check(view.state.gold == gold_before_healing - treatment_cost and view.state.members[0].hp == view.state.members[0].max_hp, "Paid healer restores injured party member")
 	view._close_healer()
 	check(view.map_canvas.visible and view.controls.visible, "Clinic exit restores exploration")
 	var loaded := Loader.load_manifest("res://games/demo/game.json")
