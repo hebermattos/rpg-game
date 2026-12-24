@@ -1,0 +1,13 @@
+[
+  {
+    "id": "willowbrook",
+    "name": "Willowbrook Region",
+    "level": 1,
+    "maps": [
+      "village",
+      "clinic",
+      "equipment_shop",
+      "outskirts"
+    ]
+  }
+]
