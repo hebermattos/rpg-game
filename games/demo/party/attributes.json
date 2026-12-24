@@ -3,36 +3,36 @@
     "id": "strength",
     "label": "Strength",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   },
   {
     "id": "defense",
     "label": "Defense",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   },
   {
     "id": "agility",
     "label": "Agility",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   },
   {
     "id": "magic",
     "label": "Magic",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   },
   {
     "id": "spirit",
     "label": "Spirit",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   },
   {
     "id": "vitality",
     "label": "Vitality",
     "minimum": 1,
-    "maximum": 10
+    "maximum": 255
   }
 ]
