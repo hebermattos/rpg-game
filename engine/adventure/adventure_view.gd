@@ -306,6 +306,8 @@ func _refresh() -> void:
 	var lines: Array[String] = [ui.text("gold", [state.gold]), ""]
 	for member: Dictionary in state.members:
 		lines.append(ui.text("member_hp", [member.class_name, int(member.hp), int(member.max_hp)]))
+		if member.has("mp"):
+			lines.append("MP %d/%d" % [int(member.mp), int(member.max_mp)])
 	roster.text = lines[0] if not atlas.textures.is_empty() else "\n".join(lines)
 	if panel != null:
 		remove_child(panel)
@@ -359,7 +361,7 @@ func _draw_roster() -> void:
 		var bar_width := ui.rect("roster").end.x - 5.0 - left
 		var hp := _display_hp(i)
 		var ratio := float(hp) / maxf(1.0, float(member.max_hp))
-		draw_string(font, Vector2(left, y + 10), "%s %d/%d" % [member.class_name, hp, int(member.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
+		draw_string(font, Vector2(left, y + 10), ("%s %d/%d" % [member.class_name, hp, int(member.max_hp)]) + (" MP:%d" % int(member.mp) if member.has("mp") else ""), HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
 		draw_rect(Rect2(left, y + 13, bar_width, 4), ui.color("hp_background"))
 		draw_rect(Rect2(left, y + 13, bar_width * ratio, 4), ui.color("hp_healthy") if ratio > 0.3 else ui.color("hp_low"))
 		if state.config.has("progression"):
