@@ -67,8 +67,35 @@ func _show_configuration_error(errors: Array) -> void:
 	scroll.add_child(label)
 	push_error(label.text)
 
+## The label belongs to the bootstrap, so it survives view and map transitions.
+func _add_debug_version(debug_build: bool) -> void:
+	if not debug_build:
+		return
+	var version := str(ProjectSettings.get_setting("application/config/version", ""))
+	if version.is_empty():
+		version = "1.0.0" # Godot exporter's default version.
+	var label := Label.new()
+	label.name = "DebugVersion"
+	label.text = "v%s · DEBUG" % version
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.focus_mode = Control.FOCUS_NONE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_color_override("font_color", Color(0.92, 0.92, 0.92))
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.08))
+	label.add_theme_constant_override("outline_size", 2)
+	label.z_index = 100
+	add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	label.offset_left = -160
+	label.offset_top = -14
+	label.offset_right = -4
+	label.offset_bottom = -1
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_add_debug_version(OS.is_debug_build())
 	var result := ManifestLoader.load_manifest(manifest_path)
 	if not result.ok:
 		_show_configuration_error(result.errors)
