@@ -10,10 +10,9 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       GODOT_VERSION: 4.8-stable
-      GODOT_TEMPLATE_VERSION: 4.8.stable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,50 +43,3 @@ jobs:
           set -o pipefail
           godot --headless --path . --quit-after 5 | tee "$RUNNER_TEMP/demo.log"
           grep -F 'Loaded game package: demo' "$RUNNER_TEMP/demo.log"
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Prepare Android SDK and export templates
-        shell: bash
-        run: |
-          sdk_root="$RUNNER_TEMP/android-sdk"
-          sdk_archive="$RUNNER_TEMP/android-command-line-tools.zip"
-          curl --fail --location --retry 3 --output "$sdk_archive" "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip"
-          echo "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  $sdk_archive" | sha256sum --check
-          mkdir -p "$sdk_root/cmdline-tools"
-          unzip -q "$sdk_archive" -d "$RUNNER_TEMP/android-command-line-tools"
-          mv "$RUNNER_TEMP/android-command-line-tools/cmdline-tools" "$sdk_root/cmdline-tools/latest"
-          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
-          "$sdkmanager" --sdk_root="$sdk_root" --licenses < <(yes) >/dev/null
-          "$sdkmanager" --sdk_root="$sdk_root" --install "platform-tools" "platforms;android-36" "build-tools;36.1.0"
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-templates.tpz" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -q "$RUNNER_TEMP/godot-templates.tpz" -d "$RUNNER_TEMP/godot-templates"
-          template_dir="$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_VERSION"
-          mkdir -p "$template_dir"
-          cp "$RUNNER_TEMP/godot-templates/templates/"android_*.apk "$template_dir/"
-          test -s "$template_dir/android_debug.apk"
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-          settings="$HOME/.config/godot/editor_settings-4.8.tres"
-          test -f "$settings"
-          sed -i '/^export\/android\/\(android_sdk_path\|java_sdk_path\|debug_keystore\|debug_keystore_pass\|debug_keystore_user\) = /d' "$settings"
-          printf '\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_pass = "android"\nexport/android/debug_keystore_user = "androiddebugkey"\n' "$sdk_root" "$JAVA_HOME" "$HOME/.android/debug.keystore" >> "$settings"
-          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
-      - name: Export signed debug APK
-        run: |
-          mkdir -p build
-          godot --headless --path . --export-debug Android build/ember-vale-debug.apk
-          test -s build/ember-vale-debug.apk
-          "$ANDROID_SDK_ROOT/build-tools/36.1.0/apksigner" verify --verbose build/ember-vale-debug.apk
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ember-vale-android-debug
-          path: build/ember-vale-debug.apk
-          if-no-files-found: error
-          retention-days: 14

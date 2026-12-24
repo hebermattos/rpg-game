@@ -54,9 +54,13 @@ Continue P1 with richer tiles, touchscreen device verification, NPCs and map tra
 
 ## Android APK
 
-The Engine CI workflow runs only on pushes to the `master` branch, including merged pull requests. After content validation, engine tests and the smoke test pass, it exports and verifies a debug-signed Android APK using Godot's matching export templates and Android SDK tools.
+The Engine CI workflow runs only on pushes to the `master` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test; it does not build APKs.
 
-Download the `ember-vale-android-debug` artifact from the successful workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. CI can generate a fresh debug signing key on each runner, so an older installation signed by a different key may need uninstalling before installing a new APK.
+To generate a debug-signed Android APK, open **Actions → Android APK (Manual) → Run workflow**, select the `master` branch, and start the workflow. The separate manual workflow installs the matching Godot export templates and Android SDK, exports the APK and verifies its signature. It never runs automatically, and its job is restricted to `master`.
+
+While `main` remains the repository default branch, a copy of the manual workflow is also present there solely so GitHub exposes the Run workflow button. Select `master` to build.
+
+Download the `ember-vale-android-debug` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. CI can generate a fresh debug signing key on each runner, so an older installation signed by a different key may need uninstalling before installing a new APK.
 
 For a local build, install the Godot 4.8 export templates, JDK 17, and Android SDK (platform 36 and build tools 36.1.0); configure Java and Android SDK paths in Godot Editor Settings, then run:
 
