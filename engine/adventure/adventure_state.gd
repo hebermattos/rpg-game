@@ -2,6 +2,7 @@ extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
+const Progression = preload("res://engine/party/progression.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
 var config: Dictionary
@@ -208,6 +209,9 @@ func combat_action(command: String) -> bool:
 	if battle.outcome == "victory":
 		var reward := int(battle.enemy.reward_gold)
 		gold += reward
+		var xp := int(battle.enemy.get("reward_xp", 0))
+		for member: Dictionary in members:
+			Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality))
 		if not encounter_key.is_empty():
 			defeated[encounter_key] = true
 		encounter_key = ""
