@@ -3,6 +3,7 @@ extends SceneTree
 const Loader = preload("res://engine/content/manifest_loader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const Adventure = preload("res://engine/adventure/adventure_state.gd")
+const Progression = preload("res://engine/party/progression.gd")
 const Battle = preload("res://engine/combat/turn_battle.gd")
 var checks := 0
 var failures := 0
@@ -61,6 +62,7 @@ func _initialize() -> void:
 		state.combat_action("attack")
 		actions += 1
 	check(not state.game_over and state.battle == null and state.gold == 50, "victory and reward")
+	check(state.members[0].xp == 20 and state.members[0].level == 1, "Victory grants experience")
 	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "safe steps after victory")
 	state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
@@ -93,6 +95,13 @@ func _initialize() -> void:
 	invalid.maps[0].edge_exit.target_x = 0
 	invalid.maps[0].edge_exit.target_y = 0
 	check(not Adventure.validate_config(invalid, loaded.data.modules.party).is_empty(), "Blocked edge destination rejected")
+	var hero: Dictionary = state.members[0].duplicate(true)
+	hero.hp = 40
+	check(Progression.award(hero, 100, config.progression, "vitality", 5) == 1, "Level up at threshold")
+	check(hero.level == 2 and hero.max_hp == 50 and hero.hp == 45, "Level growth preserves damage")
+	check(Progression.award(hero, 800, config.progression, "vitality", 5) == 2 and hero.level == 4, "Multiple levels from one reward")
+	hero.hp = 0
+	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 900, "Defeated hero receives no XP")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
