@@ -129,23 +129,17 @@ Prioritize stability and real-device touchscreen verification without expanding 
 
 The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test; it does not build APKs.
 
-### One-time signing setup
+### Public test signing
 
-Run the following on a developer-owned computer with JDK 17, GitHub CLI
-(`gh auth login`) and repository secret permissions:
+The manual workflow decodes the fixed PKCS12 test keystore from
+`config/android/debug-keystore.base64` (alias `androiddebugkey`, password
+`android`). No GitHub secret is required. This key is public and must never
+be used for production. Do not regenerate it between test builds.
+For local testing, decode it with:
 
 ```sh
-bash tools/setup_android_debug_signing.sh hebermattos/rpg-game
+base64 --decode config/android/debug-keystore.base64 > ~/.android/rpg-game-debug.keystore
 ```
-
-The script creates or reuses `~/.android/rpg-game-debug.keystore` (alias
-`androiddebugkey`, standard testing password `android`) and sets the GitHub
-repository secret `ANDROID_DEBUG_KEYSTORE_BASE64` without printing the key.
-Keep a secure private backup of the keystore. The script refuses to replace
-an existing signing secret. If you have the original installation's signing
-keystore, use that same key instead of generating a new one, provided it has
-the expected debug alias and passwords. Never commit or upload the keystore
-as a build artifact. The workflow deliberately fails if the secret is absent. See [ADR 0009](docs/adr/0009-persistent-android-debug-signing.md) for the signing policy.
 
 The workflow uses the same application ID and signing certificate on every
 build, checks the final certificate against the restored key and derives the
@@ -158,7 +152,7 @@ keystore in Godot Editor Settings and avoid lowering the installed version code.
 
 To generate a debug-signed Android APK, open **Actions → Android APK (Manual) → Run workflow**, select the `main` branch, and start the workflow. The separate manual workflow installs the matching Godot export templates and Android SDK, exports the APK and verifies its signature. It never runs automatically, and its job is restricted to `main`.
 
-Download the `ember-vale-android-debug` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
+Download the `ember-vale-android-debug-v<version>` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
 If the original key is unavailable, Android cannot update that installation in place.
 Back up any important app data before uninstalling the old app once and installing
 the first APK signed by the persistent key. Future builds using that key can update
