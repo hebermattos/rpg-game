@@ -18,6 +18,7 @@ var equipment = preload("res://engine/party/equipment.gd").new()
 var battle: RefCounted
 var encounter_key := ""
 var random_encounters := EncounterTable.new()
+var reward_rng := RandomNumberGenerator.new()
 var defeated: Dictionary = {}
 var message := ""
 var catalog: RefCounted = TextCatalog.new()
@@ -112,6 +113,10 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	battle = null
 	encounter_key = ""
 	random_encounters.initialize(random_seed)
+	if random_seed == -1:
+		reward_rng.randomize()
+	else:
+		reward_rng.seed = random_seed
 	game_over = false
 	gold = int(config.starting_gold)
 	members = party.duplicate(true)
@@ -227,12 +232,17 @@ func close_healer() -> void:
 	healer.clear()
 	message = catalog.text("treatment_finished")
 
+func roll_gold(enemy: Dictionary) -> int:
+	var base := int(enemy.reward_gold)
+	var variance := int(enemy.get("reward_gold_variance", 0))
+	return reward_rng.randi_range(maxi(0, base - variance), mini(99999, base + variance))
+
 func combat_action(command: String) -> bool:
 	if battle == null or not battle.act(command):
 		return false
 	message = battle.message
 	if battle.outcome == "victory":
-		var reward := int(battle.enemy.reward_gold)
+		var reward := roll_gold(battle.enemy)
 		gold += reward
 		var xp := int(battle.enemy.get("reward_xp", 0))
 		var progression_message := ""

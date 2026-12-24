@@ -51,6 +51,11 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 999999
+      },
+      "reward_gold_variance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99999
       }
     }
   }
