@@ -28,5 +28,24 @@
     }
   ],
   "encounters": [],
-  "theme": "clinic"
+  "theme": "clinic",
+  "layers": {
+    "ground": [
+      {
+        "x": 2,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "sprite": "clinic_rug"
+      }
+    ]
+  }
 }
