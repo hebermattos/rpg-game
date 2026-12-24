@@ -27,5 +27,62 @@
     "target_map": "outskirts",
     "target_x": 6,
     "target_y": 2
+  },
+  "layers": {
+    "ground": [
+      {
+        "x": 6,
+        "y": 4,
+        "sprite": "dirt"
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "sprite": "dirt"
+      },
+      {
+        "x": 6,
+        "y": 7,
+        "sprite": "dirt"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "sprite": "dirt"
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "sprite": "dirt"
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "sprite": "dirt"
+      }
+    ],
+    "objects": [
+      {
+        "x": 1,
+        "y": 1,
+        "sprite": "grass_flowers"
+      },
+      {
+        "x": 10,
+        "y": 4,
+        "sprite": "grass_flowers"
+      },
+      {
+        "x": 10,
+        "y": 6,
+        "sprite": "grass_flowers"
+      }
+    ],
+    "foreground": []
   }
 }

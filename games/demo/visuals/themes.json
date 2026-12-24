@@ -2,8 +2,7 @@
   "village": {
     "floor": [
       "grass",
-      "grass_flowers",
-      "dirt"
+      "grass_flowers"
     ],
     "wall": "stone_wall",
     "portal": "door",

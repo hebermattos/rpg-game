@@ -13,6 +13,7 @@ var motion: PixelMotion
 var ui: UiSettings
 var terrain: Control
 var actor_layer: Control
+var foreground: Control
 var tile_size := 40.0
 var player_position := Vector2.ZERO
 var progress := 1.0
@@ -38,6 +39,10 @@ func setup(model: AdventureState, textures: PixelAtlas, animation: PixelMotion, 
 	actor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(actor_layer)
 	actor_layer.draw.connect(_draw_actor)
+	foreground = Control.new()
+	foreground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(foreground)
+	foreground.draw.connect(_draw_foreground)
 
 func camera_origin(position: Vector2) -> Vector2:
 	var rows: Array = state.current_map().rows
@@ -63,12 +68,15 @@ func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, 
 	actor_layer.size = dimensions
 	terrain.position = camera_origin(position)
 	actor_layer.position = terrain.position
+	foreground.position = terrain.position
+	foreground.size = dimensions
 	# Map IDs, tiles and theme are immutable during an adventure; fixed encounter removal changes this key.
 	var key := state.map_id + ":" + str(state.defeated.size())
 	if key != terrain_key:
 		terrain_key = key
 		terrain_rebuilds += 1
 		terrain.queue_redraw()
+		foreground.queue_redraw()
 	actor_layer.queue_redraw()
 
 func invalidate() -> void:
@@ -88,6 +96,9 @@ func _draw_terrain() -> void:
 	var origin := Vector2.ZERO
 	var font := ui.typeface()
 	var tile_theme := atlas.theme_for(state.current_map())
+	var ground: Dictionary = {}
+	for entry: Dictionary in state.current_map().get("layers", {}).get("ground", []):
+		ground[Vector2i(int(entry.x), int(entry.y))] = entry.sprite
 	for y in rows.size():
 		for x in rows[y].length():
 			var cell := Vector2i(x, y)
@@ -96,7 +107,7 @@ func _draw_terrain() -> void:
 			var symbol: String = rows[y][x]
 			if not tile_theme.is_empty():
 				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
-				_draw_map_sprite(atlas.texture(floor_id), tile)
+				_draw_map_sprite(atlas.texture(ground.get(cell, floor_id)), tile)
 				if symbol == "#":
 					var interior: bool = x > 0 and y > 0 and x < rows[y].length() - 1 and y < rows.size() - 1
 					var wall_id: String = tile_theme.get("interior_wall", tile_theme.wall) if interior else tile_theme.wall
@@ -120,11 +131,21 @@ func _draw_terrain() -> void:
 				terrain.draw_rect(Rect2(pos + Vector2(step * 0.17, step * 0.41), Vector2(step * 0.60, step * 0.18)), Color("#bd5656"))
 			elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
 				terrain.draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
+	_draw_layer(terrain, "objects")
 	for event: Dictionary in state.current_map().portals:
 		var pos := origin + Vector2(int(event.x), int(event.y)) * step
 		var target: String = state.maps[event.target_map].name
 		terrain.draw_string(font, pos + Vector2(0, -3), target, HORIZONTAL_ALIGNMENT_LEFT, -1, ui.font("portal"), ui.color("accent"))
 
+
+func _draw_layer(canvas: Control, layer: String) -> void:
+	for entry: Dictionary in state.current_map().get("layers", {}).get(layer, []):
+		var at := Vector2(float(entry.x), float(entry.y)) * tile_size
+		PixelDrawing.sprite(canvas, atlas.texture(entry.sprite), Rect2(at, Vector2.ONE * (tile_size - 1)))
+
+func _draw_foreground() -> void:
+	if not state.maps.is_empty():
+		_draw_layer(foreground, "foreground")
 
 func _draw_actor() -> void:
 	if state.maps.is_empty():

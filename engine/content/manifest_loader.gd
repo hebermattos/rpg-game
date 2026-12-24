@@ -51,6 +51,15 @@ static func load_manifest(path: String) -> Dictionary:
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
 			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
 			for map: Dictionary in data.modules.adventure.maps:
+				for layer: String in map.get("layers", {}):
+					var occupied: Dictionary = {}
+					for cell: Dictionary in map.layers[layer]:
+						var at := Vector2i(int(cell.x), int(cell.y))
+						if at.y >= map.rows.size() or at.x >= map.rows[at.y].length() or occupied.has(at):
+							adventure_errors.append("Visuals: invalid or duplicate layer cell in %s/%s" % [map.id, layer])
+						occupied[at] = true
+						if not visual_data.sprites.has(cell.sprite):
+							adventure_errors.append("Visuals: unknown layer sprite %s" % cell.sprite)
 				if map.has("theme") and not visual_data.themes.has(map.theme):
 					adventure_errors.append("Visuals: unknown theme '%s'" % map.theme)
 		if not adventure_errors.is_empty():
