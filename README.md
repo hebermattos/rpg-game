@@ -129,23 +129,17 @@ Prioritize stability and real-device touchscreen verification without expanding 
 
 The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test; it does not build APKs.
 
-### One-time signing setup
+### Public test signing
 
-Run the following on a developer-owned computer with JDK 17, GitHub CLI
-(`gh auth login`) and repository secret permissions:
+The manual workflow decodes the fixed PKCS12 test keystore from
+`config/android/debug-keystore.base64` (alias `androiddebugkey`, password
+`android`). No GitHub secret is required. This key is public and must never
+be used for production. Do not regenerate it between test builds.
+For local testing, decode it with:
 
 ```sh
-bash tools/setup_android_debug_signing.sh hebermattos/rpg-game
+base64 --decode config/android/debug-keystore.base64 > ~/.android/rpg-game-debug.keystore
 ```
-
-The script creates or reuses `~/.android/rpg-game-debug.keystore` (alias
-`androiddebugkey`, standard testing password `android`) and sets the GitHub
-repository secret `ANDROID_DEBUG_KEYSTORE_BASE64` without printing the key.
-Keep a secure private backup of the keystore. The script refuses to replace
-an existing signing secret. If you have the original installation's signing
-keystore, use that same key instead of generating a new one, provided it has
-the expected debug alias and passwords. Never commit or upload the keystore
-as a build artifact. The workflow deliberately fails if the secret is absent. See [ADR 0009](docs/adr/0009-persistent-android-debug-signing.md) for the signing policy.
 
 The workflow uses the same application ID and signing certificate on every
 build, checks the final certificate against the restored key and derives the
