@@ -6,7 +6,8 @@
     "attack": 14,
     "defense": 2,
     "reward_gold": 20,
-    "appearance": "slime"
+    "appearance": "slime",
+    "reward_xp": 20
   },
   {
     "id": "thorn_wolf",
@@ -15,7 +16,8 @@
     "attack": 16,
     "defense": 1,
     "reward_gold": 18,
-    "appearance": "wolf"
+    "appearance": "wolf",
+    "reward_xp": 35
   },
   {
     "id": "stone_beetle",
@@ -24,6 +26,7 @@
     "attack": 12,
     "defense": 4,
     "reward_gold": 24,
-    "appearance": "beetle"
+    "appearance": "beetle",
+    "reward_xp": 50
   }
 ]

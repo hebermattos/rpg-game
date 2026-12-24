@@ -31,6 +31,9 @@ static func validate_config(data: Dictionary) -> Array[String]:
 		for id: String in job.attributes:
 			if not attributes.has(id):
 				errors.append("Party: class '%s' has unknown attribute '%s'" % [job.id, id])
+		for id: String in job.get("growth", {}):
+			if not attributes.has(id):
+				errors.append("Party: unknown growth attribute %s" % id)
 		var skills: Dictionary = {}
 		for skill: Dictionary in job.skills:
 			if skills.has(skill.id):
@@ -70,6 +73,9 @@ func select_class(slot: int, id: String) -> bool:
 
 func snapshot() -> Array[Dictionary]:
 	var members: Array[Dictionary] = []
+	var caps: Dictionary = {}
+	for attribute: Dictionary in config.attributes:
+		caps[attribute.id] = int(attribute.maximum)
 	for i in choices.size():
 		var job: Dictionary = classes_by_id[choices[i]]
 		members.append({
@@ -79,5 +85,9 @@ func snapshot() -> Array[Dictionary]:
 			"row": "front" if i < int(config.front_row_size) else "back",
 			"attributes": job.attributes.duplicate(true),
 			"skills": job.skills.duplicate(true),
+			"level": 1,
+			"xp": 0,
+			"growth": job.get("growth", {}).duplicate(true),
+			"attribute_caps": caps.duplicate(true),
 		})
 	return members
