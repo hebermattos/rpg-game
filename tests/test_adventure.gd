@@ -101,8 +101,15 @@ func _initialize() -> void:
 	check(Progression.award(hero, 100, config.progression, "vitality", 5) == 1, "Level up at threshold")
 	check(hero.level == 2 and hero.max_hp == 50 and hero.hp == 45, "Level growth preserves damage")
 	check(Progression.award(hero, 800, config.progression, "vitality", 5) == 2 and hero.level == 4, "Multiple levels from one reward")
+	check(hero.attributes.magic == 2, "Complementary growth after three levels")
+	var skill_battle := Battle.new()
+	var skill_party: Array[Dictionary] = [hero]
+	skill_battle.setup(skill_party, config.enemies[0], config)
+	check(skill_battle.available_skills().size() == 1, "Level five skill remains locked")
+	Progression.award(hero, 700, config.progression, "vitality", 5)
+	check(hero.level == 5 and skill_battle.available_skills().size() == 2, "Level five skill unlocks")
 	hero.hp = 0
-	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 900, "Defeated hero receives no XP")
+	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 1600, "Defeated hero receives no XP")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
