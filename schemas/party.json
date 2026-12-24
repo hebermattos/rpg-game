@@ -121,6 +121,30 @@
               "minimum": 0,
               "maximum": 99
             }
+          },
+          "periodic_growth": {
+            "type": "object",
+            "maxProperties": 12,
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "amount",
+                "interval"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "interval": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 99
+                }
+              }
+            }
           }
         }
       }
