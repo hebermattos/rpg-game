@@ -15,6 +15,7 @@ var members: Array[Dictionary] = []
 var gold := 0
 var healer: Dictionary = {}
 var shop: Dictionary = {}
+var shop_member := -1
 var equipment = preload("res://engine/party/equipment.gd").new()
 var battle: RefCounted
 var encounter_key := ""
@@ -121,6 +122,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	defeated.clear()
 	healer.clear()
 	shop.clear()
+	shop_member = -1
 	var items: Array = []
 	for group: Array in config.get("equipment_catalogs", []):
 		items.append_array(group)
@@ -171,6 +173,7 @@ func move(direction: Vector2i) -> bool:
 	if symbol == "S":
 		for event: Dictionary in current_map().get("shops", []):
 			if Vector2i(int(event.x), int(event.y)) == destination:
+				shop_member = -1
 				shop = event.duplicate(true)
 				shop.stock = ZoneRules.stock(equipment.catalog, zone_level(), config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
 				message = shop.name
@@ -284,11 +287,25 @@ func combat_action(command: String) -> bool:
 		battle = null
 	return true
 
-func buy_equipment(id: String) -> bool:
+func select_shop_member(index: int) -> bool:
+	if shop.is_empty() or index < 0 or index >= members.size():
+		return false
+	shop_member = index
+	return true
+
+func buy_equipment(id: String, slot: String = "") -> bool:
 	if shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
 		return false
 	var item: Dictionary = equipment.catalog[id]
-	if gold < int(item.price) or not equipment.add(id):
+	if shop_member < 0 or shop_member >= members.size():
+		return false
+	var member: Dictionary = members[shop_member]
+	if gold < int(item.price) or not equipment.can_equip(member, slot, id):
+		return false
+	if not equipment.add(id):
+		return false
+	if not equipment.equip(member, slot, id):
+		equipment.inventory[id] = int(equipment.inventory[id]) - 1
 		return false
 	gold -= int(item.price)
 	message = "Purchased %s" % item.name
@@ -304,6 +321,7 @@ func sell_equipment(id: String) -> bool:
 
 func close_shop() -> void:
 	shop.clear()
+	shop_member = -1
 	message = "Left shop"
 
 func zone_level() -> int:
