@@ -1,0 +1,169 @@
+extends RefCounted
+## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
+
+const TurnBattle = preload("res://engine/combat/turn_battle.gd")
+var config: Dictionary
+var maps: Dictionary = {}
+var enemies: Dictionary = {}
+var map_id: String
+var player: Vector2i
+var members: Array[Dictionary] = []
+var gold := 0
+var healer: Dictionary = {}
+var battle: RefCounted
+var encounter_key := ""
+var defeated: Dictionary = {}
+var message := ""
+var game_over := false
+
+static func tile_in(rows: Array, at: Vector2i) -> String:
+	if at.y < 0 or at.y >= rows.size() or at.x < 0 or at.x >= rows[at.y].length():
+		return "#"
+	return rows[at.y][at.x]
+
+static func validate_config(data: Dictionary, party: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var map_index: Dictionary = {}
+	var enemy_index: Dictionary = {}
+	var attribute_ids: Dictionary = {}
+	for attr: Dictionary in party.attributes:
+		attribute_ids[attr.id] = true
+	for attr: String in [data.vitality_attribute, data.defense_attribute] + data.attack_attributes:
+		if not attribute_ids.has(attr):
+			errors.append("Adventure: unknown combat attribute '%s'" % attr)
+	for enemy: Dictionary in data.enemies:
+		if enemy_index.has(enemy.id):
+			errors.append("Adventure: duplicate enemy '%s'" % enemy.id)
+		enemy_index[enemy.id] = enemy
+	for map: Dictionary in data.maps:
+		if map_index.has(map.id):
+			errors.append("Adventure: duplicate map '%s'" % map.id)
+		map_index[map.id] = map
+	if not map_index.has(data.start_map):
+		errors.append("Adventure: unknown starting map")
+	for map: Dictionary in data.maps:
+		var rows: Array = map.rows
+		var width: int = rows[0].length()
+		var spawns := 0
+		var used: Dictionary = {}
+		for row: String in rows:
+			if row.length() != width:
+				errors.append("Adventure: uneven rows in '%s'" % map.id)
+			spawns += row.count("P")
+		if spawns != 1:
+			errors.append("Adventure: expected one spawn in '%s'" % map.id)
+		for collection: String in ["portals", "healers", "encounters"]:
+			var symbol: String = {"portals":"D", "healers":"H", "encounters":"M"}[collection]
+			for event: Dictionary in map[collection]:
+				var at := Vector2i(int(event.x), int(event.y))
+				if tile_in(rows, at) != symbol or used.has(at):
+					errors.append("Adventure: invalid or duplicate %s tile in '%s'" % [symbol, map.id])
+				used[at] = true
+				if collection == "portals":
+					if not map_index.has(event.target_map):
+						errors.append("Adventure: unknown portal destination")
+					elif tile_in(map_index[event.target_map].rows, Vector2i(int(event.target_x), int(event.target_y))) not in [".", "P"]:
+						errors.append("Adventure: invalid portal destination tile")
+				elif collection == "encounters" and not enemy_index.has(event.enemy):
+					errors.append("Adventure: unknown encounter enemy")
+		for y in rows.size():
+			for x in rows[y].length():
+				if rows[y][x] in ["D", "H", "M"] and not used.has(Vector2i(x, y)):
+					errors.append("Adventure: event tile without definition in '%s'" % map.id)
+	return errors
+
+func setup(data: Dictionary, party: Array[Dictionary]) -> void:
+	config = data.duplicate(true)
+	maps.clear()
+	enemies.clear()
+	defeated.clear()
+	healer.clear()
+	battle = null
+	game_over = false
+	gold = int(config.starting_gold)
+	members = party.duplicate(true)
+	for member: Dictionary in members:
+		member.max_hp = maxi(1, int(member.attributes[config.vitality_attribute]) * int(config.hp_per_vitality))
+		member.hp = member.max_hp
+	for map: Dictionary in config.maps:
+		maps[map.id] = map
+	for enemy: Dictionary in config.enemies:
+		enemies[enemy.id] = enemy
+	map_id = config.start_map
+	for y in current_map().rows.size():
+		var x: int = current_map().rows[y].find("P")
+		if x >= 0:
+			player = Vector2i(x, y)
+			break
+	message = "Explore the village."
+
+func current_map() -> Dictionary:
+	return maps[map_id]
+
+func move(direction: Vector2i) -> bool:
+	if game_over or battle != null or not healer.is_empty() or abs(direction.x) + abs(direction.y) != 1:
+		return false
+	var destination := player + direction
+	var symbol := tile_in(current_map().rows, destination)
+	if symbol == "#":
+		return false
+	if symbol == "H":
+		for event: Dictionary in current_map().healers:
+			if Vector2i(int(event.x), int(event.y)) == destination:
+				healer = event.duplicate(true)
+				message = "%s: Treatment costs %d gold per hero." % [healer.name, int(healer.cost)]
+				return true
+	player = destination
+	if symbol == "D":
+		for event: Dictionary in current_map().portals:
+			if Vector2i(int(event.x), int(event.y)) == destination:
+				map_id = event.target_map
+				player = Vector2i(int(event.target_x), int(event.target_y))
+				message = "Entered %s." % current_map().name
+				break
+	elif symbol == "M":
+		var key := "%s:%d:%d" % [map_id, player.x, player.y]
+		if not defeated.has(key):
+			for event: Dictionary in current_map().encounters:
+				if Vector2i(int(event.x), int(event.y)) == destination:
+					battle = TurnBattle.new()
+					battle.setup(members, enemies[event.enemy], config)
+					encounter_key = key
+					message = battle.message
+					break
+	return true
+
+func heal(slot: int) -> bool:
+	if healer.is_empty() or slot < 0 or slot >= members.size():
+		return false
+	var member := members[slot]
+	var cost := int(healer.cost)
+	if int(member.hp) >= int(member.max_hp):
+		message = "This hero is already healthy."
+		return false
+	if gold < cost:
+		message = "Not enough gold."
+		return false
+	gold -= cost
+	member.hp = member.max_hp
+	message = "%s restored for %d gold." % [member.class_name, cost]
+	return true
+
+func close_healer() -> void:
+	healer.clear()
+	message = "Treatment finished."
+
+func combat_action(command: String) -> bool:
+	if battle == null or not battle.act(command):
+		return false
+	message = battle.message
+	if battle.outcome == "victory":
+		var reward := int(battle.enemy.reward_gold)
+		gold += reward
+		defeated[encounter_key] = true
+		message += " Gained %d gold." % reward
+		battle = null
+	elif battle.outcome == "defeat":
+		game_over = true
+		battle = null
+	return true

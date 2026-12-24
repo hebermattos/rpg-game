@@ -48,6 +48,14 @@ Prioritize Android while preserving desktop portability. Work entirely offline; 
 - Use incremental, functional, testable changes; do not implement future features before they are needed.
 - Run available tests and report actual results, limitations, risks and decisions. Prioritize improvements by severity.
 
+## Git workflow
+
+- Create a feature or documentation branch from `main` for each change.
+- Open a pull request targeting `main` and merge it when the requested changes are ready and the repository permits the merge.
+- Run relevant local tests where available. Do not poll, inspect, rerun, or wait for GitHub Actions executions as part of routine implementation or merge work unless explicitly requested.
+- Automatic CI runs tests only on pushes to `main`; Android APK generation remains a separate manually dispatched workflow. Do not trigger it unless explicitly requested.
+- Report any merge blocker instead of bypassing repository protections.
+
 ## Roadmap
 
 - **P0 Foundation:** initial structure, modular architecture, configuration loading/validation, test infrastructure and CI.

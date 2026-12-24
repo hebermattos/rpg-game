@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from tools.validate_content import party_errors, adventure_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,6 +25,30 @@ class ManifestSchemaTest(unittest.TestCase):
 
     def test_boolean_version(self):
         self.assertFalse(self.validator.is_valid({"schema_version": True, "id": "demo", "title": "Demo"}))
+
+    def test_party_schema_and_semantics(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        self.assertEqual([], party_errors(demo))
+        party = demo["modules"]["party"]
+        party["classes"][0]["attributes"]["strength"] = 11
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertTrue(party_errors(demo))
+        party["size"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+
+    def test_party_unknown_class_and_formation(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        party = demo["modules"]["party"]
+        party["default_classes"][0] = "unknown"
+        party["front_row_size"] = 5
+        self.assertEqual(2, len(party_errors(demo)))
+
+    def test_adventure_references(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        self.assertEqual([], adventure_errors(demo))
+        demo["modules"]["adventure"]["maps"][0]["portals"][0]["target_map"] = "missing"
+        demo["modules"]["adventure"]["maps"][2]["encounters"][0]["enemy"] = "missing"
+        self.assertEqual(2, len(adventure_errors(demo)))
 
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({

@@ -1,0 +1,81 @@
+extends RefCounted
+## Party configuration validation and independent runtime roster state.
+
+var config: Dictionary
+var choices: Array[String] = []
+var classes_by_id: Dictionary = {}
+
+static func validate_config(data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var attributes: Dictionary = {}
+	var classes: Dictionary = {}
+	if data.front_row_size > data.size:
+		errors.append("Party: front row exceeds party size")
+	for attribute: Dictionary in data.attributes:
+		if attributes.has(attribute.id):
+			errors.append("Party: duplicate attribute ID '%s'" % attribute.id)
+		if attribute.minimum > attribute.maximum:
+			errors.append("Party: invalid bounds for '%s'" % attribute.id)
+		attributes[attribute.id] = attribute
+	for job: Dictionary in data.classes:
+		if classes.has(job.id):
+			errors.append("Party: duplicate class ID '%s'" % job.id)
+		classes[job.id] = job
+		for id: String in attributes:
+			if not job.attributes.has(id):
+				errors.append("Party: class '%s' is missing attribute '%s'" % [job.id, id])
+			else:
+				var value: int = int(job.attributes[id])
+				if value < attributes[id].minimum or value > attributes[id].maximum:
+					errors.append("Party: class '%s' attribute '%s' is out of bounds" % [job.id, id])
+		for id: String in job.attributes:
+			if not attributes.has(id):
+				errors.append("Party: class '%s' has unknown attribute '%s'" % [job.id, id])
+		var skills: Dictionary = {}
+		for skill: Dictionary in job.skills:
+			if skills.has(skill.id):
+				errors.append("Party: class '%s' has duplicate skill '%s'" % [job.id, skill.id])
+			skills[skill.id] = true
+	if data.default_classes.size() != int(data.size):
+		errors.append("Party: default selection does not match party size")
+	var seen: Dictionary = {}
+	for id: String in data.default_classes:
+		if not classes.has(id):
+			errors.append("Party: unknown default class '%s'" % id)
+		if not data.allow_duplicates and seen.has(id):
+			errors.append("Party: duplicate default class '%s'" % id)
+		seen[id] = true
+	return errors
+
+func setup(data: Dictionary) -> void:
+	config = data.duplicate(true)
+	choices.clear()
+	classes_by_id.clear()
+	for job: Dictionary in config.classes:
+		classes_by_id[job.id] = job
+	for id: String in config.default_classes:
+		choices.append(id)
+
+func select_class(slot: int, id: String) -> bool:
+	if slot < 0 or slot >= choices.size() or not classes_by_id.has(id):
+		return false
+	if not config.allow_duplicates:
+		for i in choices.size():
+			if i != slot and choices[i] == id:
+				return false
+	choices[slot] = id
+	return true
+
+func snapshot() -> Array[Dictionary]:
+	var members: Array[Dictionary] = []
+	for i in choices.size():
+		var job: Dictionary = classes_by_id[choices[i]]
+		members.append({
+			"id": "hero_%02d" % (i + 1),
+			"class_id": job.id,
+			"class_name": job.name,
+			"row": "front" if i < int(config.front_row_size) else "back",
+			"attributes": job.attributes.duplicate(true),
+			"skills": job.skills.duplicate(true),
+		})
+	return members
