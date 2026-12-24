@@ -5,7 +5,7 @@ const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
 
-func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable) -> void:
+func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable()) -> void:
 	ui = settings
 	if state.game_over:
 		_button(ui.text("restart_adventure"), ui.rect("restart").position, ui.rect("restart").size, restart)
@@ -38,6 +38,33 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
+	elif not state.shop.is_empty():
+		var scroll := ScrollContainer.new()
+		ui.place(scroll, "clinic_list")
+		add_child(scroll)
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		for id: String in state.shop.stock:
+			if not state.equipment.catalog.has(id):
+				continue
+			var item: Dictionary = state.equipment.catalog[id]
+			var button := Button.new()
+			button.text = "Buy %s - %d G" % [item.name, int(item.price)]
+			button.disabled = state.gold < int(item.price)
+			button.custom_minimum_size.y = 42
+			button.pressed.connect(shop_action.bind("buy", id))
+			list.add_child(button)
+		for id: String in state.equipment.inventory:
+			if int(state.equipment.inventory[id]) <= 0:
+				continue
+			var item: Dictionary = state.equipment.catalog[id]
+			var button := Button.new()
+			button.text = "Sell %s - %d G" % [item.name, int(item.sell_price)]
+			button.custom_minimum_size.y = 42
+			button.pressed.connect(shop_action.bind("sell", id))
+			list.add_child(button)
+		_button("Leave shop", ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, shop_action.bind("leave", ""))
 	else:
 		var scroll := ScrollContainer.new()
 		ui.place(scroll, "clinic_list")
