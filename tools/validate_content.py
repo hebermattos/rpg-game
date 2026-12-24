@@ -153,6 +153,8 @@ def visual_errors(manifest):
         refs.extend(theme[key] for key in ("wall", "portal", "healer", "battle_floor"))
         if "interior_wall" in theme:
             refs.append(theme["interior_wall"])
+    for base, frames in visuals.get("animation", {}).get("walk_frames", {}).items():
+        refs.extend([base, *frames])
     for ref in refs:
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")

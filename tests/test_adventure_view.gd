@@ -42,9 +42,24 @@ func _run() -> void:
 		printerr("Attack button failed")
 		quit(1)
 		return
+	if view.presentation_battle == null or not attack.disabled:
+		printerr("Combat animation did not lock controls")
+		quit(1)
+		return
+	attack.pressed.emit()
+	if view.state.battle.turn != 1:
+		printerr("Repeated attack bypassed animation lock")
+		quit(1)
+		return
+	view._process(5.0)
 	var actions := 0
 	while view.state.battle != null and actions < 20:
 		_find_button(view.panel, "Attack").pressed.emit()
+		if view.state.battle == null and view.presentation_battle == null:
+			printerr("Victory skipped the defeat animation")
+			quit(1)
+			return
+		view._process(5.0)
 		actions += 1
 	if view.state.battle != null or not view.controls.visible:
 		printerr("Battle did not return to exploration")
@@ -72,7 +87,7 @@ func _run() -> void:
 		printerr("Treatment did not return to exploration")
 		quit(1)
 		return
-	print("7 adventure UI checks passed")
+	print("10 adventure UI checks passed")
 	quit(0)
 
 func _find_button(node: Node, title: String, exact: bool = true) -> Button:

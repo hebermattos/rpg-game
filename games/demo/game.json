@@ -882,6 +882,294 @@
             "0rrrrrrrrrrrrrr0",
             "0bbbbbbbbbbbbbb0",
             "0000000000000000"
+          ],
+          "warrior_step_left": [
+            "................",
+            ".....333333.....",
+            "....3333333344..",
+            ".....0eEEE0.44..",
+            ".....0E0E00.44..",
+            ".....0EEEE0.44..",
+            "....0000000044..",
+            "...uuuuUUUUu44..",
+            "...uuuuUUUUyyyy.",
+            "...uuuuUUUUuu...",
+            "...uuuuyyyUuu...",
+            "....0UUUUUU0....",
+            "....0uu0.uu.....",
+            "....00000uu0....",
+            "........0000....",
+            "................"
+          ],
+          "warrior_step_right": [
+            "................",
+            ".....333333.....",
+            "....3333333344..",
+            ".....0eEEE0.44..",
+            ".....0E0E00.44..",
+            ".....0EEEE0.44..",
+            "....0000000044..",
+            "...uuuuUUUUu44..",
+            "...uuuuUUUUyyyy.",
+            "...uuuuUUUUuu...",
+            "...uuuuyyyUuu...",
+            "....0UUUUUU0....",
+            ".....uu.0uu0....",
+            "....0uu00000....",
+            "....0000........",
+            "................"
+          ],
+          "paladin_step_left": [
+            "................",
+            ".....wwwwww.....",
+            "....wwwwwwww....",
+            ".....0eEEE0.....",
+            ".....0E0E00.....",
+            ".....0EEEE0.....",
+            "....00000000....",
+            "...333344444444.",
+            "...333344444yy4.",
+            "...33334444yyyy.",
+            "...3333YYY44yy4.",
+            "....04444444444.",
+            "....0330.33.....",
+            "....00000330....",
+            "........0000....",
+            "................"
+          ],
+          "paladin_step_right": [
+            "................",
+            ".....wwwwww.....",
+            "....wwwwwwww....",
+            ".....0eEEE0.....",
+            ".....0E0E00.....",
+            ".....0EEEE0.....",
+            "....00000000....",
+            "...333344444444.",
+            "...333344444yy4.",
+            "...33334444yyyy.",
+            "...3333YYY44yy4.",
+            "....04444444444.",
+            ".....33.0330....",
+            "....03300000....",
+            "....0000........",
+            "................"
+          ],
+          "berserker_step_left": [
+            "................",
+            ".....cccccc35553",
+            "....ccccccc33333",
+            ".....0eEEE033333",
+            ".....0E0E0033333",
+            ".....0EEEE0..b..",
+            "....00000000.b..",
+            "...rrrrRRRRrrb..",
+            "...rrrrRRRRrrb..",
+            "...rrrrRRRRrrb..",
+            "...rrrryyyRrrb..",
+            "....0RRRRRR0.b..",
+            "....0rr0.rr..b..",
+            "....00000rr0....",
+            "........0000....",
+            "................"
+          ],
+          "berserker_step_right": [
+            "................",
+            ".....cccccc35553",
+            "....ccccccc33333",
+            ".....0eEEE033333",
+            ".....0E0E0033333",
+            ".....0EEEE0..b..",
+            "....00000000.b..",
+            "...rrrrRRRRrrb..",
+            "...rrrrRRRRrrb..",
+            "...rrrrRRRRrrb..",
+            "...rrrryyyRrrb..",
+            "....0RRRRRR0.b..",
+            ".....rr.0rr0.b..",
+            "....0rr00000....",
+            "....0000........",
+            "................"
+          ],
+          "rogue_step_left": [
+            "................",
+            ".....pppppp.....",
+            "....pppppppp....",
+            "....ppeEEEpp....",
+            "....ppE0E0pp....",
+            "....ppEEEEpp....",
+            "....00000000....",
+            "...ppppPPPPpp...",
+            "...ppppPPPPp444.",
+            "...ppppPPPPpp...",
+            "...ppppqqqPpp...",
+            "....0PPPPPP0....",
+            "....0pp0.pp.....",
+            "....00000pp0....",
+            "........0000....",
+            "................"
+          ],
+          "rogue_step_right": [
+            "................",
+            ".....pppppp.....",
+            "....pppppppp....",
+            "....ppeEEEpp....",
+            "....ppE0E0pp....",
+            "....ppEEEEpp....",
+            "....00000000....",
+            "...ppppPPPPpp...",
+            "...ppppPPPPp444.",
+            "...ppppPPPPpp...",
+            "...ppppqqqPpp...",
+            "....0PPPPPP0....",
+            ".....pp.0pp0....",
+            "....0pp00000....",
+            "....0000........",
+            "................"
+          ],
+          "archer_step_left": [
+            "................",
+            ".....gggggg.....",
+            "....gggggggg....",
+            ".....0eEEE0..5..",
+            ".....0E0E00..5C.",
+            ".....0EEEE0..5.C",
+            "....00000000.5.C",
+            "...GGGGhhhhGG5.C",
+            "...GGGGhhhhGG5C.",
+            "...GGGGhhhhGG5..",
+            "...GGGGCCChGG...",
+            "....0hhhhhh0....",
+            "....0GG0.GG.....",
+            "....00000GG0....",
+            "........0000....",
+            "................"
+          ],
+          "archer_step_right": [
+            "................",
+            ".....gggggg.....",
+            "....gggggggg....",
+            ".....0eEEE0..5..",
+            ".....0E0E00..5C.",
+            ".....0EEEE0..5.C",
+            "....00000000.5.C",
+            "...GGGGhhhhGG5.C",
+            "...GGGGhhhhGG5C.",
+            "...GGGGhhhhGG5..",
+            "...GGGGCCChGG...",
+            "....0hhhhhh0....",
+            ".....GG.0GG0....",
+            "....0GG00000....",
+            "....0000........",
+            "................"
+          ],
+          "elemental_mage_step_left": [
+            ".......PP.......",
+            ".....PPPPPP.qqq.",
+            "....PPPPPPPPqqq.",
+            "...PPPPPPPPPqqq.",
+            ".....0E0E00..c..",
+            ".....0EEEE0..c..",
+            "....00000000.c..",
+            "...uuuuUUUUuuc..",
+            "...uuuuUUUUuuc..",
+            "...uuuuUUUUuuc..",
+            "...uuuuqqqUuuc..",
+            "....0UUUUUU0.c..",
+            "....0uu0.uu..c..",
+            "....00000uu0.c..",
+            "........0000....",
+            "................"
+          ],
+          "elemental_mage_step_right": [
+            ".......PP.......",
+            ".....PPPPPP.qqq.",
+            "....PPPPPPPPqqq.",
+            "...PPPPPPPPPqqq.",
+            ".....0E0E00..c..",
+            ".....0EEEE0..c..",
+            "....00000000.c..",
+            "...uuuuUUUUuuc..",
+            "...uuuuUUUUuuc..",
+            "...uuuuUUUUuuc..",
+            "...uuuuqqqUuuc..",
+            "....0UUUUUU0.c..",
+            ".....uu.0uu0.c..",
+            "....0uu00000.c..",
+            "....0000........",
+            "................"
+          ],
+          "cleric_step_left": [
+            "................",
+            ".....wwwwww.yYy.",
+            "....wwwwwwwwyyy.",
+            ".....0eEEE0.yyy.",
+            ".....0E0E00..c..",
+            ".....0EEEE0..c..",
+            "....00000000.c..",
+            "...4444wwww44c..",
+            "...4444wwww44c..",
+            "...4444wwww44c..",
+            "...4444yyyw44c..",
+            "....0wwwwww0.c..",
+            "....0440.44..c..",
+            "....00000440.c..",
+            "........0000....",
+            "................"
+          ],
+          "cleric_step_right": [
+            "................",
+            ".....wwwwww.yYy.",
+            "....wwwwwwwwyyy.",
+            ".....0eEEE0.yyy.",
+            ".....0E0E00..c..",
+            ".....0EEEE0..c..",
+            "....00000000.c..",
+            "...4444wwww44c..",
+            "...4444wwww44c..",
+            "...4444wwww44c..",
+            "...4444yyyw44c..",
+            "....0wwwwww0.c..",
+            ".....44.0440.c..",
+            "....04400000.c..",
+            "....0000........",
+            "................"
+          ],
+          "bard_step_left": [
+            "................",
+            ".....cccccc.....",
+            "....cccccccc....",
+            ".....0eEEE0.....",
+            ".....0E0E00.C...",
+            ".....0EEEE0.C...",
+            "....00000000C...",
+            "...rrrrRRRRrC...",
+            "...rrrrRccccCc..",
+            "...rrrrRccbbCc..",
+            "...rrrrYccbbcc..",
+            "....0RRRcccccc..",
+            "....0rr0.rr.....",
+            "....00000rr0....",
+            "........0000....",
+            "................"
+          ],
+          "bard_step_right": [
+            "................",
+            ".....cccccc.....",
+            "....cccccccc....",
+            ".....0eEEE0.....",
+            ".....0E0E00.C...",
+            ".....0EEEE0.C...",
+            "....00000000C...",
+            "...rrrrRRRRrC...",
+            "...rrrrRccccCc..",
+            "...rrrrRccbbCc..",
+            "...rrrrYccbbcc..",
+            "....0RRRcccccc..",
+            ".....rr.0rr0....",
+            "....0rr00000....",
+            "....0000........",
+            "................"
           ]
         },
         "themes": {
@@ -933,7 +1221,141 @@
           "beetle": "beetle"
         },
         "default_hero": "warrior",
-        "default_enemy": "slime"
+        "default_enemy": "slime",
+        "animation": {
+          "enabled": true,
+          "clips": {
+            "walk": {
+              "duration_ms": 160,
+              "poses": [
+                {},
+                {
+                  "y": -5
+                },
+                {
+                  "y": -3
+                },
+                {}
+              ]
+            },
+            "attack": {
+              "duration_ms": 240,
+              "poses": [
+                {},
+                {
+                  "x": -8
+                },
+                {
+                  "x": 24,
+                  "scale_y": 108
+                },
+                {
+                  "x": 12
+                },
+                {}
+              ]
+            },
+            "hit": {
+              "duration_ms": 200,
+              "poses": [
+                {
+                  "tint": "#ff7777",
+                  "x": -9
+                },
+                {
+                  "x": -5
+                },
+                {
+                  "tint": "#ffb0b0",
+                  "x": 4
+                },
+                {}
+              ]
+            },
+            "defeat": {
+              "duration_ms": 400,
+              "poses": [
+                {},
+                {
+                  "scale_y": 75,
+                  "tint": "#b7b7b7"
+                },
+                {
+                  "scale_y": 35,
+                  "tint": "#898989"
+                },
+                {
+                  "scale_y": 20,
+                  "alpha": 0
+                }
+              ]
+            },
+            "defend": {
+              "duration_ms": 180,
+              "poses": [
+                {},
+                {
+                  "scale_y": 83,
+                  "tint": "#b3dfff"
+                },
+                {
+                  "scale_y": 83
+                },
+                {}
+              ]
+            }
+          },
+          "walk_frames": {
+            "warrior": [
+              "warrior_step_left",
+              "warrior",
+              "warrior_step_right",
+              "warrior"
+            ],
+            "paladin": [
+              "paladin_step_left",
+              "paladin",
+              "paladin_step_right",
+              "paladin"
+            ],
+            "berserker": [
+              "berserker_step_left",
+              "berserker",
+              "berserker_step_right",
+              "berserker"
+            ],
+            "rogue": [
+              "rogue_step_left",
+              "rogue",
+              "rogue_step_right",
+              "rogue"
+            ],
+            "archer": [
+              "archer_step_left",
+              "archer",
+              "archer_step_right",
+              "archer"
+            ],
+            "elemental_mage": [
+              "elemental_mage_step_left",
+              "elemental_mage",
+              "elemental_mage_step_right",
+              "elemental_mage"
+            ],
+            "cleric": [
+              "cleric_step_left",
+              "cleric",
+              "cleric_step_right",
+              "cleric"
+            ],
+            "bard": [
+              "bard_step_left",
+              "bard",
+              "bard_step_right",
+              "bard"
+            ]
+          }
+        }
       }
     }
   }

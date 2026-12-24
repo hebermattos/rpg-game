@@ -67,6 +67,20 @@ class ManifestSchemaTest(unittest.TestCase):
         demo["modules"]["adventure"]["maps"][0]["theme"] = "missing"
         self.assertEqual(2, len(visual_errors(demo)))
 
+    def test_animation_schema_and_references(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        visuals = demo["modules"]["adventure"]["visuals"]
+        animation = visuals["animation"]
+        self.assertTrue(self.validator.is_valid(demo))
+        animation["clips"]["walk"]["duration_ms"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+        animation["clips"]["walk"]["duration_ms"] = 160
+        animation["walk_frames"]["warrior"][0] = "missing"
+        self.assertTrue(visual_errors(demo))
+        del visuals["animation"]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))
+
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({
             "schema_version": 1, "id": "demo", "title": "Demo", "modules": {"combat": True}

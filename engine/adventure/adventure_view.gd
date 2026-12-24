@@ -2,6 +2,8 @@ extends Control
 ## Touch-friendly presentation for the map, healer and turn-based encounter.
 
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
+const PixelMotion = preload("res://engine/presentation/pixel_motion.gd")
+const BattleAnimation = preload("res://engine/presentation/battle_animation.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 const BG := Color("#142124")
 const FLOOR := Color("#526f48")
@@ -10,6 +12,12 @@ const GOLD := Color("#ffc963")
 
 var state := AdventureState.new()
 var atlas := PixelAtlas.new()
+var motion := PixelMotion.new()
+var battle_animation := BattleAnimation.new()
+var presentation_battle: RefCounted
+var walk_from := Vector2.ZERO
+var walk_elapsed := 0.0
+var walk_left := false
 var initial_party: Array[Dictionary]
 var initial_config: Dictionary
 var header: Label
@@ -23,6 +31,9 @@ func setup(config: Dictionary, party: Array[Dictionary]) -> void:
 	initial_party = party.duplicate(true)
 	state.setup(config, party)
 	atlas.setup(config.get("visuals", {}))
+	motion.setup(config.get("visuals", {}))
+	_reset_walk()
+	set_process(false)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	header = _label("", Vector2(16, 6), 20, Vector2(450, 26))
 	status = _label("", Vector2(16, 306), 13, Vector2(418, 50))
@@ -65,7 +76,7 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if state.game_over or state.battle != null or not state.healer.is_empty():
+	if presentation_battle != null or state.game_over or state.battle != null or not state.healer.is_empty():
 		return
 	match event.keycode:
 		KEY_UP, KEY_W: _move(Vector2i.UP)
@@ -76,8 +87,48 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
+	if presentation_battle != null:
+		return
+	var old_map := state.map_id
+	var old_cell := state.player
 	if state.move(direction):
+		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty():
+			walk_from = Vector2(old_cell)
+			walk_elapsed = 0.0
+			if direction.x != 0:
+				walk_left = direction.x < 0
+			set_process(motion.duration("walk") > 0.0)
+		else:
+			_reset_walk()
 		_refresh()
+
+func _reset_walk() -> void:
+	walk_from = Vector2(state.player)
+	walk_elapsed = motion.duration("walk")
+
+func _walk_progress() -> float:
+	return clampf(walk_elapsed / maxf(motion.duration("walk"), 0.001), 0.0, 1.0) if motion.duration("walk") > 0.0 else 1.0
+
+func _walk_position() -> Vector2:
+	return walk_from.lerp(Vector2(state.player), _walk_progress())
+
+func _process(delta: float) -> void:
+	if presentation_battle != null:
+		battle_animation.advance(delta)
+		if not battle_animation.active():
+			presentation_battle = null
+			_refresh()
+			set_process(false)
+		else:
+			header.text = "Battle  |  %s  %d/%d HP" % [presentation_battle.enemy.name, battle_animation.enemy_hp, int(presentation_battle.enemy.hp)]
+			queue_redraw()
+	elif walk_elapsed < motion.duration("walk"):
+		walk_elapsed = minf(walk_elapsed + delta, motion.duration("walk"))
+		queue_redraw()
+		if walk_elapsed >= motion.duration("walk"):
+			set_process(false)
+	else:
+		set_process(false)
 
 func _heal(slot: int) -> void:
 	state.heal(slot)
@@ -88,11 +139,33 @@ func _close_healer() -> void:
 	_refresh()
 
 func _combat(command: String) -> void:
-	state.combat_action(command)
-	_refresh()
+	if presentation_battle != null or state.battle == null:
+		return
+	var battle = state.battle
+	var hp: Array[int] = []
+	for member in state.members:
+		hp.append(int(member.hp))
+	var enemy_hp: int = battle.enemy_hp
+	if not state.combat_action(command):
+		return
+	battle_animation.start(hp, enemy_hp, battle.last_events, motion)
+	if battle_animation.active() and not atlas.textures.is_empty():
+		presentation_battle = battle
+		for child in panel.get_children():
+			if child is Button:
+				child.disabled = true
+			elif child is Label:
+				child.text = "Resolving turn..."
+		status.text = "Resolving turn..."
+		set_process(true)
+		queue_redraw()
+	else:
+		_refresh()
 
 func _restart() -> void:
 	state.setup(initial_config, initial_party)
+	presentation_battle = null
+	_reset_walk()
 	_refresh()
 
 func _refresh() -> void:
@@ -151,7 +224,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(442, 0), Vector2(198, 360)), Color("#203238"))
 	if not atlas.textures.is_empty():
 		_draw_roster()
-	if state.battle != null and not atlas.textures.is_empty():
+	if (presentation_battle != null or state.battle != null) and not atlas.textures.is_empty():
 		_draw_battle_art()
 		return
 	if state.battle != null:
@@ -207,8 +280,6 @@ func _draw() -> void:
 					_draw_sprite(atlas.texture(tile_theme.healer), tile)
 				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
 					_draw_sprite(atlas.enemy("slime"), tile)
-				if cell == state.player:
-					_draw_sprite(atlas.hero(state.members[0].class_id), tile)
 				continue
 			draw_rect(tile, WALL if symbol == "#" else FLOOR)
 			if symbol == "#":
@@ -225,6 +296,12 @@ func _draw() -> void:
 			if cell == state.player:
 				draw_rect(tile.grow(-step * 0.25), Color("#d7e9ff"))
 				draw_rect(Rect2(pos + Vector2(step * 0.32, step * 0.30), Vector2(step * 0.35, step * 0.15)), Color("#283a50"))
+	if not tile_theme.is_empty():
+		var base := atlas.hero_id(state.members[0].class_id)
+		var progress := _walk_progress()
+		var sprite := motion.walk_sprite(base, progress) if progress < 1.0 else base
+		var destination := Rect2((origin + _walk_position() * step).round(), Vector2.ONE * (step - 1))
+		_draw_pose(atlas.texture(sprite), destination, motion.pose("walk", progress) if progress < 1.0 else {}, 1, walk_left)
 	for event: Dictionary in state.current_map().portals:
 		var pos := origin + Vector2(int(event.x), int(event.y)) * step
 		var target: String = state.maps[event.target_map].name
@@ -233,6 +310,25 @@ func _draw() -> void:
 func _draw_sprite(texture: Texture2D, destination: Rect2) -> void:
 	if texture != null:
 		draw_texture_rect(texture, destination, false)
+
+func _draw_pose(texture: Texture2D, destination: Rect2, pose: Dictionary, direction: int = 1, flip: bool = false) -> void:
+	if texture == null:
+		return
+	var original_size := destination.size
+	destination.position += (Vector2(float(pose.get("x", 0)) * direction, float(pose.get("y", 0))) * original_size / 100.0).round()
+	destination.size.y = maxf(1.0, roundf(original_size.y * float(pose.get("scale_y", 100)) / 100.0))
+	destination.position.y += original_size.y - destination.size.y
+	var tint := Color(pose.get("tint", "#ffffff"))
+	tint.a = float(pose.get("alpha", 100)) / 100.0
+	if flip:
+		draw_set_transform(destination.position + Vector2(destination.size.x, 0), 0.0, Vector2(-1, 1))
+		draw_texture_rect(texture, Rect2(Vector2.ZERO, destination.size), false, tint)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_texture_rect(texture, destination, false, tint)
+
+func _display_hp(index: int) -> int:
+	return battle_animation.hp[index] if presentation_battle != null else int(state.members[index].hp)
 
 func _draw_roster() -> void:
 	var font := ThemeDB.fallback_font
@@ -244,8 +340,9 @@ func _draw_roster() -> void:
 		_draw_sprite(atlas.hero(member.class_id), Rect2(451, y, icon_size, icon_size))
 		var left := 455.0 + icon_size
 		var bar_width := 627.0 - left
-		var ratio := float(member.hp) / maxf(1.0, float(member.max_hp))
-		draw_string(font, Vector2(left, y + 10), "%s %d/%d" % [member.class_name, int(member.hp), int(member.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, bar_width, 11, Color("#e9e6d5"))
+		var hp := _display_hp(i)
+		var ratio := float(hp) / maxf(1.0, float(member.max_hp))
+		draw_string(font, Vector2(left, y + 10), "%s %d/%d" % [member.class_name, hp, int(member.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, bar_width, 11, Color("#e9e6d5"))
 		draw_rect(Rect2(left, y + 13, bar_width, 4), Color("#152526"))
 		draw_rect(Rect2(left, y + 13, bar_width * ratio, 4), Color("#7fc781") if ratio > 0.3 else Color("#d16a55"))
 
@@ -259,7 +356,7 @@ func _draw_battle_art() -> void:
 		for i in 9:
 			_draw_sprite(atlas.texture(theme.wall), Rect2(16 + i * 46, 35, 46, 38))
 	draw_rect(Rect2(16, 35, 408, 151), Color("#10252b33"), false, 2)
-	var battle = state.battle
+	var battle = presentation_battle if presentation_battle != null else state.battle
 	for i in state.members.size():
 		var member := state.members[i]
 		var column := 0 if member.row == "back" else 1
@@ -273,11 +370,21 @@ func _draw_battle_art() -> void:
 				count_in_row += 1
 		var size := minf(52.0, 110.0 / maxf(1.0, count_in_row))
 		var pos := Vector2(30 + column * 65, 76 + position_in_row * size)
-		if i == battle.turn:
+		if presentation_battle == null and i == battle.turn:
 			draw_rect(Rect2(pos, Vector2.ONE * size), Color("#ffd76c"), false, 2)
-		var texture := atlas.hero(member.class_id)
-		if texture != null:
-			draw_texture_rect(texture, Rect2(pos, Vector2.ONE * size), false, Color.WHITE if member.hp > 0 else Color("#777777"))
-	_draw_sprite(atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124))
+		var pose: Dictionary = {}
+		if presentation_battle != null and battle_animation.actor_is_animating(i):
+			pose = battle_animation.actor_pose(i).duplicate()
+			if pose.get("alpha", 100) == 0:
+				pose["alpha"] = 100
+		elif _display_hp(i) == 0:
+			pose = {"scale_y": 25, "tint": "#777777"}
+		_draw_pose(atlas.hero(member.class_id), Rect2(pos, Vector2.ONE * size), pose)
+	var enemy_pose: Dictionary = {}
+	var enemy_hp: int = battle.enemy_hp
+	if presentation_battle != null:
+		enemy_hp = battle_animation.enemy_hp
+		enemy_pose = battle_animation.actor_pose(-1)
+	_draw_pose(atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124), enemy_pose, -1)
 	draw_rect(Rect2(244, 178, 128, 7), Color("#152526"))
-	draw_rect(Rect2(244, 178, 128.0 * battle.enemy_hp / int(battle.enemy.hp), 7), GOLD)
+	draw_rect(Rect2(244, 178, 128.0 * enemy_hp / int(battle.enemy.hp), 7), GOLD)

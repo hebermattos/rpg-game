@@ -35,6 +35,7 @@ godot --headless --path . --script tests/test_adventure.gd
 godot --headless --path . --script tests/test_adventure_view.gd
 godot --headless --path . --script tests/test_random_encounters.gd
 godot --headless --path . --script tests/test_pixel_atlas.gd
+godot --headless --path . --script tests/test_animation.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -45,6 +46,7 @@ godot --headless --path . --quit-after 5
 - `engine/party/`: configurable party formation, class selection and roster state.
 - `engine/adventure/`: connected maps, encounter and healing state, exploration UI.
 - `engine/combat/`: minimal turn-based battle rules.
+- `engine/presentation/`: cached pixel textures, configurable poses and combat playback.
 - `games/demo/`: original example content and entry scene.
 - `schemas/`: versioned JSON Schema definitions.
 - `tests/`: runtime and authoring tests, including alternate content.
@@ -67,7 +69,7 @@ The optional adventure module requires a party module and defines maps, portal d
 
 ### Original pixel-art themes
 
-The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. Sprites are static placeholders, not animated frames.
+The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. The optional `visuals.animation` object defines bounded animation clips with duration in milliseconds and evenly timed poses (offsets and vertical scale in percent of sprite dimensions, tint, opacity), plus per-sprite walk frame lists. The demo has alternating footsteps for all eight heroes, smooth grid movement, attack lunges, damage flashes, defense poses, and defeat animations for heroes and monsters. The battle renderer consumes ordered combat events, keeps a presentation-only HP snapshot, and blocks commands until playback finishes, including terminal victory/defeat. The battle rules still resolve immediately. Missing or disabled animation definitions preserve instant gameplay. Textures are cached and redraw processing stops when playback finishes. Enemies do not roam on the map.
 
 ## Next milestone
 

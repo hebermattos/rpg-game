@@ -23,6 +23,9 @@ static func validate(data: Dictionary) -> Array[String]:
 		references.append_array([theme.wall, theme.portal, theme.healer, theme.battle_floor])
 		if theme.has("interior_wall"):
 			references.append(theme.interior_wall)
+	for base: String in data.get("animation", {}).get("walk_frames", {}):
+		references.append(base)
+		references.append_array(data.animation.walk_frames[base])
 	for id: String in references:
 		if not data.sprites.has(id):
 			errors.append("Visuals: missing sprite '%s'" % id)
@@ -46,7 +49,10 @@ func texture(id: String) -> Texture2D:
 	return textures.get(id)
 
 func hero(class_id: String) -> Texture2D:
-	return texture(definition.get("hero_sprites", {}).get(class_id, definition.get("default_hero", "")))
+	return texture(hero_id(class_id))
+
+func hero_id(class_id: String) -> String:
+	return definition.get("hero_sprites", {}).get(class_id, definition.get("default_hero", ""))
 
 func enemy(appearance: String) -> Texture2D:
 	return texture(definition.get("enemy_sprites", {}).get(appearance, definition.get("default_enemy", "")))
