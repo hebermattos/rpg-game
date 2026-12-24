@@ -18,6 +18,26 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Restore persistent debug signing key
+        shell: bash
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Configure ANDROID_DEBUG_KEYSTORE_BASE64 before building. See README.md."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rpg-game-debug.keystore"
+          test -s "$RUNNER_TEMP/rpg-game-debug.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/rpg-game-debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+      - name: Set increasing Android version code
+        run: |
+          python3 tools/android_version_code.py "$GITHUB_RUN_NUMBER"
       - name: Install Godot
         run: |
           archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
@@ -31,10 +51,6 @@ jobs:
       - name: Import project
         run: godot --headless --path . --editor --import --quit
 
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '17'
       - name: Prepare Android SDK and export templates
         shell: bash
         run: |
@@ -56,22 +72,29 @@ jobs:
           mkdir -p "$template_dir"
           cp "$RUNNER_TEMP/godot-templates/templates/"android_*.apk "$template_dir/"
           test -s "$template_dir/android_debug.apk"
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
           settings="$HOME/.config/godot/editor_settings-4.8.tres"
           test -f "$settings"
           sed -i '/^export\/android\/\(android_sdk_path\|java_sdk_path\|debug_keystore\|debug_keystore_pass\|debug_keystore_user\) = /d' "$settings"
-          printf '\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_pass = "android"\nexport/android/debug_keystore_user = "androiddebugkey"\n' "$sdk_root" "$JAVA_HOME" "$HOME/.android/debug.keystore" >> "$settings"
+          printf '\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_pass = "android"\nexport/android/debug_keystore_user = "androiddebugkey"\n' "$sdk_root" "$JAVA_HOME" "$RUNNER_TEMP/rpg-game-debug.keystore" >> "$settings"
           echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
       - name: Export signed debug APK
+        shell: bash
         run: |
           mkdir -p build
           godot --headless --path . --export-debug Android build/ember-vale-debug.apk
           test -s build/ember-vale-debug.apk
-          "$ANDROID_SDK_ROOT/build-tools/36.1.0/apksigner" verify --verbose build/ember-vale-debug.apk
+          expected=$(keytool -exportcert -keystore "$RUNNER_TEMP/rpg-game-debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d ' ' -f 1)
+          signer_output=$("$ANDROID_SDK_ROOT/build-tools/36.1.0/apksigner" verify --verbose --print-certs build/ember-vale-debug.apk)
+          actual=$(printf '%s\n' "$signer_output" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          if [ "$actual" != "$expected" ] || [ "$(printf '%s\n' "$signer_output" | grep -cE '^Signer #[0-9]+ certificate SHA-256 digest: ')" -ne 1 ]; then
+            echo "::error::APK signing certificate does not match the persistent debug key."
+            exit 1
+          fi
+          echo "APK signature verified against the persistent debug certificate."
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rpg-game-debug.keystore"
       - name: Upload Android APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
