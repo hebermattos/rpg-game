@@ -44,7 +44,7 @@ Prioritize Android while preserving desktop portability. Work entirely offline; 
 - Inspect current code and instructions; preserve existing functionality and avoid unrelated changes.
 - Avoid unnecessary dependencies and proprietary assets without permission. Record asset provenance.
 - Record significant architectural decisions in `docs/adr/` and update documentation for changed behavior.
-- Never commit secrets, signing keys, caches or generated builds.
+- Never commit secrets, production signing keys, caches or generated builds. The explicitly public Android test-only signing key in config/android is the sole signing-key exception.
 - Use incremental, functional, testable changes; do not implement future features before they are needed.
 - Run available tests and report actual results, limitations, risks and decisions. Prioritize improvements by severity.
 
