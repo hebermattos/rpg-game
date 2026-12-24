@@ -15,6 +15,10 @@ func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> v
 	selector.item_selected.connect(func(i: int) -> void: action.call("select", "", str(i)))
 	list.add_child(selector)
 	var member: Dictionary = state.members[index]
+	_label(list, "Formation: %s" % member.get("row", "front"))
+	for other in state.members.size():
+		if state.members[other].get("row", "front") != member.get("row", "front"):
+			_button(list, "Swap row with %s" % state.members[other].class_name, action.bind("formation", "", str(other)))
 	var attributes: Dictionary = state.equipment.effective_attributes(member)
 	for attribute: String in attributes:
 		_label(list, "%s: %d -> %d" % [attribute, int(member.attributes[attribute]), int(attributes[attribute])])

@@ -16,3 +16,7 @@ Open Equipment during exploration to select a party member, inspect effective at
 ## Transaction integrity
 
 Inventory additions and removals reject invalid quantities and overflow. Empty stacks are removed. Replacement returns the previous item before consuming the new item, and failed purchases do not debit gold. Redundant purchases and sales of equipped-only items are rejected. Commerce is unavailable during battle, defeat or clinic interactions.
+
+## Formation
+
+Optional adventure formation rules control back-row melee damage dealt and received and front-row target weight. Configured weapon subtypes and magic attributes bypass melee penalties; configured enemy IDs bypass back-row protection. Enemy targeting uses deterministic weighted rotation. Swap rows in the exploration equipment menu to preserve row capacity.

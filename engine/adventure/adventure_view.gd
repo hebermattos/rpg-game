@@ -410,6 +410,7 @@ func _equipment_action(action: String, slot: String, id: String) -> void:
 	match action:
 		"close": equipment_member = -1
 		"select": equipment_member = clampi(int(id), 0, state.members.size() - 1)
+		"formation": state.swap_formation(equipment_member, int(id))
 		"equip": state.equip_inventory(equipment_member, slot, id)
 		"unequip": state.unequip_inventory(equipment_member, slot)
 	_refresh()

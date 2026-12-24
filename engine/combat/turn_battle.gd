@@ -19,12 +19,14 @@ var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
 var shields: Dictionary = {}
 var equipment: RefCounted
+var formation: Dictionary = {}
 
 func _attributes(member: Dictionary) -> Dictionary:
 	return equipment.effective_attributes(member) if equipment != null else member.attributes
 
 func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null, equipment_service: RefCounted = null) -> void:
 	equipment = equipment_service
+	formation = rules.get("formation", {})
 	if localization != null:
 		catalog = localization
 	members = party
@@ -120,7 +122,7 @@ func act(command: String) -> bool:
 			event.merge({"kind": "heal", "target": target, "hp": int(ally.hp)})
 			message = catalog.text("skill_heal", [member.class_name, chosen.name, ally.class_name, restored])
 		else:
-			var damage := maxi(1, power - int(enemy.defense))
+			var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _skill_ranged(member, rules.attribute), false)
 			enemy_hp = maxi(0, enemy_hp - damage)
 			event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
 			message = catalog.text("skill_damage", [member.class_name, chosen.name, damage])
@@ -128,7 +130,7 @@ func act(command: String) -> bool:
 		var power := 0
 		for attribute: String in attack_attributes:
 			power = maxi(power, int(_attributes(member)[attribute]))
-		var damage := maxi(1, power - int(enemy.defense))
+		var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _weapon_ranged(member), false)
 		enemy_hp = maxi(0, enemy_hp - damage)
 		event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
 		message = catalog.text("hit", [member.class_name, damage])
@@ -156,7 +158,7 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 			for hit in int(effect.get("hits", 1)):
 				if target == -1:
 					var damage := power if effect.type == "true_damage" else maxi(1, power - int(enemy.defense))
-					damage = mini(enemy_hp, damage)
+					damage = mini(enemy_hp, _row_damage(damage, member, _skill_ranged(member, effect.attribute), false))
 					enemy_hp -= damage
 					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1, "hp": enemy_hp})
 					message += catalog.text("skill_damage", [member.class_name, skill.name, damage])
@@ -172,13 +174,17 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
 
 func _enemy_turn() -> void:
+	var targets: Array[int] = []
 	for i in members.size():
-		var target := members[enemy_target]
-		var index := enemy_target
-		enemy_target = (enemy_target + 1) % members.size()
-		if int(target.hp) <= 0:
-			continue
-		var damage := maxi(1, int(enemy.attack) - int(_attributes(target)[defense_attribute]))
+		if int(members[i].hp) > 0:
+			var weight := int(formation.get("front_target_weight", 1)) if members[i].get("row", "front") == "front" else 1
+			for repeat in weight:
+				targets.append(i)
+	if not targets.is_empty():
+		var index := targets[enemy_target % targets.size()]
+		enemy_target += 1
+		var target := members[index]
+		var damage := _row_damage(maxi(1, int(enemy.attack) - int(_attributes(target)[defense_attribute])), target, enemy.id in formation.get("ranged_enemies", []), true)
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		var absorbed := mini(damage, int(shields.get(index, 0)))
@@ -187,10 +193,24 @@ func _enemy_turn() -> void:
 		target.hp = maxi(0, int(target.hp) - damage)
 		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp), "appearance": enemy.get("appearance", "")})
 		message += catalog.text("enemy_hit", [enemy.name, target.class_name, damage])
-		break
 	defended.clear()
 	turn = 0
 	_select_living()
 	if turn >= members.size():
 		outcome = "defeat"
 		message += catalog.text("defeat")
+
+func _weapon_ranged(member: Dictionary) -> bool:
+	if equipment == null:
+		return false
+	var id: String = member.get("equipment", {}).get("main_hand", "")
+	return equipment.catalog.get(id, {}).get("subtype", "") in formation.get("ranged_weapon_subtypes", [])
+
+func _skill_ranged(member: Dictionary, attribute: String) -> bool:
+	return attribute in formation.get("magic_attributes", []) or _weapon_ranged(member)
+
+func _row_damage(damage: int, member: Dictionary, ranged: bool, incoming: bool) -> int:
+	if ranged or member.get("row", "front") != "back":
+		return damage
+	var key := "back_melee_incoming" if incoming else "back_melee_outgoing"
+	return maxi(1, roundi(damage * float(formation.get(key, 1.0))))

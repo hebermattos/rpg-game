@@ -65,5 +65,22 @@
       "rare"
     ],
     "restrict_by_zone_level": true
+  },
+  "formation": {
+    "back_melee_outgoing": 0.5,
+    "back_melee_incoming": 0.5,
+    "front_target_weight": 2,
+    "ranged_weapon_subtypes": [
+      "bow",
+      "staff",
+      "instrument"
+    ],
+    "magic_attributes": [
+      "magic",
+      "spirit"
+    ],
+    "ranged_enemies": [
+      "mire_slime"
+    ]
   }
 }

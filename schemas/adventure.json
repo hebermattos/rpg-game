@@ -200,6 +200,45 @@
           "type": "boolean"
         }
       }
+    },
+    "formation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "back_melee_outgoing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "back_melee_incoming": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "front_target_weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "ranged_weapon_subtypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "magic_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ranged_enemies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

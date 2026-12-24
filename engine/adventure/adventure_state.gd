@@ -384,3 +384,11 @@ func unequip_inventory(member_index: int, slot: String) -> bool:
 		return false
 	_refresh_equipment_resources(member)
 	return true
+
+func swap_formation(index: int, other: int) -> bool:
+	if not can_manage_equipment() or index < 0 or other < 0 or index >= members.size() or other >= members.size() or index == other:
+		return false
+	var row: String = members[index].get("row", "front")
+	members[index].row = members[other].get("row", "front")
+	members[other].row = row
+	return true

@@ -188,6 +188,13 @@ func _initialize() -> void:
 	check(state.equipment.add(starter, 2147483647), "Accept maximum inventory quantity")
 	check(not state.equipment.add(starter) and int(state.equipment.inventory[starter]) == 2147483647, "Reject inventory overflow")
 	check(state.equipment.remove(starter, 2147483647) and not state.equipment.inventory.has(starter), "Remove empty inventory entry")
+	state.setup(config, roster.snapshot())
+	var formation_battle := Battle.new()
+	formation_battle.setup(state.members, config.enemies[0], config)
+	check(formation_battle._row_damage(20, {"row": "back"}, false, false) == 10, "Back row melee penalty")
+	check(formation_battle._row_damage(20, {"row": "back"}, false, true) == 10, "Back row melee protection")
+	check(formation_battle._row_damage(20, {"row": "back"}, true, false) == 20, "Ranged attack ignores row")
+	check(state.swap_formation(0, 3) and state.members[0].row == "back" and state.members[3].row == "front", "Swap formation rows")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
