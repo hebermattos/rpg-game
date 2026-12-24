@@ -4,7 +4,7 @@ extends RefCounted
 
 const SUPPORTED := ["$schema", "title", "type", "required", "additionalProperties",
 	"properties", "enum", "pattern", "minLength", "maxLength", "default",
-	"items", "minItems", "maxItems", "minimum", "maximum", "maxProperties", "propertyNames"]
+	"items", "minItems", "maxItems", "minimum", "maximum", "maxProperties", "propertyNames", "uniqueItems"]
 const MAX_ERRORS := 64
 
 static func validate(value: Variant, schema: Dictionary, path: String = "$") -> Array[String]:
@@ -29,6 +29,8 @@ static func _validate(value: Variant, schema: Dictionary, path: String, patterns
 			valid_type = value is String
 		"integer":
 			valid_type = value is int or (value is float and is_finite(value) and floor(value) == value)
+		"number":
+			valid_type = value is int or (value is float and is_finite(value))
 		"boolean":
 			valid_type = value is bool
 		_:
@@ -64,6 +66,13 @@ static func _validate(value: Variant, schema: Dictionary, path: String, patterns
 			elif schema.get("additionalProperties", true) == false:
 				_append(errors, "%s.%s: unknown property" % [path, key])
 	if value is Array:
+		if schema.get("uniqueItems", false):
+			var seen: Array = []
+			for item: Variant in value:
+				if seen.has(item):
+					_append(errors, "%s: duplicate array item" % path)
+					break
+				seen.append(item)
 		if schema.has("minItems") and value.size() < schema["minItems"]:
 			_append(errors, "%s: too few items" % path)
 		if schema.has("maxItems") and value.size() > schema["maxItems"]:
