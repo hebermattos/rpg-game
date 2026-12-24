@@ -136,6 +136,16 @@ class ManifestSchemaTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_package(manifest)
 
+    def test_directional_sprites_and_visual_bindings(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        visuals = demo["modules"]["adventure"]["visuals"]
+        self.assertTrue(self.validator.is_valid(demo))
+        visuals["animation"]["directional_sprites"]["warrior"]["up"] = "missing"
+        self.assertTrue(visual_errors(demo))
+        visuals["animation"]["directional_sprites"]["warrior"]["up"] = "warrior_up"
+        visuals["effects"]["attacks"]["unknown_class"] = "fx_warrior"
+        self.assertTrue(visual_errors(demo))
+
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({
             "schema_version": 1, "id": "demo", "title": "Demo", "modules": {"combat": True}

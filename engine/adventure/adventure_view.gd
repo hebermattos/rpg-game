@@ -17,7 +17,19 @@ var battle_animation := BattleAnimation.new()
 var presentation_battle: RefCounted
 var walk_from := Vector2.ZERO
 var walk_elapsed := 0.0
-var walk_left := false
+var facing := Vector2i.DOWN
+var suspended := false
+var held_direction := Vector2i.ZERO
+var repeat_timer: Timer
+var idle_timer: Timer
+var idle_clock := 0.0
+var map_canvas: Control
+var map_layer: Control
+var fade_overlay: ColorRect
+var fade_tween: Tween
+var last_scene_key := ""
+const MAP_SIZE := Vector2(420, 258)
+const TILE_SIZE := 40.0
 var initial_party: Array[Dictionary]
 var initial_config: Dictionary
 var header: Label
@@ -35,17 +47,133 @@ func setup(config: Dictionary, party: Array[Dictionary]) -> void:
 	_reset_walk()
 	set_process(false)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	map_canvas = Control.new()
+	map_canvas.position = Vector2(16, 38)
+	map_canvas.size = MAP_SIZE
+	map_canvas.clip_contents = true
+	map_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(map_canvas)
+	map_layer = Control.new()
+	map_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_canvas.add_child(map_layer)
+	map_layer.draw.connect(_draw_map)
+	repeat_timer = Timer.new()
+	repeat_timer.one_shot = true
+	repeat_timer.timeout.connect(_repeat_move)
+	add_child(repeat_timer)
+	idle_timer = Timer.new()
+	idle_timer.wait_time = 0.125
+	idle_timer.timeout.connect(_idle_tick)
+	add_child(idle_timer)
+	if motion.duration("idle") > 0.0 and not atlas.textures.is_empty():
+		idle_timer.start()
 	header = _label("", Vector2(16, 6), 20, Vector2(450, 26))
 	status = _label("", Vector2(16, 306), 13, Vector2(418, 50))
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	roster = _label("", Vector2(452, 8), 13, Vector2(180, 190))
 	controls = Control.new()
 	add_child(controls)
-	_button(controls, "↑", Vector2(518, 212), Vector2(48, 48), _move.bind(Vector2i.UP))
-	_button(controls, "←", Vector2(468, 262), Vector2(48, 48), _move.bind(Vector2i.LEFT))
-	_button(controls, "↓", Vector2(518, 262), Vector2(48, 48), _move.bind(Vector2i.DOWN))
-	_button(controls, "→", Vector2(568, 262), Vector2(48, 48), _move.bind(Vector2i.RIGHT))
+	_direction_button("↑", Vector2(512, 202), Vector2i.UP)
+	_direction_button("←", Vector2(453, 261), Vector2i.LEFT)
+	_direction_button("↓", Vector2(512, 261), Vector2i.DOWN)
+	_direction_button("→", Vector2(571, 261), Vector2i.RIGHT)
+	fade_overlay = ColorRect.new()
+	fade_overlay.color = Color(0.02, 0.04, 0.05, 0)
+	fade_overlay.size = Vector2(640, 360)
+	fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade_overlay)
 	_refresh()
+
+func set_suspended(value: bool) -> void:
+	suspended = value
+	if value:
+		_stop_repeat()
+		# Release keyboard GUI focus and any open skill selection on backgrounding.
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused != null and is_ancestor_of(focused):
+			focused.release_focus()
+		if panel != null:
+			for child in panel.get_children():
+				if child is MenuButton:
+					child.get_popup().hide()
+
+func _direction_button(title: String, at: Vector2, direction: Vector2i) -> void:
+	var button := _button(controls, title, at, Vector2(56, 56), _move.bind(direction))
+	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	button.add_theme_font_size_override("font_size", 26)
+	button.button_down.connect(_start_repeat.bind(direction))
+	button.button_up.connect(_release_repeat.bind(direction))
+
+func _start_repeat(direction: Vector2i) -> void:
+	if suspended or not controls.visible:
+		return
+	held_direction = direction
+	repeat_timer.start(0.28)
+
+func _release_repeat(direction: Vector2i) -> void:
+	if held_direction == direction:
+		_stop_repeat()
+
+func _stop_repeat() -> void:
+	held_direction = Vector2i.ZERO
+	if repeat_timer != null:
+		repeat_timer.stop()
+
+func _repeat_move() -> void:
+	if suspended or not controls.visible or held_direction == Vector2i.ZERO:
+		_stop_repeat()
+		return
+	_move(held_direction)
+	if held_direction != Vector2i.ZERO and controls.visible:
+		repeat_timer.start(maxf(0.16, motion.duration("walk")))
+
+func _idle_tick() -> void:
+	if suspended:
+		return
+	idle_clock = fposmod(idle_clock + 0.125, 60.0)
+	if map_canvas.visible:
+		map_layer.queue_redraw()
+	elif state.battle != null and presentation_battle == null:
+		queue_redraw()
+
+func _scene_key() -> String:
+	if state.game_over:
+		return "defeat"
+	if state.battle != null or presentation_battle != null:
+		return "battle"
+	if not state.healer.is_empty():
+		return "clinic_dialog"
+	return state.map_id
+
+func _update_transition() -> void:
+	var key := _scene_key()
+	if key != last_scene_key and not last_scene_key.is_empty() and motion.transition_duration > 0.0:
+		if fade_tween != null and fade_tween.is_running():
+			fade_tween.kill()
+		fade_overlay.color.a = 0.85
+		fade_tween = create_tween()
+		fade_tween.tween_property(fade_overlay, "color:a", 0.0, motion.transition_duration)
+	last_scene_key = key
+	move_child(fade_overlay, -1)
+
+func _camera_origin(position: Vector2) -> Vector2:
+	var rows: Array = state.current_map().rows
+	var dimensions := Vector2(rows[0].length(), rows.size()) * TILE_SIZE
+	var desired := MAP_SIZE * 0.5 - (position + Vector2(0.5, 0.5)) * TILE_SIZE
+	for axis in 2:
+		if dimensions[axis] <= MAP_SIZE[axis]:
+			desired[axis] = (MAP_SIZE[axis] - dimensions[axis]) * 0.5
+		else:
+			desired[axis] = clampf(desired[axis], MAP_SIZE[axis] - dimensions[axis], 0.0)
+	return desired.round()
+
+func _redraw_map() -> void:
+	if map_canvas == null or not map_canvas.visible:
+		return
+	var rows: Array = state.current_map().rows
+	map_layer.size = Vector2(rows[0].length(), rows.size()) * TILE_SIZE
+	map_layer.position = _camera_origin(_walk_position())
+	map_layer.queue_redraw()
 
 func _label(value: String, at: Vector2, font_size: int, dimensions: Vector2) -> Label:
 	var label := Label.new()
@@ -76,7 +204,7 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if presentation_battle != null or state.game_over or state.battle != null or not state.healer.is_empty():
+	if suspended or presentation_battle != null or state.game_over or state.battle != null or not state.healer.is_empty():
 		return
 	match event.keycode:
 		KEY_UP, KEY_W: _move(Vector2i.UP)
@@ -87,20 +215,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
-	if presentation_battle != null:
+	if suspended or presentation_battle != null:
 		return
+	facing = direction
 	var old_map := state.map_id
 	var old_cell := state.player
 	if state.move(direction):
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty():
 			walk_from = Vector2(old_cell)
 			walk_elapsed = 0.0
-			if direction.x != 0:
-				walk_left = direction.x < 0
 			set_process(motion.duration("walk") > 0.0)
 		else:
 			_reset_walk()
 		_refresh()
+	else:
+		_redraw_map()
 
 func _reset_walk() -> void:
 	walk_from = Vector2(state.player)
@@ -113,6 +242,8 @@ func _walk_position() -> Vector2:
 	return walk_from.lerp(Vector2(state.player), _walk_progress())
 
 func _process(delta: float) -> void:
+	if suspended:
+		return
 	if presentation_battle != null:
 		battle_animation.advance(delta)
 		if not battle_animation.active():
@@ -124,22 +255,26 @@ func _process(delta: float) -> void:
 			queue_redraw()
 	elif walk_elapsed < motion.duration("walk"):
 		walk_elapsed = minf(walk_elapsed + delta, motion.duration("walk"))
-		queue_redraw()
+		_redraw_map()
 		if walk_elapsed >= motion.duration("walk"):
 			set_process(false)
 	else:
 		set_process(false)
 
 func _heal(slot: int) -> void:
+	if suspended:
+		return
 	state.heal(slot)
 	_refresh()
 
 func _close_healer() -> void:
+	if suspended:
+		return
 	state.close_healer()
 	_refresh()
 
 func _combat(command: String) -> void:
-	if presentation_battle != null or state.battle == null:
+	if suspended or presentation_battle != null or state.battle == null:
 		return
 	var battle = state.battle
 	var hp: Array[int] = []
@@ -163,6 +298,8 @@ func _combat(command: String) -> void:
 		_refresh()
 
 func _restart() -> void:
+	if suspended:
+		return
 	state.setup(initial_config, initial_party)
 	presentation_battle = null
 	_reset_walk()
@@ -181,7 +318,9 @@ func _refresh() -> void:
 		panel = null
 	var modal := not state.healer.is_empty() or state.battle != null or state.game_over
 	controls.visible = not modal
+	map_canvas.visible = not modal
 	if modal:
+		_stop_repeat()
 		panel = Control.new()
 		add_child(panel)
 		if state.game_over:
@@ -236,6 +375,8 @@ func _refresh() -> void:
 				button.pressed.connect(_heal.bind(slot))
 				list.add_child(button)
 			_button(panel, "Leave clinic", Vector2(20, 254), Vector2(404, 42), _close_healer)
+	_update_transition()
+	_redraw_map()
 	queue_redraw()
 
 func _draw() -> void:
@@ -275,11 +416,18 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(154, 178), Vector2(128, 8)), Color("#354b4e"))
 		draw_rect(Rect2(Vector2(154, 178), Vector2(128.0 * state.battle.enemy_hp / int(state.battle.enemy.hp), 8)), GOLD)
 		return
+func _encounter_appearance(cell: Vector2i) -> String:
+	for encounter: Dictionary in state.current_map().encounters:
+		if Vector2i(int(encounter.x), int(encounter.y)) == cell:
+			return state.enemies[encounter.enemy].get("appearance", "slime")
+	return "slime"
+
+func _draw_map() -> void:
 	if not state.healer.is_empty() or state.game_over:
 		return
 	var rows: Array = state.current_map().rows
-	var step: float = floor(min(420.0 / rows[0].length(), 258.0 / rows.size()))
-	var origin := Vector2(16, 38)
+	var step := TILE_SIZE
+	var origin := Vector2.ZERO
 	var font := ThemeDB.fallback_font
 	var tile_theme := atlas.theme_for(state.current_map())
 	for y in rows.size():
@@ -290,51 +438,57 @@ func _draw() -> void:
 			var symbol: String = rows[y][x]
 			if not tile_theme.is_empty():
 				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
-				_draw_sprite(atlas.texture(floor_id), tile)
+				_draw_map_sprite(atlas.texture(floor_id), tile)
 				if symbol == "#":
 					var interior: bool = x > 0 and y > 0 and x < rows[y].length() - 1 and y < rows.size() - 1
 					var wall_id: String = tile_theme.get("interior_wall", tile_theme.wall) if interior else tile_theme.wall
-					_draw_sprite(atlas.texture(wall_id), tile)
+					_draw_map_sprite(atlas.texture(wall_id), tile)
 				elif symbol == "D":
-					_draw_sprite(atlas.texture(tile_theme.portal), tile)
+					_draw_map_sprite(atlas.texture(tile_theme.portal), tile)
 				elif symbol == "H":
-					_draw_sprite(atlas.texture(tile_theme.healer), tile)
+					_draw_map_sprite(atlas.texture(tile_theme.healer), tile)
 				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
-					_draw_sprite(atlas.enemy("slime"), tile)
+					_draw_map_sprite(atlas.enemy(_encounter_appearance(cell)), tile)
 				continue
-			draw_rect(tile, WALL if symbol == "#" else FLOOR)
+			map_layer.draw_rect(tile, WALL if symbol == "#" else FLOOR)
 			if symbol == "#":
-				draw_rect(Rect2(pos + Vector2(2, 2), Vector2(step - 5, 3)), Color("#68806a"))
+				map_layer.draw_rect(Rect2(pos + Vector2(2, 2), Vector2(step - 5, 3)), Color("#68806a"))
 			elif symbol == "D":
-				draw_rect(tile.grow(-step * 0.14), Color("#b68b54"))
-				draw_string(font, pos + Vector2(step * 0.18, step * 0.76), "↕", HORIZONTAL_ALIGNMENT_LEFT, -1, int(step * 0.7), BG)
+				map_layer.draw_rect(tile.grow(-step * 0.14), Color("#b68b54"))
+				map_layer.draw_string(font, pos + Vector2(step * 0.18, step * 0.76), "↕", HORIZONTAL_ALIGNMENT_LEFT, -1, int(step * 0.7), BG)
 			elif symbol == "H":
-				draw_rect(tile.grow(-step * 0.1), Color("#e4e9df"))
-				draw_rect(Rect2(pos + Vector2(step * 0.38, step * 0.20), Vector2(step * 0.18, step * 0.60)), Color("#bd5656"))
-				draw_rect(Rect2(pos + Vector2(step * 0.17, step * 0.41), Vector2(step * 0.60, step * 0.18)), Color("#bd5656"))
+				map_layer.draw_rect(tile.grow(-step * 0.1), Color("#e4e9df"))
+				map_layer.draw_rect(Rect2(pos + Vector2(step * 0.38, step * 0.20), Vector2(step * 0.18, step * 0.60)), Color("#bd5656"))
+				map_layer.draw_rect(Rect2(pos + Vector2(step * 0.17, step * 0.41), Vector2(step * 0.60, step * 0.18)), Color("#bd5656"))
 			elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
-				draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
+				map_layer.draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
 			if cell == state.player:
-				draw_rect(tile.grow(-step * 0.25), Color("#d7e9ff"))
-				draw_rect(Rect2(pos + Vector2(step * 0.32, step * 0.30), Vector2(step * 0.35, step * 0.15)), Color("#283a50"))
+				map_layer.draw_rect(tile.grow(-step * 0.25), Color("#d7e9ff"))
+				map_layer.draw_rect(Rect2(pos + Vector2(step * 0.32, step * 0.30), Vector2(step * 0.35, step * 0.15)), Color("#283a50"))
 	if not tile_theme.is_empty():
-		var base := atlas.hero_id(state.members[0].class_id)
+		var base := motion.facing_sprite(atlas.hero_id(state.members[0].class_id), facing)
 		var progress := _walk_progress()
 		var sprite := motion.walk_sprite(base, progress) if progress < 1.0 else base
 		var destination := Rect2((origin + _walk_position() * step).round(), Vector2.ONE * (step - 1))
-		_draw_pose(atlas.texture(sprite), destination, motion.pose("walk", progress) if progress < 1.0 else {}, 1, walk_left)
+		_draw_pose(atlas.texture(sprite), destination, motion.pose("walk", progress) if progress < 1.0 else motion.idle_pose(idle_clock), 1, facing == Vector2i.LEFT, map_layer)
 	for event: Dictionary in state.current_map().portals:
 		var pos := origin + Vector2(int(event.x), int(event.y)) * step
 		var target: String = state.maps[event.target_map].name
-		draw_string(font, pos + Vector2(0, -3), target, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD)
+		map_layer.draw_string(font, pos + Vector2(0, -3), target, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD)
+
+func _draw_map_sprite(texture: Texture2D, destination: Rect2) -> void:
+	if texture != null:
+		map_layer.draw_texture_rect(texture, destination, false)
 
 func _draw_sprite(texture: Texture2D, destination: Rect2) -> void:
 	if texture != null:
 		draw_texture_rect(texture, destination, false)
 
-func _draw_pose(texture: Texture2D, destination: Rect2, pose: Dictionary, direction: int = 1, flip: bool = false) -> void:
+func _draw_pose(texture: Texture2D, destination: Rect2, pose: Dictionary, direction: int = 1, flip: bool = false, canvas: CanvasItem = null) -> void:
 	if texture == null:
 		return
+	if canvas == null:
+		canvas = self
 	var original_size := destination.size
 	destination.position += (Vector2(float(pose.get("x", 0)) * direction, float(pose.get("y", 0))) * original_size / 100.0).round()
 	destination.size.y = maxf(1.0, roundf(original_size.y * float(pose.get("scale_y", 100)) / 100.0))
@@ -342,11 +496,11 @@ func _draw_pose(texture: Texture2D, destination: Rect2, pose: Dictionary, direct
 	var tint := Color(pose.get("tint", "#ffffff"))
 	tint.a = float(pose.get("alpha", 100)) / 100.0
 	if flip:
-		draw_set_transform(destination.position + Vector2(destination.size.x, 0), 0.0, Vector2(-1, 1))
-		draw_texture_rect(texture, Rect2(Vector2.ZERO, destination.size), false, tint)
-		draw_set_transform(Vector2.ZERO)
+		canvas.draw_set_transform(destination.position + Vector2(destination.size.x, 0), 0.0, Vector2(-1, 1))
+		canvas.draw_texture_rect(texture, Rect2(Vector2.ZERO, destination.size), false, tint)
+		canvas.draw_set_transform(Vector2.ZERO)
 	else:
-		draw_texture_rect(texture, destination, false, tint)
+		canvas.draw_texture_rect(texture, destination, false, tint)
 
 func _display_hp(index: int) -> int:
 	return battle_animation.hp[index] if presentation_battle != null else int(state.members[index].hp)
@@ -395,7 +549,7 @@ func _draw_battle_art() -> void:
 		centers[i] = pos + Vector2.ONE * size * 0.5
 		if presentation_battle == null and i == battle.turn:
 			draw_rect(Rect2(pos, Vector2.ONE * size), Color("#ffd76c"), false, 2)
-		var pose: Dictionary = {}
+		var pose: Dictionary = motion.idle_pose(idle_clock, i * 0.15)
 		if presentation_battle != null and battle_animation.actor_is_animating(i):
 			pose = battle_animation.actor_pose(i).duplicate()
 			if pose.get("alpha", 100) == 0:
@@ -403,14 +557,16 @@ func _draw_battle_art() -> void:
 		elif _display_hp(i) == 0:
 			pose = {"scale_y": 25, "tint": "#777777"}
 		_draw_pose(atlas.hero(member.class_id), Rect2(pos, Vector2.ONE * size), pose)
-	var enemy_pose: Dictionary = {}
+	var enemy_pose: Dictionary = motion.idle_pose(idle_clock, 0.3)
 	var enemy_hp: int = battle.enemy_hp
 	if presentation_battle != null:
 		enemy_hp = battle_animation.enemy_hp
-		enemy_pose = battle_animation.actor_pose(-1)
+		if battle_animation.actor_is_animating(-1):
+			enemy_pose = battle_animation.actor_pose(-1)
 	_draw_pose(atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124), enemy_pose, -1)
 	if presentation_battle != null:
 		_draw_combat_effect(centers)
+		_draw_feedback(centers)
 	draw_rect(Rect2(244, 178, 128, 7), Color("#152526"))
 	draw_rect(Rect2(244, 178, 128.0 * enemy_hp / int(battle.enemy.hp), 7), GOLD)
 
@@ -433,3 +589,16 @@ func _draw_combat_effect(centers: Dictionary) -> void:
 		size *= lerpf(0.75, 1.0, sample.progress)
 	var destination := Rect2((center - Vector2.ONE * size * 0.5).round(), Vector2.ONE * roundf(size))
 	_draw_pose(atlas.texture(sample.frame), destination, {}, 1, target.x < source.x and sample.mode == "projectile")
+
+
+func _draw_feedback(centers: Dictionary) -> void:
+	var sample := battle_animation.feedback_sample()
+	if sample.is_empty() or sample.delta == 0:
+		return
+	var center: Vector2 = centers[sample.actor]
+	var label := "+%d" % sample.delta if sample.delta > 0 else str(-sample.delta)
+	var color := Color("#8ff1aa") if sample.delta > 0 else Color("#fff0bb")
+	var font := ThemeDB.fallback_font
+	var at := Vector2(center.x - font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x * 0.5, maxf(52.0, center.y - 24.0 - 20.0 * sample.progress))
+	draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color("#19212b"))
+	draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)

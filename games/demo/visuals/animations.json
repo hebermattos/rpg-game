@@ -109,6 +109,25 @@
         },
         {}
       ]
+    },
+    "idle": {
+      "duration_ms": 1000,
+      "poses": [
+        {},
+        {},
+        {
+          "y": -3,
+          "scale_y": 102
+        },
+        {
+          "y": -3,
+          "scale_y": 102
+        },
+        {},
+        {},
+        {},
+        {}
+      ]
     }
   },
   "walk_frames": {
@@ -159,6 +178,137 @@
       "bard",
       "bard_step_right",
       "bard"
+    ],
+    "warrior_up": [
+      "warrior_up_step_left",
+      "warrior_up",
+      "warrior_up_step_right",
+      "warrior_up"
+    ],
+    "warrior_right": [
+      "warrior_right_step_left",
+      "warrior_right",
+      "warrior_right_step_right",
+      "warrior_right"
+    ],
+    "paladin_up": [
+      "paladin_up_step_left",
+      "paladin_up",
+      "paladin_up_step_right",
+      "paladin_up"
+    ],
+    "paladin_right": [
+      "paladin_right_step_left",
+      "paladin_right",
+      "paladin_right_step_right",
+      "paladin_right"
+    ],
+    "berserker_up": [
+      "berserker_up_step_left",
+      "berserker_up",
+      "berserker_up_step_right",
+      "berserker_up"
+    ],
+    "berserker_right": [
+      "berserker_right_step_left",
+      "berserker_right",
+      "berserker_right_step_right",
+      "berserker_right"
+    ],
+    "rogue_up": [
+      "rogue_up_step_left",
+      "rogue_up",
+      "rogue_up_step_right",
+      "rogue_up"
+    ],
+    "rogue_right": [
+      "rogue_right_step_left",
+      "rogue_right",
+      "rogue_right_step_right",
+      "rogue_right"
+    ],
+    "archer_up": [
+      "archer_up_step_left",
+      "archer_up",
+      "archer_up_step_right",
+      "archer_up"
+    ],
+    "archer_right": [
+      "archer_right_step_left",
+      "archer_right",
+      "archer_right_step_right",
+      "archer_right"
+    ],
+    "elemental_mage_up": [
+      "elemental_mage_up_step_left",
+      "elemental_mage_up",
+      "elemental_mage_up_step_right",
+      "elemental_mage_up"
+    ],
+    "elemental_mage_right": [
+      "elemental_mage_right_step_left",
+      "elemental_mage_right",
+      "elemental_mage_right_step_right",
+      "elemental_mage_right"
+    ],
+    "cleric_up": [
+      "cleric_up_step_left",
+      "cleric_up",
+      "cleric_up_step_right",
+      "cleric_up"
+    ],
+    "cleric_right": [
+      "cleric_right_step_left",
+      "cleric_right",
+      "cleric_right_step_right",
+      "cleric_right"
+    ],
+    "bard_up": [
+      "bard_up_step_left",
+      "bard_up",
+      "bard_up_step_right",
+      "bard_up"
+    ],
+    "bard_right": [
+      "bard_right_step_left",
+      "bard_right",
+      "bard_right_step_right",
+      "bard_right"
     ]
-  }
+  },
+  "directional_sprites": {
+    "warrior": {
+      "up": "warrior_up",
+      "right": "warrior_right"
+    },
+    "paladin": {
+      "up": "paladin_up",
+      "right": "paladin_right"
+    },
+    "berserker": {
+      "up": "berserker_up",
+      "right": "berserker_right"
+    },
+    "rogue": {
+      "up": "rogue_up",
+      "right": "rogue_right"
+    },
+    "archer": {
+      "up": "archer_up",
+      "right": "archer_right"
+    },
+    "elemental_mage": {
+      "up": "elemental_mage_up",
+      "right": "elemental_mage_right"
+    },
+    "cleric": {
+      "up": "cleric_up",
+      "right": "cleric_right"
+    },
+    "bard": {
+      "up": "bard_up",
+      "right": "bard_right"
+    }
+  },
+  "transition_ms": 220
 }

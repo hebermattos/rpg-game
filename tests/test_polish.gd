@@ -1,0 +1,117 @@
+extends SceneTree
+
+const Main = preload("res://games/demo/main.tscn")
+const Motion = preload("res://engine/presentation/pixel_motion.gd")
+const Atlas = preload("res://engine/presentation/pixel_atlas.gd")
+const Loader = preload("res://engine/content/manifest_loader.gd")
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(condition: bool, name: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", name)
+
+func _run() -> void:
+	var main := Main.instantiate()
+	root.add_child(main)
+	var selection: Control = main.party_view
+	check(selection != null and selection.selectors.size() == 4, "Party selection opens")
+	check(selection.size == Vector2(640, 360), "Centered logical UI")
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(paused, "Application pause suspends tree")
+	selection._confirm()
+	check(main.party_view != null, "Cannot confirm party in background")
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not paused, "Resume restores tree")
+	selection._confirm()
+	var view = main.active_view
+	check(view.state.members.size() == 4, "Selected party enters village")
+	check(view.map_canvas.clip_contents and view.map_canvas.size == Vector2(420, 258), "Map camera clips to exploration viewport")
+	check(view._camera_origin(Vector2(0, 0)) == Vector2.ZERO, "Camera clamped at upper-left")
+	check(view._camera_origin(Vector2(12, 7)) == Vector2(-100, -62), "Camera clamped at lower-right")
+	var visuals: Dictionary = main.game_data.modules.adventure.visuals
+	var motion := Motion.new()
+	motion.setup(visuals)
+	for base: String in visuals.hero_sprites.values():
+		var up := motion.facing_sprite(base, Vector2i.UP)
+		var right := motion.facing_sprite(base, Vector2i.RIGHT)
+		check(up != base and right != base and up != right, "Unique directional sprites for " + base)
+		check(visuals.sprites[up] != visuals.sprites[right] and visuals.sprites[up] != visuals.sprites[base], "Directional artwork differs for " + base)
+		check(motion.walk_sprite(up, 0.0) != up and motion.walk_sprite(right, 0.0) != right, "Directional walking frames for " + base)
+	check(not motion.idle_pose(0.35).is_empty(), "Configured idle motion")
+	view._move(Vector2i.RIGHT)
+	view._process(0.08)
+	check(view.facing == Vector2i.RIGHT and is_equal_approx(view._walk_position().x, 4.5), "Smooth directional walk")
+	view._process(0.08)
+	check(not view.is_processing(), "Frame updates stop after movement")
+	view._start_repeat(Vector2i.RIGHT)
+	check(view.held_direction == Vector2i.RIGHT and not view.repeat_timer.is_stopped(), "Hold starts repeat timer")
+	view._repeat_move()
+	check(view.state.player == Vector2i(6, 5), "Hold repeats one legal tile")
+	view._release_repeat(Vector2i.RIGHT)
+	check(view.repeat_timer.is_stopped(), "Release stops repeat")
+	view._start_repeat(Vector2i.RIGHT)
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(paused and view.suspended and view.held_direction == Vector2i.ZERO and view.repeat_timer.is_stopped(), "Focus loss cancels held movement")
+	var cell: Vector2i = view.state.player
+	view._move(Vector2i.RIGHT)
+	check(view.state.player == cell, "Background input ignored")
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(paused and view.suspended, "Focus regain alone does not resume backgrounded app")
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not paused and not view.suspended, "Resume after both conditions clear")
+	view.state.maps["outskirts"].random_encounters.chance_percent = 100
+	view.state.maps["outskirts"].random_encounters.pool = [{"enemy":"mire_slime","weight":1}]
+	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN]:
+		view._move(direction)
+	check(view.state.map_id == "outskirts" and view.fade_overlay.color.a > 0.0, "Map transition fades in")
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN]:
+		view._move(direction)
+	check(view.state.battle != null and not view.map_canvas.visible, "Random battle opens and hides map")
+	var battle = view.state.battle
+	view._combat("attack")
+	var elapsed: float = view.battle_animation.elapsed
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	view._process(1.0)
+	view._combat("attack")
+	check(view.battle_animation.elapsed == elapsed and battle.turn == 1, "Paused battle freezes animation and rejects commands")
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	view._process(0.25)
+	var feedback: Dictionary = view.battle_animation.feedback_sample()
+	check(not feedback.is_empty() and feedback.delta < 0, "Damage feedback matches impact")
+	await process_frame
+	view._process(3.0)
+	var turns := 0
+	while view.state.battle != null and turns < 20:
+		view._combat("attack")
+		view._process(3.0)
+		turns += 1
+	check(view.state.battle == null and view.state.gold == 50 and view.map_canvas.visible, "Victory returns to exploration with reward")
+	check(view.state.members[0].hp < view.state.members[0].max_hp, "Damage persists")
+	view.state.current_map().random_encounters.chance_percent = 0
+	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
+		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
+		view._move(direction)
+	check(not view.state.healer.is_empty(), "Clinic remains reachable after combat")
+	view._heal(0)
+	check(view.state.gold == 40 and view.state.members[0].hp == view.state.members[0].max_hp, "Paid healer restores injured party member")
+	view._close_healer()
+	check(view.map_canvas.visible and view.controls.visible, "Clinic exit restores exploration")
+	var loaded := Loader.load_manifest("res://games/demo/game.json")
+	var data: Dictionary = loaded.data.modules
+	var bad: Dictionary = data.adventure.visuals.duplicate(true)
+	bad.effects.attacks.unknown_class = "fx_warrior"
+	check(not Atlas.validate_bindings(bad, data.party, data.adventure.enemies).is_empty(), "Unknown effect class binding rejected")
+	bad = data.adventure.visuals.duplicate(true)
+	bad.animation.directional_sprites.warrior.up = "missing"
+	check(not Atlas.validate(bad).is_empty(), "Invalid directional sprite rejected")
+	main.queue_free()
+	print("%d polish integration checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)
