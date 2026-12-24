@@ -18,6 +18,20 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
 
 
+def world_errors(manifest):
+    world = manifest.get("modules", {}).get("world")
+    if world is None:
+        return []
+    rows = world["rows"]
+    errors = []
+    if any(len(row) != len(rows[0]) for row in rows):
+        errors.append("World: all rows must have equal length")
+    for symbol in "PTE":
+        if sum(row.count(symbol) for row in rows) != 1:
+            errors.append(f"World: expected exactly one '{symbol}' tile")
+    return errors
+
+
 def main():
     try:
         schema = read_json(ROOT / "schemas/game.schema.json")
@@ -44,6 +58,12 @@ def main():
         for error in errors:
             print(f"{relative}: {error.json_path}: {error.message}", file=sys.stderr)
         if errors:
+            failed = True
+            continue
+        semantic_errors = world_errors(manifest)
+        if semantic_errors:
+            for error in semantic_errors:
+                print(f"{relative}: {error}", file=sys.stderr)
             failed = True
             continue
         if manifest["id"] in seen:

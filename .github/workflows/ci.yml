@@ -36,7 +36,10 @@ jobs:
       - name: Import project
         run: godot --headless --path . --editor --import --quit
       - name: Run engine tests
-        run: godot --headless --path . --script tests/test_manifest.gd
+        run: |
+          godot --headless --path . --script tests/test_manifest.gd
+          godot --headless --path . --script tests/test_world.gd
+          godot --headless --path . --script tests/test_world_view.gd
       - name: Smoke test demo
         run: |
           set -o pipefail
