@@ -151,6 +151,21 @@ func _initialize() -> void:
 		check(preview.current.id == item_id, "Preview reflects equipped item")
 		state.close_shop()
 		check(state.shop_member == -1, "Closing shop clears selection")
+	state.setup(config, roster.snapshot())
+	var equipped_hero: Dictionary = state.members[0]
+	var base_strength := int(equipped_hero.attributes.strength)
+	var base_hp := int(equipped_hero.max_hp)
+	var base_mp := int(equipped_hero.max_mp)
+	state.equipment.catalog["test_gear"] = {"id": "test_gear", "name": "Test Gear", "slot": "main_hand", "hands": 1, "allowed_classes": [equipped_hero.class_id], "required_level": 1, "price": 1, "modifiers": {"strength": 10, "vitality": 2, "max_mp": 5}}
+	state.shop = {"stock": ["test_gear"]}
+	state.select_shop_member(0)
+	check(state.buy_equipment("test_gear", "main_hand"), "Equip stat test item")
+	check(int(equipped_hero.attributes.strength) == base_strength and int(state.equipment.effective_attributes(equipped_hero).strength) == base_strength + 10, "Equipment preserves base attributes")
+	check(int(equipped_hero.max_hp) == base_hp + 2 * int(config.hp_per_vitality) and int(equipped_hero.max_mp) == base_mp + 5, "Equipment increases resource limits")
+	var equipped_battle := Battle.new()
+	equipped_battle.setup(state.members, config.enemies[0], config, null, state.equipment)
+	var enemy_hp_before := equipped_battle.enemy_hp
+	check(equipped_battle.act("attack") and enemy_hp_before - equipped_battle.enemy_hp == base_strength + 10 - int(config.enemies[0].defense), "Equipment increases attack damage")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

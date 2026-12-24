@@ -18,8 +18,13 @@ var enemy_target := 0
 var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
 var shields: Dictionary = {}
+var equipment: RefCounted
 
-func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null) -> void:
+func _attributes(member: Dictionary) -> Dictionary:
+	return equipment.effective_attributes(member) if equipment != null else member.attributes
+
+func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null, equipment_service: RefCounted = null) -> void:
+	equipment = equipment_service
 	if localization != null:
 		catalog = localization
 	members = party
@@ -102,7 +107,7 @@ func act(command: String) -> bool:
 		var rules: Dictionary = chosen.combat
 		if rules.has("mp_cost"):
 			member.mp = int(member.mp) - int(rules.mp_cost)
-		var power := int(member.attributes[rules.attribute]) + int(rules.bonus)
+		var power := int(_attributes(member)[rules.attribute]) + int(rules.bonus)
 		event["skill_id"] = chosen.id
 		if rules.has("effects"):
 			_apply_effects(chosen, member)
@@ -122,7 +127,7 @@ func act(command: String) -> bool:
 	elif command == "attack":
 		var power := 0
 		for attribute: String in attack_attributes:
-			power = maxi(power, int(member.attributes[attribute]))
+			power = maxi(power, int(_attributes(member)[attribute]))
 		var damage := maxi(1, power - int(enemy.defense))
 		enemy_hp = maxi(0, enemy_hp - damage)
 		event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
@@ -146,7 +151,7 @@ func act(command: String) -> bool:
 func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 	message = ""
 	for effect: Dictionary in skill.combat.effects:
-		var power := SkillEffects.power(effect, member)
+		var power := SkillEffects.power(effect, {"attributes": _attributes(member)})
 		for target: int in SkillEffects.targets(effect, members, turn):
 			for hit in int(effect.get("hits", 1)):
 				if target == -1:
@@ -173,7 +178,7 @@ func _enemy_turn() -> void:
 		enemy_target = (enemy_target + 1) % members.size()
 		if int(target.hp) <= 0:
 			continue
-		var damage := maxi(1, int(enemy.attack) - int(target.attributes[defense_attribute]))
+		var damage := maxi(1, int(enemy.attack) - int(_attributes(target)[defense_attribute]))
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		var absorbed := mini(damage, int(shields.get(index, 0)))
