@@ -51,5 +51,19 @@
     {
       "$file": "equipment/accessorys.json"
     }
-  ]
+  ],
+  "zones": {
+    "$file": "world/zones.json"
+  },
+  "zone_scaling": {
+    "$file": "world/scaling.json"
+  },
+  "shop_rules": {
+    "allowed_rarities": [
+      "common",
+      "uncommon",
+      "rare"
+    ],
+    "restrict_by_zone_level": true
+  }
 }
