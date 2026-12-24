@@ -1,0 +1,34 @@
+{
+  "palette": {
+    "$file": "visuals/palette.json"
+  },
+  "sprites": {
+    "$file": "visuals/sprites.json"
+  },
+  "themes": {
+    "$file": "visuals/themes.json"
+  },
+  "hero_sprites": {
+    "warrior": "warrior",
+    "paladin": "paladin",
+    "berserker": "berserker",
+    "rogue": "rogue",
+    "archer": "archer",
+    "elemental_mage": "elemental_mage",
+    "cleric": "cleric",
+    "bard": "bard"
+  },
+  "enemy_sprites": {
+    "slime": "slime",
+    "wolf": "wolf",
+    "beetle": "beetle"
+  },
+  "default_hero": "warrior",
+  "default_enemy": "slime",
+  "animation": {
+    "$file": "visuals/animations.json"
+  },
+  "effects": {
+    "$file": "visuals/effects.json"
+  }
+}

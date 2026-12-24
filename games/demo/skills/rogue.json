@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sneak_attack",
+    "name": "Sneak Attack",
+    "combat": {
+      "kind": "damage",
+      "attribute": "agility",
+      "bonus": 3,
+      "uses": 2
+    }
+  },
+  {
+    "id": "poison",
+    "name": "Poison"
+  },
+  {
+    "id": "evade",
+    "name": "Evade"
+  }
+]

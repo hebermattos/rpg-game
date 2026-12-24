@@ -27,6 +27,7 @@ python tools/validate_content.py
 python -m unittest discover -s tests -p 'test_*.py'
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script tests/test_manifest.gd
+godot --headless --path . --script tests/test_package_reader.gd
 godot --headless --path . --script tests/test_world.gd
 godot --headless --path . --script tests/test_world_view.gd
 godot --headless --path . --script tests/test_party.gd
@@ -58,7 +59,35 @@ godot --headless --path . --quit-after 5
 
 Create `games/<id>/game.json` using `schemas/game.schema.json`. Set a unique lowercase identifier, display title and supported schema version (currently 1). The optional modules object defaults to an empty object. Add a world module with a rows array to enable exploration. Rows must be rectangular (3–9 rows, 3–16 columns), with exactly one P (spawn), T (relic), and E (exit). Use # for walls and . for floor. Enter the relic tile to collect it, and the exit tile afterward to complete the quest. Copy or create an entry scene using the engine bootstrap script and point its manifest_path to the new package. Select that scene as the Godot project main scene to run the new game. No changes to the reusable bootstrap or loader are needed.
 
-Manifest JSON is limited to 64 KiB. The runtime supports a documented subset of JSON Schema; the authoring validator checks all bundled manifests against the complete schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
+A game package may use inline values or explicit JSON references of the form `{"$file": "party/classes.json"}`. This exact single-key object may replace any value, including an array entry. References are always relative to the directory containing the root `game.json`, even from nested files. The package reader resolves references before validating the complete configuration against the existing game schema. Inline v1 manifests remain compatible. Paths must use lowercase letters, digits, underscores or hyphens, directory separators and the `.json` suffix; absolute paths, traversal, symlinks, repeated references and cycles are rejected. Each file is limited to 64 KiB, and a package is limited to 64 JSON files, 512 KiB total and 64 levels of nesting. The runtime supports a documented subset of JSON Schema; the authoring validator checks all resolved bundled manifests against the complete schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
+
+The demo package is organized by domain:
+
+```text
+games/demo/
+  game.json                 # Metadata and root module references
+  party/
+    formation.json          # Party size, formation and defaults
+    attributes.json         # Attribute definitions and bounds
+    classes.json            # Classes and references to their skills
+  skills/                   # One JSON file per class
+  adventure/
+    rules.json              # Starting area, economy and combat rules
+  maps/                     # Village, clinic and outskirts; local events and encounters
+  combat/
+    enemies.json            # Enemy definitions, stats and rewards
+  visuals/
+    visuals.json            # Sprite mappings and references
+    palette.json            # Color palette
+    sprites.json            # Original pixel patterns
+    themes.json             # Map themes
+    animations.json         # Animation clips and walk frames
+    effects.json            # Combat visual effects
+  world/
+    legacy.json             # Legacy relic quest map
+```
+
+Edit the file corresponding to the intended feature. The engine still receives the same resolved module objects; no gameplay data changes are required when moving a value into a file.
 
 ### Party creation
 
@@ -97,4 +126,4 @@ mkdir -p build
 godot --headless --path . --export-debug Android build/ember-vale-debug.apk
 ```
 
-The Android export preset includes the JSON manifests and schema, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.
+The Android export preset includes all nested game JSON configuration files and schemas, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rage",
+    "name": "Rage"
+  },
+  {
+    "id": "whirlwind_axe",
+    "name": "Whirlwind Axe",
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 4,
+      "uses": 2
+    }
+  },
+  {
+    "id": "brutal_strike",
+    "name": "Brutal Strike"
+  }
+]

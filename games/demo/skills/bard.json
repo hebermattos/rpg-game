@@ -1,0 +1,20 @@
+[
+  {
+    "id": "song_of_courage",
+    "name": "Song of Courage"
+  },
+  {
+    "id": "lament",
+    "name": "Lament",
+    "combat": {
+      "kind": "damage",
+      "attribute": "spirit",
+      "bonus": 4,
+      "uses": 2
+    }
+  },
+  {
+    "id": "restoring_melody",
+    "name": "Restoring Melody"
+  }
+]

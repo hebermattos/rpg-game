@@ -1,0 +1,20 @@
+[
+  {
+    "id": "precise_shot",
+    "name": "Precise Shot",
+    "combat": {
+      "kind": "damage",
+      "attribute": "agility",
+      "bonus": 4,
+      "uses": 2
+    }
+  },
+  {
+    "id": "poison_arrow",
+    "name": "Poison Arrow"
+  },
+  {
+    "id": "double_shot",
+    "name": "Double Shot"
+  }
+]

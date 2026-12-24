@@ -1,0 +1,33 @@
+{
+  "village": {
+    "floor": [
+      "grass",
+      "grass_flowers",
+      "dirt"
+    ],
+    "wall": "stone_wall",
+    "portal": "door",
+    "healer": "doctor",
+    "battle_floor": "grass",
+    "interior_wall": "roof_red"
+  },
+  "clinic": {
+    "floor": [
+      "clinic_floor"
+    ],
+    "wall": "clinic_wall",
+    "portal": "door",
+    "healer": "doctor",
+    "battle_floor": "clinic_floor"
+  },
+  "forest": {
+    "floor": [
+      "forest_floor",
+      "forest_moss"
+    ],
+    "wall": "forest_tree",
+    "portal": "door",
+    "healer": "doctor",
+    "battle_floor": "forest_floor"
+  }
+}

@@ -1,9 +1,10 @@
 import json
 import unittest
+import tempfile
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from tools.validate_content import party_errors, adventure_errors, visual_errors
+from tools.validate_content import party_errors, adventure_errors, visual_errors, read_package
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,7 @@ class ManifestSchemaTest(unittest.TestCase):
     def test_demo_and_alternate(self):
         for path in ["games/demo/game.json", "tests/fixtures/alternate.json"]:
             with self.subTest(path=path):
-                self.assertTrue(self.validator.is_valid(json.loads((ROOT / path).read_text())))
+                self.assertTrue(self.validator.is_valid(read_package(ROOT / path)))
 
     def test_invalid_fixture(self):
         value = json.loads((ROOT / "tests/fixtures/invalid.json").read_text())
@@ -27,7 +28,7 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertFalse(self.validator.is_valid({"schema_version": True, "id": "demo", "title": "Demo"}))
 
     def test_party_schema_and_semantics(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         self.assertEqual([], party_errors(demo))
         party = demo["modules"]["party"]
         party["classes"][0]["attributes"]["strength"] = 11
@@ -37,21 +38,21 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertFalse(self.validator.is_valid(demo))
 
     def test_party_unknown_class_and_formation(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         party = demo["modules"]["party"]
         party["default_classes"][0] = "unknown"
         party["front_row_size"] = 5
         self.assertEqual(2, len(party_errors(demo)))
 
     def test_adventure_references(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         self.assertEqual([], adventure_errors(demo))
         demo["modules"]["adventure"]["maps"][0]["portals"][0]["target_map"] = "missing"
         demo["modules"]["adventure"]["maps"][2]["random_encounters"]["pool"][0]["enemy"] = "missing"
         self.assertEqual(2, len(adventure_errors(demo)))
 
     def test_random_encounter_schema(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         table = demo["modules"]["adventure"]["maps"][2]["random_encounters"]
         self.assertTrue(self.validator.is_valid(demo))
         table["pool"][0]["weight"] = 0
@@ -61,14 +62,14 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertTrue(adventure_errors(demo))
 
     def test_visual_assets(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         self.assertEqual([], visual_errors(demo))
         demo["modules"]["adventure"]["visuals"]["hero_sprites"]["warrior"] = "missing"
         demo["modules"]["adventure"]["maps"][0]["theme"] = "missing"
         self.assertEqual(2, len(visual_errors(demo)))
 
     def test_animation_schema_and_references(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         visuals = demo["modules"]["adventure"]["visuals"]
         animation = visuals["animation"]
         self.assertTrue(self.validator.is_valid(demo))
@@ -82,7 +83,7 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertEqual([], visual_errors(demo))
 
     def test_skill_and_effect_validation(self):
-        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        demo = read_package(ROOT / "games/demo/game.json")
         job = demo["modules"]["party"]["classes"][0]
         combat = next(skill["combat"] for skill in job["skills"] if "combat" in skill)
         combat["uses"] = 0
@@ -96,6 +97,44 @@ class ManifestSchemaTest(unittest.TestCase):
         visuals["effects"]["skills"]["heal"] = "fx_heal"
         visuals["effects"]["definitions"]["fx_heal"]["frames"][0] = "missing"
         self.assertTrue(visual_errors(demo))
+
+    def test_package_references(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = root / "game.json"
+            (root / "nested").mkdir()
+            (root / "nested" / "data.json").write_text('{"rows": {"$file": "rows.json"}}')
+            (root / "rows.json").write_text('["PTE"]')
+            manifest.write_text('{"modules": {"world": {"$file": "nested/data.json"}}}')
+            self.assertEqual({"modules": {"world": {"rows": ["PTE"]}}}, read_package(manifest))
+
+            for value in [
+                {"$file": "../outside.json"}, {"$file": "/etc/passwd"},
+                {"$file": "res://secret.json"}, {"$file": "rows.json", "rows": []},
+                {"$file": "game.json"}, {"$file": 12}, {"$file": "rows.json\n"},
+                [{"$file": "rows.json"}, {"$file": "rows.json"}],
+            ]:
+                with self.subTest(value=value):
+                    manifest.write_text(json.dumps(value))
+                    with self.assertRaises(ValueError):
+                        read_package(manifest)
+
+            manifest.write_text('{"$file": "missing.json"}')
+            with self.assertRaises(OSError):
+                read_package(manifest)
+            (root / "large.json").write_text(" " * 65537)
+            manifest.write_text('{"$file": "large.json"}')
+            with self.assertRaises(ValueError):
+                read_package(manifest)
+            (root / "link.json").symlink_to(root / "rows.json")
+            manifest.write_text('{"$file": "link.json"}')
+            with self.assertRaises(ValueError):
+                read_package(manifest)
+            manifest.write_text(json.dumps([{"$file": f"part_{i}.json"} for i in range(64)]))
+            for i in range(64):
+                (root / f"part_{i}.json").write_text("[]")
+            with self.assertRaises(ValueError):
+                read_package(manifest)
 
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({

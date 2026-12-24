@@ -1,0 +1,17 @@
+{
+  "size": 4,
+  "front_row_size": 2,
+  "allow_duplicates": true,
+  "attributes": {
+    "$file": "party/attributes.json"
+  },
+  "default_classes": [
+    "warrior",
+    "rogue",
+    "elemental_mage",
+    "cleric"
+  ],
+  "classes": {
+    "$file": "party/classes.json"
+  }
+}

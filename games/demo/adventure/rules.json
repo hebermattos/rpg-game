@@ -1,0 +1,28 @@
+{
+  "start_map": "village",
+  "starting_gold": 30,
+  "hp_per_vitality": 5,
+  "vitality_attribute": "vitality",
+  "attack_attributes": [
+    "strength",
+    "magic"
+  ],
+  "defense_attribute": "defense",
+  "enemies": {
+    "$file": "combat/enemies.json"
+  },
+  "maps": [
+    {
+      "$file": "maps/village.json"
+    },
+    {
+      "$file": "maps/clinic.json"
+    },
+    {
+      "$file": "maps/outskirts.json"
+    }
+  ],
+  "visuals": {
+    "$file": "visuals/visuals.json"
+  }
+}

@@ -1,20 +1,20 @@
 extends RefCounted
 
+const PackageReader = preload("res://engine/content/package_reader.gd")
 const Validator = preload("res://engine/content/schema_validator.gd")
 const GridWorld = preload("res://engine/world/grid_world.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 const SCHEMA_PATH := "res://schemas/game.schema.json"
-const MAX_BYTES := 65536
 
 ## Returns {"ok": bool, "data": Dictionary, "errors": Array[String]}.
 ## The caller selects a trusted package manifest path; manifests cannot load arbitrary files.
 static func load_manifest(path: String) -> Dictionary:
-	var schema_result := _read_json(SCHEMA_PATH)
+	var schema_result := PackageReader.read_json(SCHEMA_PATH)
 	if not schema_result.ok:
 		return schema_result
-	var result := _read_json(path)
+	var result := PackageReader.new().read(path)
 	if not result.ok:
 		return result
 	if not schema_result.data is Dictionary:
@@ -48,17 +48,6 @@ static func load_manifest(path: String) -> Dictionary:
 			return {"ok": false, "data": {}, "errors": adventure_errors}
 	data["schema_version"] = int(data["schema_version"])
 	return {"ok": true, "data": data, "errors": []}
-
-static func _read_json(path: String) -> Dictionary:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return _failure("Cannot open '%s': %s" % [path, error_string(FileAccess.get_open_error())])
-	if file.get_length() > MAX_BYTES:
-		return _failure("File exceeds %d bytes: %s" % [MAX_BYTES, path])
-	var parser := JSON.new()
-	if parser.parse(file.get_as_text()) != OK:
-		return _failure("%s:%d: %s" % [path, parser.get_error_line(), parser.get_error_message()])
-	return {"ok": true, "data": parser.data, "errors": []}
 
 static func _failure(message: String) -> Dictionary:
 	return {"ok": false, "data": {}, "errors": [message]}

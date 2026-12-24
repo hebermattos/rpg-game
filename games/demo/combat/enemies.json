@@ -1,0 +1,29 @@
+[
+  {
+    "id": "mire_slime",
+    "name": "Mire Slime",
+    "hp": 42,
+    "attack": 14,
+    "defense": 2,
+    "reward_gold": 20,
+    "appearance": "slime"
+  },
+  {
+    "id": "thorn_wolf",
+    "name": "Thorn Wolf",
+    "hp": 34,
+    "attack": 16,
+    "defense": 1,
+    "reward_gold": 18,
+    "appearance": "wolf"
+  },
+  {
+    "id": "stone_beetle",
+    "name": "Stone Beetle",
+    "hp": 36,
+    "attack": 12,
+    "defense": 4,
+    "reward_gold": 24,
+    "appearance": "beetle"
+  }
+]

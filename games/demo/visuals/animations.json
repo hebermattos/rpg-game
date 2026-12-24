@@ -1,0 +1,164 @@
+{
+  "enabled": true,
+  "clips": {
+    "walk": {
+      "duration_ms": 160,
+      "poses": [
+        {},
+        {
+          "y": -5
+        },
+        {
+          "y": -3
+        },
+        {}
+      ]
+    },
+    "attack": {
+      "duration_ms": 240,
+      "poses": [
+        {},
+        {
+          "x": -8
+        },
+        {
+          "x": 24,
+          "scale_y": 108
+        },
+        {
+          "x": 12
+        },
+        {}
+      ]
+    },
+    "hit": {
+      "duration_ms": 200,
+      "poses": [
+        {
+          "tint": "#ff7777",
+          "x": -9
+        },
+        {
+          "x": -5
+        },
+        {
+          "tint": "#ffb0b0",
+          "x": 4
+        },
+        {}
+      ]
+    },
+    "defeat": {
+      "duration_ms": 400,
+      "poses": [
+        {},
+        {
+          "scale_y": 75,
+          "tint": "#b7b7b7"
+        },
+        {
+          "scale_y": 35,
+          "tint": "#898989"
+        },
+        {
+          "scale_y": 20,
+          "alpha": 0
+        }
+      ]
+    },
+    "defend": {
+      "duration_ms": 180,
+      "poses": [
+        {},
+        {
+          "scale_y": 83,
+          "tint": "#b3dfff"
+        },
+        {
+          "scale_y": 83
+        },
+        {}
+      ]
+    },
+    "cast": {
+      "duration_ms": 300,
+      "poses": [
+        {},
+        {
+          "y": -4,
+          "tint": "#d8eeff"
+        },
+        {
+          "y": -8,
+          "tint": "#ffffff"
+        },
+        {}
+      ]
+    },
+    "heal": {
+      "duration_ms": 320,
+      "poses": [
+        {
+          "tint": "#aaffcc"
+        },
+        {
+          "y": -5
+        },
+        {
+          "tint": "#caffdf"
+        },
+        {}
+      ]
+    }
+  },
+  "walk_frames": {
+    "warrior": [
+      "warrior_step_left",
+      "warrior",
+      "warrior_step_right",
+      "warrior"
+    ],
+    "paladin": [
+      "paladin_step_left",
+      "paladin",
+      "paladin_step_right",
+      "paladin"
+    ],
+    "berserker": [
+      "berserker_step_left",
+      "berserker",
+      "berserker_step_right",
+      "berserker"
+    ],
+    "rogue": [
+      "rogue_step_left",
+      "rogue",
+      "rogue_step_right",
+      "rogue"
+    ],
+    "archer": [
+      "archer_step_left",
+      "archer",
+      "archer_step_right",
+      "archer"
+    ],
+    "elemental_mage": [
+      "elemental_mage_step_left",
+      "elemental_mage",
+      "elemental_mage_step_right",
+      "elemental_mage"
+    ],
+    "cleric": [
+      "cleric_step_left",
+      "cleric",
+      "cleric_step_right",
+      "cleric"
+    ],
+    "bard": [
+      "bard_step_left",
+      "bard",
+      "bard_step_right",
+      "bard"
+    ]
+  }
+}

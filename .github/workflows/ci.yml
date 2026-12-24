@@ -36,6 +36,7 @@ jobs:
       - name: Run engine tests
         run: |
           godot --headless --path . --script tests/test_manifest.gd
+          godot --headless --path . --script tests/test_package_reader.gd
           godot --headless --path . --script tests/test_world.gd
           godot --headless --path . --script tests/test_world_view.gd
           godot --headless --path . --script tests/test_party.gd
