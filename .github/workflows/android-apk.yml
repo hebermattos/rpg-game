@@ -15,13 +15,15 @@ jobs:
       GODOT_VERSION: 4.8-stable
       GODOT_TEMPLATE_VERSION: 4.8.stable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Install Godot
         run: |
           archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/$archive" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/$archive"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-sha512.txt" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/SHA512-SUMS.txt"
+          python3 tools/verify_godot.py "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/godot-sha512.txt"
           unzip -q "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
@@ -29,7 +31,7 @@ jobs:
       - name: Import project
         run: godot --headless --path . --editor --import --quit
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '17'
@@ -46,8 +48,10 @@ jobs:
           sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
           "$sdkmanager" --sdk_root="$sdk_root" --licenses < <(yes) >/dev/null
           "$sdkmanager" --sdk_root="$sdk_root" --install "platform-tools" "platforms;android-36" "build-tools;36.1.0"
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-templates.tpz" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -q "$RUNNER_TEMP/godot-templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          template_archive="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/$template_archive" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/$template_archive"
+          python3 tools/verify_godot.py "$RUNNER_TEMP/$template_archive" "$RUNNER_TEMP/godot-sha512.txt"
+          unzip -q "$RUNNER_TEMP/$template_archive" -d "$RUNNER_TEMP/godot-templates"
           template_dir="$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_VERSION"
           mkdir -p "$template_dir"
           cp "$RUNNER_TEMP/godot-templates/templates/"android_*.apk "$template_dir/"
@@ -69,7 +73,7 @@ jobs:
           test -s build/ember-vale-debug.apk
           "$ANDROID_SDK_ROOT/build-tools/36.1.0/apksigner" verify --verbose build/ember-vale-debug.apk
       - name: Upload Android APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ember-vale-android-debug
           path: build/ember-vale-debug.apk

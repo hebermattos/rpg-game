@@ -154,3 +154,17 @@ entire identifier pattern. Runtime structural validation reports up to 64
 errors per pass. The packaged schema is cached until process restart.
 See [ADR 0007](docs/adr/0007-content-hardening-and-resource-reuse.md) for
 the rationale, resource sharing and remaining audit items.
+
+### Verified build tools and Android performance baseline
+
+The workflows pin the Godot editor and export-template SHA-512 checksums and
+all GitHub Action commit revisions. Downloads must match both the committed
+digest and the official release checksum list before extraction. See
+[ADR 0008](docs/adr/0008-build-integrity-and-android-profiling.md) for provenance
+and remaining supply-chain limits.
+
+Use `tools/profile_android.py` on a host with ADB to record process-cold
+startup time or sampled memory on an installed game. Follow the
+[Android profiling guide](docs/android-profiling.md) for reproducible device
+measurements, including separate frame profiling. Device profiling is manual;
+automatic CI remains test-only.
