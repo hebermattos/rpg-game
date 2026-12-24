@@ -23,7 +23,7 @@ func _initialize() -> void:
 	check(defaults[0].class_id == "warrior" and defaults[3].class_id == "cleric", "default classes")
 	check(defaults[0].row == "front" and defaults[1].row == "front", "front row")
 	check(defaults[2].row == "back" and defaults[3].row == "back", "back row")
-	check(int(defaults[0].attributes.strength) == 8 and defaults[0].skills.size() == 3, "attributes and skills")
+	check(int(defaults[0].attributes.strength) == 8 and defaults[0].skills.size() == 10, "attributes and skills")
 	check(roster.select_class(0, "cleric"), "duplicates allowed")
 	check(roster.snapshot()[0].class_id == "cleric", "selection applied")
 	check(not roster.select_class(4, "bard") and not roster.select_class(0, "missing"), "reject invalid slot or class")
