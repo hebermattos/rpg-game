@@ -81,8 +81,44 @@
         "x": 10,
         "y": 6,
         "sprite": "grass_flowers"
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "sprite": "house_wall"
+      },
+      {
+        "x": 8,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 10,
+        "y": 2,
+        "sprite": "tree_trunk"
       }
     ],
-    "foreground": []
+    "foreground": [
+      {
+        "x": 10,
+        "y": 1,
+        "sprite": "tree_canopy"
+      }
+    ]
   }
 }
