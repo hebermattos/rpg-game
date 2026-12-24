@@ -17,8 +17,19 @@ func check(condition: bool, name: String) -> void:
 		printerr("FAIL: ", name)
 
 func _run() -> void:
+	var release_branch := Main.instantiate()
+	release_branch._add_debug_version(false)
+	check(release_branch.get_node_or_null("DebugVersion") == null, "Release branch creates no version label")
+	release_branch.free()
 	var main := Main.instantiate()
 	root.add_child(main)
+	var version_label := main.get_node_or_null("DebugVersion") as Label
+	check(version_label != null, "Debug build shows the version label")
+	if version_label != null:
+		var version := str(ProjectSettings.get_setting("application/config/version"))
+		check(not version.is_empty() and version_label.text == "v%s · DEBUG" % version, "Version comes from project settings")
+		check(version_label.mouse_filter == Control.MOUSE_FILTER_IGNORE and version_label.focus_mode == Control.FOCUS_NONE, "Version label does not intercept input")
+		check(version_label.anchor_right == 1.0 and version_label.anchor_bottom == 1.0 and version_label.z_index > 0, "Version label remains at bottom right above the game")
 	var selection: Control = main.party_view
 	check(selection != null and selection.selectors.size() == 4, "Party selection opens")
 	check(selection.size == Vector2(640, 360), "Centered logical UI")
@@ -32,6 +43,7 @@ func _run() -> void:
 	selection._confirm()
 	var view = main.active_view
 	check(view.state.members.size() == 4, "Selected party enters village")
+	check(main.get_node_or_null("DebugVersion") == version_label and version_label.is_visible_in_tree(), "Debug version survives view transition")
 	check(view.map_canvas.clip_contents and view.map_canvas.size == Vector2(420, 258), "Map camera clips to exploration viewport")
 	check(view._camera_origin(Vector2(0, 0)) == Vector2.ZERO, "Camera clamped at upper-left")
 	check(view._camera_origin(Vector2(12, 7)) == Vector2(-100, -62), "Camera clamped at lower-right")

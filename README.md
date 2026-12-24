@@ -168,3 +168,13 @@ startup time or sampled memory on an installed game. Follow the
 [Android profiling guide](docs/android-profiling.md) for reproducible device
 measurements, including separate frame profiling. Device profiling is manual;
 automatic CI remains test-only.
+
+
+### Game version in debug builds
+
+Set the game version in `project.godot` under `application/config/version`.
+Keep Android's `version/name` export override empty so the APK uses the same
+version. The debug export and local editor run display a small version label
+in the bottom-right corner throughout the game. Release exports do not
+create this label. The Android integer `version/code` is managed separately
+and must increase when publishing a new release.

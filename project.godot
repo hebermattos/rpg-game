@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Modular RPG Engine"
+config/version="0.1.0"
 run/main_scene="res://games/demo/main.tscn"
 
 [display]
