@@ -31,7 +31,7 @@ static func validate_config(data: Dictionary) -> Array[String]:
 		for id: String in job.attributes:
 			if not attributes.has(id):
 				errors.append("Party: class '%s' has unknown attribute '%s'" % [job.id, id])
-		for id: String in job.get("growth", {}):
+		for id: String in job.get("growth", {}).keys() + job.get("periodic_growth", {}).keys():
 			if not attributes.has(id):
 				errors.append("Party: unknown growth attribute %s" % id)
 		var skills: Dictionary = {}
@@ -88,6 +88,7 @@ func snapshot() -> Array[Dictionary]:
 			"level": 1,
 			"xp": 0,
 			"growth": job.get("growth", {}).duplicate(true),
+			"periodic_growth": job.get("periodic_growth", {}).duplicate(true),
 			"attribute_caps": caps.duplicate(true),
 		})
 	return members
