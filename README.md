@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk onto the monster tile to fight.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk around the outskirts to trigger random battles.
 
 ## Requirements
 
@@ -33,6 +33,7 @@ godot --headless --path . --script tests/test_party.gd
 godot --headless --path . --script tests/test_party_view.gd
 godot --headless --path . --script tests/test_adventure.gd
 godot --headless --path . --script tests/test_adventure_view.gd
+godot --headless --path . --script tests/test_random_encounters.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -61,7 +62,7 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold once per encounter. Defeat allows restarting the adventure. The starter enemy and values are provisional; individual named skills and equipment are still definitions only. There is no save/load yet.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; individual named skills and equipment are still definitions only. There is no save/load yet.
 
 ## Next milestone
 

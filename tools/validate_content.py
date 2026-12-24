@@ -99,6 +99,14 @@ def adventure_errors(manifest):
         return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "#"
 
     for area in adventure["maps"]:
+        pool_ids = set()
+        for entry in area.get("random_encounters", {}).get("pool", []):
+            enemy = entry["enemy"]
+            if enemy not in enemies:
+                errors.append(f"Adventure: unknown random encounter enemy '{enemy}'")
+            if enemy in pool_ids:
+                errors.append(f"Adventure: duplicate random encounter enemy '{enemy}'")
+            pool_ids.add(enemy)
         rows = area["rows"]
         if any(len(row) != len(rows[0]) for row in rows):
             errors.append(f"Adventure: uneven rows in '{area['id']}'")

@@ -47,8 +47,18 @@ class ManifestSchemaTest(unittest.TestCase):
         demo = json.loads((ROOT / "games/demo/game.json").read_text())
         self.assertEqual([], adventure_errors(demo))
         demo["modules"]["adventure"]["maps"][0]["portals"][0]["target_map"] = "missing"
-        demo["modules"]["adventure"]["maps"][2]["encounters"][0]["enemy"] = "missing"
+        demo["modules"]["adventure"]["maps"][2]["random_encounters"]["pool"][0]["enemy"] = "missing"
         self.assertEqual(2, len(adventure_errors(demo)))
+
+    def test_random_encounter_schema(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        table = demo["modules"]["adventure"]["maps"][2]["random_encounters"]
+        self.assertTrue(self.validator.is_valid(demo))
+        table["pool"][0]["weight"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+        table["pool"][0]["weight"] = 50
+        table["pool"][1]["enemy"] = table["pool"][0]["enemy"]
+        self.assertTrue(adventure_errors(demo))
 
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({

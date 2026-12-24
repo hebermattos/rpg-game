@@ -139,12 +139,28 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2(442, 0), Vector2(198, 360)), Color("#203238"))
 	if state.battle != null:
-		var slime := Vector2(218, 124)
-		draw_set_transform(slime)
-		draw_circle(Vector2.ZERO, 53, Color("#68b97c"))
-		draw_rect(Rect2(Vector2(-43, 5), Vector2(86, 35)), Color("#68b97c"))
-		draw_circle(Vector2(-18, -9), 6, BG)
-		draw_circle(Vector2(18, -9), 6, BG)
+		draw_set_transform(Vector2(218, 124))
+		match state.battle.enemy.get("appearance", "slime"):
+			"wolf":
+				var fur := Color("#9b8c78")
+				draw_colored_polygon(PackedVector2Array([Vector2(-60, 26), Vector2(-47, -28), Vector2(-4, -35), Vector2(17, -58), Vector2(29, -31), Vector2(50, -47), Vector2(50, -8), Vector2(67, 7), Vector2(34, 34)]), fur)
+				draw_circle(Vector2(34, -15), 5, GOLD)
+				draw_rect(Rect2(Vector2(-42, 19), Vector2(15, 26)), fur)
+				draw_rect(Rect2(Vector2(18, 23), Vector2(15, 22)), fur)
+			"beetle":
+				var shell := Color("#8a9ba7")
+				for i in 3:
+					var y := -20 + i * 21
+					draw_line(Vector2(-20, y), Vector2(-63, y + 12), shell, 7)
+					draw_line(Vector2(20, y), Vector2(63, y + 12), shell, 7)
+				draw_circle(Vector2.ZERO, 43, shell)
+				draw_circle(Vector2(0, -35), 22, Color("#54646f"))
+				draw_line(Vector2.ZERO + Vector2(0, -20), Vector2(0, 38), BG, 3)
+			_:
+				draw_circle(Vector2.ZERO, 53, Color("#68b97c"))
+				draw_rect(Rect2(Vector2(-43, 5), Vector2(86, 35)), Color("#68b97c"))
+				draw_circle(Vector2(-18, -9), 6, BG)
+				draw_circle(Vector2(18, -9), 6, BG)
 		draw_set_transform(Vector2.ZERO)
 		draw_rect(Rect2(Vector2(154, 178), Vector2(128, 8)), Color("#354b4e"))
 		draw_rect(Rect2(Vector2(154, 178), Vector2(128.0 * state.battle.enemy_hp / int(state.battle.enemy.hp), 8)), GOLD)
