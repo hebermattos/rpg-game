@@ -22,6 +22,16 @@ func _initialize() -> void:
 	state.setup(config, roster.snapshot())
 	check(state.map_id == "village" and state.members.size() == 4, "village start")
 	check(state.gold == 30 and state.members[0].hp == 45, "initial HP and gold")
+	for route: Array in [[Vector2i.LEFT, 4], [Vector2i.RIGHT, 8], [Vector2i.DOWN, 2]]:
+		state.setup(config, roster.snapshot())
+		for i in int(route[1]):
+			check(state.move(route[0]), "Walk toward open village edge")
+		check(state.map_id == "outskirts" and state.player == Vector2i(6, 2), "Open edge returns to world map")
+	state.setup(config, roster.snapshot())
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
+		check(state.move(direction), "North edge route")
+	check(state.map_id == "outskirts", "North edge returns to world map")
+	state.setup(config, roster.snapshot())
 	for direction: Vector2i in [Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
 		check(state.move(direction), "clinic route")
 	check(state.map_id == "clinic", "enter building")
