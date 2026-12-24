@@ -42,6 +42,62 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "effects": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "attribute",
+                "bonus",
+                "target"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "damage",
+                    "heal",
+                    "true_damage",
+                    "revive",
+                    "shield"
+                  ]
+                },
+                "attribute": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+                },
+                "bonus": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "enemy",
+                    "self",
+                    "lowest_hp_ally",
+                    "all_allies",
+                    "defeated_ally"
+                  ]
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "hits": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                }
+              }
+            }
           }
         },
         "required": [

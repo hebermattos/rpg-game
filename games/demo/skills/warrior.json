@@ -25,7 +25,21 @@
       "kind": "damage",
       "attribute": "strength",
       "bonus": 6,
-      "uses": 2
+      "uses": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "strength",
+          "bonus": 6,
+          "target": "enemy"
+        },
+        {
+          "type": "shield",
+          "attribute": "defense",
+          "bonus": 2,
+          "target": "self"
+        }
+      ]
     }
   },
   {

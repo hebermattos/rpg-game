@@ -108,6 +108,8 @@ func _initialize() -> void:
 	check(skill_battle.available_skills().size() == 1, "Level five skill remains locked")
 	Progression.award(hero, 700, config.progression, "vitality", 5)
 	check(hero.level == 5 and skill_battle.available_skills().size() == 2, "Level five skill unlocks")
+	check(skill_battle.act("skill:warrior_mastery_5"), "Composite skill executes")
+	check(int(skill_battle.shields.get(0, 0)) > 0 or skill_battle.enemy_hp == 0, "Composite skill grants shield")
 	hero.hp = 0
 	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 1600, "Defeated hero receives no XP")
 	print("%d adventure checks, %d failures" % [checks, failures])

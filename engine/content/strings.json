@@ -48,5 +48,6 @@
   "level_up": " {0} LEVEL UP! Lv. {1}.",
   "member_level": "Lv. {0}",
   "member_xp": "{0}/{1} XP",
-  "max_level": "MAX LEVEL"
+  "max_level": "MAX LEVEL",
+  "skill_shield": " {0} gains a shield of {1}."
 }
