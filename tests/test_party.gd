@@ -35,7 +35,14 @@ func _initialize() -> void:
 	roster.setup(strict)
 	check(not roster.select_class(0, "cleric"), "duplicates disabled")
 	check(roster.select_class(0, "bard"), "unique class allowed")
-	strict.classes[0].attributes.strength = 11
+	var strength_max := 0
+	for attribute: Dictionary in strict.attributes:
+		if attribute.id == "strength":
+			strength_max = int(attribute.maximum)
+			break
+	strict.classes[0].attributes.strength = strength_max
+	check(Roster.validate_config(strict).is_empty(), "accept maximum stat")
+	strict.classes[0].attributes.strength = strength_max + 1
 	check(not Roster.validate_config(strict).is_empty(), "reject out-of-bounds stat")
 	strict = config.duplicate(true)
 	strict.default_classes[0] = "missing"
