@@ -3,6 +3,7 @@ extends RefCounted
 const Validator = preload("res://engine/content/schema_validator.gd")
 const GridWorld = preload("res://engine/world/grid_world.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
+const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 const SCHEMA_PATH := "res://schemas/game.schema.json"
 const MAX_BYTES := 65536
@@ -37,6 +38,12 @@ static func load_manifest(path: String) -> Dictionary:
 		if not data.modules.has("party"):
 			return _failure("Adventure requires a party module")
 		var adventure_errors := AdventureState.validate_config(data.modules.adventure, data.modules.party)
+		if data.modules.adventure.has("visuals"):
+			var visual_data: Dictionary = data.modules.adventure.visuals
+			adventure_errors.append_array(PixelAtlas.validate(visual_data))
+			for map: Dictionary in data.modules.adventure.maps:
+				if map.has("theme") and not visual_data.themes.has(map.theme):
+					adventure_errors.append("Visuals: unknown theme '%s'" % map.theme)
 		if not adventure_errors.is_empty():
 			return {"ok": false, "data": {}, "errors": adventure_errors}
 	data["schema_version"] = int(data["schema_version"])

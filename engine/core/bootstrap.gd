@@ -26,7 +26,7 @@ func _ready() -> void:
 		party_view = view
 		add_child(view)
 		view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		view.setup(game_data.modules.party, game_data.title)
+		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}))
 		view.confirmed.connect(_party_confirmed)
 	else:
 		_open_world()

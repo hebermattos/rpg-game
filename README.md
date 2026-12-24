@@ -34,6 +34,7 @@ godot --headless --path . --script tests/test_party_view.gd
 godot --headless --path . --script tests/test_adventure.gd
 godot --headless --path . --script tests/test_adventure_view.gd
 godot --headless --path . --script tests/test_random_encounters.gd
+godot --headless --path . --script tests/test_pixel_atlas.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -63,6 +64,10 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 ### Linked maps, healing and combat
 
 The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; individual named skills and equipment are still definitions only. There is no save/load yet.
+
+### Original pixel-art themes
+
+The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. Sprites are static placeholders, not animated frames.
 
 ## Next milestone
 

@@ -3,14 +3,19 @@ extends Control
 
 signal confirmed(members: Array[Dictionary])
 
+const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
 var roster := PartyRoster.new()
+var atlas := PixelAtlas.new()
+var portrait: TextureRect
 var selectors: Array[OptionButton] = []
 var details: RichTextLabel
 var feedback: Label
 
-func setup(config: Dictionary, title: String) -> void:
+func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
 	roster.setup(config)
+	atlas.setup(visuals)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var bg := ColorRect.new()
 	bg.color = Color("#142124")
 	add_child(bg)
@@ -60,10 +65,17 @@ func setup(config: Dictionary, title: String) -> void:
 
 	details = RichTextLabel.new()
 	details.position = Vector2(346, 70)
-	details.size = Vector2(274, 219)
+	details.size = Vector2(202 if not visuals.is_empty() else 274, 219)
 	details.add_theme_font_size_override("normal_font_size", 14)
 	details.bbcode_enabled = false
 	add_child(details)
+	if not visuals.is_empty():
+		portrait = TextureRect.new()
+		portrait.position = Vector2(550, 72)
+		portrait.size = Vector2(64, 64)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		add_child(portrait)
 
 	feedback = Label.new()
 	feedback.position = Vector2(20, 300)
@@ -95,6 +107,8 @@ func _show_slot(slot: int) -> void:
 	if details == null:
 		return
 	var job: Dictionary = roster.classes_by_id[roster.choices[slot]]
+	if portrait != null:
+		portrait.texture = atlas.hero(job.id)
 	details.clear()
 	details.push_color(Color("#ffc963"))
 	details.add_text(job.name + "\n")

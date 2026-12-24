@@ -1,6 +1,7 @@
 extends Control
 ## Touch-friendly presentation for the map, healer and turn-based encounter.
 
+const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 const BG := Color("#142124")
 const FLOOR := Color("#526f48")
@@ -8,6 +9,7 @@ const WALL := Color("#374c3b")
 const GOLD := Color("#ffc963")
 
 var state := AdventureState.new()
+var atlas := PixelAtlas.new()
 var initial_party: Array[Dictionary]
 var initial_config: Dictionary
 var header: Label
@@ -20,6 +22,8 @@ func setup(config: Dictionary, party: Array[Dictionary]) -> void:
 	initial_config = config.duplicate(true)
 	initial_party = party.duplicate(true)
 	state.setup(config, party)
+	atlas.setup(config.get("visuals", {}))
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	header = _label("", Vector2(16, 6), 20, Vector2(450, 26))
 	status = _label("", Vector2(16, 306), 13, Vector2(418, 50))
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -48,6 +52,13 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 	button.size = dimensions
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(action)
+	for key: String in ["normal", "hover", "pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#344e50") if key == "normal" else (Color("#456560") if key == "hover" else Color("#20383b"))
+		style.border_color = Color("#8aab92")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(5)
+		button.add_theme_stylebox_override(key, style)
 	parent.add_child(button)
 	return button
 
@@ -90,7 +101,7 @@ func _refresh() -> void:
 	var lines: Array[String] = ["Gold: %d" % state.gold, ""]
 	for member: Dictionary in state.members:
 		lines.append("%s  %d/%d HP" % [member.class_name, int(member.hp), int(member.max_hp)])
-	roster.text = "\n".join(lines)
+	roster.text = lines[0] if not atlas.textures.is_empty() else "\n".join(lines)
 	if panel != null:
 		remove_child(panel)
 		panel.queue_free()
@@ -138,6 +149,11 @@ func _draw() -> void:
 	if state.maps.is_empty():
 		return
 	draw_rect(Rect2(Vector2(442, 0), Vector2(198, 360)), Color("#203238"))
+	if not atlas.textures.is_empty():
+		_draw_roster()
+	if state.battle != null and not atlas.textures.is_empty():
+		_draw_battle_art()
+		return
 	if state.battle != null:
 		draw_set_transform(Vector2(218, 124))
 		match state.battle.enemy.get("appearance", "slime"):
@@ -171,12 +187,29 @@ func _draw() -> void:
 	var step: float = floor(min(420.0 / rows[0].length(), 258.0 / rows.size()))
 	var origin := Vector2(16, 38)
 	var font := ThemeDB.fallback_font
+	var tile_theme := atlas.theme_for(state.current_map())
 	for y in rows.size():
 		for x in rows[y].length():
 			var cell := Vector2i(x, y)
 			var pos := origin + Vector2(cell) * step
 			var tile := Rect2(pos, Vector2.ONE * (step - 1))
 			var symbol: String = rows[y][x]
+			if not tile_theme.is_empty():
+				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
+				_draw_sprite(atlas.texture(floor_id), tile)
+				if symbol == "#":
+					var interior: bool = x > 0 and y > 0 and x < rows[y].length() - 1 and y < rows.size() - 1
+					var wall_id: String = tile_theme.get("interior_wall", tile_theme.wall) if interior else tile_theme.wall
+					_draw_sprite(atlas.texture(wall_id), tile)
+				elif symbol == "D":
+					_draw_sprite(atlas.texture(tile_theme.portal), tile)
+				elif symbol == "H":
+					_draw_sprite(atlas.texture(tile_theme.healer), tile)
+				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
+					_draw_sprite(atlas.enemy("slime"), tile)
+				if cell == state.player:
+					_draw_sprite(atlas.hero(state.members[0].class_id), tile)
+				continue
 			draw_rect(tile, WALL if symbol == "#" else FLOOR)
 			if symbol == "#":
 				draw_rect(Rect2(pos + Vector2(2, 2), Vector2(step - 5, 3)), Color("#68806a"))
@@ -196,3 +229,55 @@ func _draw() -> void:
 		var pos := origin + Vector2(int(event.x), int(event.y)) * step
 		var target: String = state.maps[event.target_map].name
 		draw_string(font, pos + Vector2(0, -3), target, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD)
+
+func _draw_sprite(texture: Texture2D, destination: Rect2) -> void:
+	if texture != null:
+		draw_texture_rect(texture, destination, false)
+
+func _draw_roster() -> void:
+	var font := ThemeDB.fallback_font
+	var row_height: float = minf(35.0, 156.0 / maxf(1.0, state.members.size()))
+	for i in state.members.size():
+		var member := state.members[i]
+		var y := 37.0 + i * row_height
+		var icon_size := minf(30.0, row_height - 2.0)
+		_draw_sprite(atlas.hero(member.class_id), Rect2(451, y, icon_size, icon_size))
+		var left := 455.0 + icon_size
+		var bar_width := 627.0 - left
+		var ratio := float(member.hp) / maxf(1.0, float(member.max_hp))
+		draw_string(font, Vector2(left, y + 10), "%s %d/%d" % [member.class_name, int(member.hp), int(member.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, bar_width, 11, Color("#e9e6d5"))
+		draw_rect(Rect2(left, y + 13, bar_width, 4), Color("#152526"))
+		draw_rect(Rect2(left, y + 13, bar_width * ratio, 4), Color("#7fc781") if ratio > 0.3 else Color("#d16a55"))
+
+func _draw_battle_art() -> void:
+	var theme := atlas.theme_for(state.current_map())
+	if not theme.is_empty():
+		var floor_texture := atlas.texture(theme.battle_floor)
+		for y in 4:
+			for x in 9:
+				_draw_sprite(floor_texture, Rect2(16 + x * 46, 46 + y * 34, 46, 34))
+		for i in 9:
+			_draw_sprite(atlas.texture(theme.wall), Rect2(16 + i * 46, 35, 46, 38))
+	draw_rect(Rect2(16, 35, 408, 151), Color("#10252b33"), false, 2)
+	var battle = state.battle
+	for i in state.members.size():
+		var member := state.members[i]
+		var column := 0 if member.row == "back" else 1
+		var position_in_row := 0
+		for j in i:
+			if state.members[j].row == member.row:
+				position_in_row += 1
+		var count_in_row := 0
+		for ally: Dictionary in state.members:
+			if ally.row == member.row:
+				count_in_row += 1
+		var size := minf(52.0, 110.0 / maxf(1.0, count_in_row))
+		var pos := Vector2(30 + column * 65, 76 + position_in_row * size)
+		if i == battle.turn:
+			draw_rect(Rect2(pos, Vector2.ONE * size), Color("#ffd76c"), false, 2)
+		var texture := atlas.hero(member.class_id)
+		if texture != null:
+			draw_texture_rect(texture, Rect2(pos, Vector2.ONE * size), false, Color.WHITE if member.hp > 0 else Color("#777777"))
+	_draw_sprite(atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124))
+	draw_rect(Rect2(244, 178, 128, 7), Color("#152526"))
+	draw_rect(Rect2(244, 178, 128.0 * battle.enemy_hp / int(battle.enemy.hp), 7), GOLD)

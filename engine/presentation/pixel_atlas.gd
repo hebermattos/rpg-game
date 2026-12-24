@@ -1,0 +1,55 @@
+extends RefCounted
+## Builds cached nearest-filtered pixel textures from original game-pack pixel data.
+
+var textures: Dictionary = {}
+var definition: Dictionary = {}
+
+static func validate(data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	for key: String in data.palette:
+		if key.length() != 1 or key == ".":
+			errors.append("Visuals: invalid palette symbol '%s'" % key)
+	for id: String in data.sprites:
+		for row: String in data.sprites[id]:
+			for token: String in row:
+				if token != "." and not data.palette.has(token):
+					errors.append("Visuals: unknown palette symbol in '%s'" % id)
+					break
+	var references: Array = [data.default_hero, data.default_enemy]
+	references.append_array(data.hero_sprites.values())
+	references.append_array(data.enemy_sprites.values())
+	for theme: Dictionary in data.themes.values():
+		references.append_array(theme.floor)
+		references.append_array([theme.wall, theme.portal, theme.healer, theme.battle_floor])
+		if theme.has("interior_wall"):
+			references.append(theme.interior_wall)
+	for id: String in references:
+		if not data.sprites.has(id):
+			errors.append("Visuals: missing sprite '%s'" % id)
+	return errors
+
+func setup(data: Dictionary) -> void:
+	definition = data
+	textures.clear()
+	if data.is_empty():
+		return
+	for id: String in data.sprites:
+		var pixels: Array = data.sprites[id]
+		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		for y in 16:
+			for x in 16:
+				var token: String = pixels[y][x]
+				img.set_pixel(x, y, Color(0,0,0,0) if token == "." else Color(data.palette[token]))
+		textures[id] = ImageTexture.create_from_image(img)
+
+func texture(id: String) -> Texture2D:
+	return textures.get(id)
+
+func hero(class_id: String) -> Texture2D:
+	return texture(definition.get("hero_sprites", {}).get(class_id, definition.get("default_hero", "")))
+
+func enemy(appearance: String) -> Texture2D:
+	return texture(definition.get("enemy_sprites", {}).get(appearance, definition.get("default_enemy", "")))
+
+func theme_for(map: Dictionary) -> Dictionary:
+	return definition.get("themes", {}).get(map.get("theme", ""), {})
