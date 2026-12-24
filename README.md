@@ -152,7 +152,7 @@ keystore in Godot Editor Settings and avoid lowering the installed version code.
 
 To generate a debug-signed Android APK, open **Actions → Android APK (Manual) → Run workflow**, select the `main` branch, and start the workflow. The separate manual workflow installs the matching Godot export templates and Android SDK, exports the APK and verifies its signature. It never runs automatically, and its job is restricted to `main`.
 
-Download the `ember-vale-android-debug` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
+Download the `ember-vale-android-debug-v<version>` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
 If the original key is unavailable, Android cannot update that installation in place.
 Back up any important app data before uninstalling the old app once and installing
 the first APK signed by the persistent key. Future builds using that key can update
