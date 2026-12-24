@@ -30,7 +30,7 @@ func _initialize() -> void:
 	var state := Adventure.new()
 	state.setup(config, roster.snapshot())
 	check(state.map_id == "village" and state.members.size() == 4, "village start")
-	check(state.gold == 30 and state.members[0].hp == 45, "initial HP and gold")
+	check(state.gold == int(config.starting_gold) and state.members[0].hp == 45, "initial HP and gold")
 	for route: Array in [[Vector2i.LEFT, 4], [Vector2i.RIGHT, 8], [Vector2i.DOWN, 2]]:
 		state.setup(config, roster.snapshot())
 		for i in int(route[1]):
@@ -47,7 +47,7 @@ func _initialize() -> void:
 	for i in 3:
 		check(state.move(Vector2i.UP), "approach doctor")
 	check(not state.healer.is_empty(), "doctor interaction")
-	check(not state.heal(0) and state.gold == 30, "no charge for healthy member")
+	check(not state.heal(0) and state.gold == int(config.starting_gold), "no charge for healthy member")
 	state.close_healer()
 	for i in 3:
 		check(state.move(Vector2i.DOWN), "exit clinic route")
@@ -62,6 +62,11 @@ func _initialize() -> void:
 		check(state.move(direction), "monster route")
 	check(state.battle != null, "monster battle begins")
 	check(not state.move(Vector2i.LEFT), "movement blocked in battle")
+	var balance_before := state.gold
+	var enemy: Dictionary = state.battle.enemy.duplicate(true)
+	var reward_base := int(enemy.reward_gold)
+	var variance := int(enemy.get("reward_gold_variance", 0))
+	var xp_reward := int(enemy.get("reward_xp", 0))
 	for i in 4:
 		check(state.combat_action("attack"), "first round")
 	check(state.members[0].hp < state.members[0].max_hp, "enemy damages hero")
@@ -69,9 +74,9 @@ func _initialize() -> void:
 	while state.battle != null and actions < 20:
 		state.combat_action("attack")
 		actions += 1
-	check(not state.game_over and state.battle == null and state.gold >= 45 and state.gold <= 55, "victory and random reward")
-	check(state.members[0].xp == 20 and state.members[0].level == 1, "Victory grants experience")
-	check(state.message.contains("+20 XP"), "Victory reports XP")
+	check(not state.game_over and state.battle == null and state.gold - balance_before >= maxi(0, reward_base - variance) and state.gold - balance_before <= mini(99999, reward_base + variance), "victory and random reward")
+	check(state.members[0].xp == xp_reward and state.members[0].level == 1, "Victory grants experience")
+	check(state.message.contains("+%d XP" % xp_reward), "Victory reports XP")
 	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "safe steps after victory")
 	state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
@@ -83,11 +88,12 @@ func _initialize() -> void:
 	for i in 3:
 		check(state.move(Vector2i.UP), "approach doctor again")
 	var gold_before_healing := state.gold
-	check(state.heal(0) and state.gold == gold_before_healing - 10 and state.members[0].hp == state.members[0].max_hp, "paid healing")
+	var treatment_cost := int(state.healer.cost)
+	check(state.heal(0) and state.gold == gold_before_healing - treatment_cost and state.members[0].hp == state.members[0].max_hp, "paid healing")
 	state.members[1].hp = 1
-	state.gold = 9
-	check(not state.heal(1) and state.members[1].hp == 1 and state.gold == 9, "insufficient gold")
-	state.gold = 10
+	state.gold = treatment_cost - 1
+	check(not state.heal(1) and state.members[1].hp == 1 and state.gold == treatment_cost - 1, "insufficient gold")
+	state.gold = treatment_cost
 	check(state.heal(1) and state.gold == 0, "exact payment")
 	var battle := Battle.new()
 	state.setup(config, roster.snapshot())
