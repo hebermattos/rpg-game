@@ -212,6 +212,8 @@ func _move(direction: Vector2i) -> void:
 	var old_map := state.map_id
 	var old_cell := state.player
 	if state.move(direction):
+		if old_map != state.map_id:
+			_stop_repeat()
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty():
 			walk_from = Vector2(old_cell)
 			walk_elapsed = 0.0

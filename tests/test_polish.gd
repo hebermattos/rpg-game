@@ -81,8 +81,10 @@ func _run() -> void:
 	check(not paused and not view.suspended, "Resume after both conditions clear")
 	view.state.maps["outskirts"].random_encounters.chance_percent = 100
 	view.state.maps["outskirts"].random_encounters.pool = [{"enemy":"mire_slime","weight":1}]
-	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN]:
-		view._move(direction)
+	view._move(Vector2i.DOWN)
+	view._start_repeat(Vector2i.DOWN)
+	view._repeat_move()
+	check(view.held_direction == Vector2i.ZERO and view.repeat_timer.is_stopped(), "Map transition cancels held movement")
 	check(view.state.map_id == "outskirts" and view.fade_overlay.color.a > 0.0, "Map transition fades in")
 	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN]:
 		view._move(direction)
