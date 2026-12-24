@@ -63,7 +63,7 @@ func available_skills() -> Array[Dictionary]:
 	if turn < 0 or turn >= members.size() or not outcome.is_empty():
 		return result
 	for skill: Dictionary in members[turn].get("skills", []):
-		if skill.has("combat"):
+		if skill.has("combat") and int(skill.get("required_level", 1)) <= int(members[turn].get("level", 1)):
 			result.append(skill)
 	return result
 

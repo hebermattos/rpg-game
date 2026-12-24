@@ -16,5 +16,49 @@
   {
     "id": "brutal_strike",
     "name": "Brutal Strike"
+  },
+  {
+    "id": "berserker_mastery_5",
+    "name": "Power Strike I",
+    "required_level": 5,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 6,
+      "uses": 2
+    }
+  },
+  {
+    "id": "berserker_mastery_10",
+    "name": "Power Strike II",
+    "required_level": 10,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 10,
+      "uses": 2
+    }
+  },
+  {
+    "id": "berserker_mastery_15",
+    "name": "Power Strike III",
+    "required_level": 15,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 14,
+      "uses": 2
+    }
+  },
+  {
+    "id": "berserker_mastery_20",
+    "name": "Power Strike IV",
+    "required_level": 20,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 18,
+      "uses": 2
+    }
   }
 ]

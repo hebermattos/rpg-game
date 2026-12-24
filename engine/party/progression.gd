@@ -16,6 +16,11 @@ static func award(member: Dictionary, amount: int, rules: Dictionary, vitality: 
 		for id: String in member.get("growth", {}):
 			var cap := int(member.get("attribute_caps", {}).get(id, 999))
 			member.attributes[id] = mini(cap, int(member.attributes[id]) + int(member.growth[id]))
+		for id: String in member.get("periodic_growth", {}):
+			var rule: Dictionary = member.periodic_growth[id]
+			if (int(member.level) - 1) % int(rule.interval) == 0:
+				var cap := int(member.get("attribute_caps", {}).get(id, 999))
+				member.attributes[id] = mini(cap, int(member.attributes[id]) + int(rule.amount))
 		var old_hp := int(member.max_hp)
 		member.max_hp = maxi(1, int(member.attributes[vitality]) * hp_factor)
 		member.hp = mini(int(member.max_hp), int(member.hp) + int(member.max_hp) - old_hp)
