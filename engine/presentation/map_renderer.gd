@@ -107,7 +107,9 @@ func _draw_terrain() -> void:
 			var symbol: String = rows[y][x]
 			if not tile_theme.is_empty():
 				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
-				_draw_map_sprite(atlas.texture(ground.get(cell, floor_id)), tile)
+				_draw_map_sprite(atlas.texture(floor_id), tile)
+				if ground.has(cell):
+					_draw_map_sprite(atlas.texture(ground[cell]), tile)
 				if symbol == "#":
 					var interior: bool = x > 0 and y > 0 and x < rows[y].length() - 1 and y < rows.size() - 1
 					var wall_id: String = tile_theme.get("interior_wall", tile_theme.wall) if interior else tile_theme.wall
@@ -154,6 +156,9 @@ func _draw_actor() -> void:
 	if not atlas.theme_for(state.current_map()).is_empty():
 		var base := motion.facing_sprite(atlas.hero_id(state.members[0].class_id), facing)
 		var sprite := motion.walk_sprite(base, progress) if progress < 1.0 else base
+		actor_layer.draw_set_transform(destination.position + Vector2(tile_size * 0.5, tile_size * 0.82), 0.0, Vector2(1.0, 0.35))
+		actor_layer.draw_circle(Vector2.ZERO, tile_size * 0.28, Color(0.0, 0.0, 0.0, 0.25))
+		actor_layer.draw_set_transform(Vector2.ZERO)
 		PixelDrawing.pose(actor_layer, atlas.texture(sprite), destination, motion.pose("walk", progress) if progress < 1.0 else motion.idle_pose(idle_clock), 1, facing == Vector2i.LEFT)
 	else:
 		actor_layer.draw_rect(destination.grow(-tile_size * 0.25), Color("#d7e9ff"))
