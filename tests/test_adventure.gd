@@ -130,6 +130,27 @@ func _initialize() -> void:
 	check(skill_battle.shields.has(0), "Composite skill creates shield")
 	hero.hp = 0
 	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 1600, "Defeated hero receives no XP")
+	state.setup(config, roster.snapshot())
+	var item_id := ""
+	for id: String in state.equipment.catalog:
+		if state.equipment.can_equip(state.members[0], "main_hand", id):
+			item_id = id
+			break
+	check(not item_id.is_empty(), "Shop has compatible equipment")
+	if not item_id.is_empty():
+		state.shop = {"stock": [item_id]}
+		var price := int(state.equipment.catalog[item_id].price)
+		state.gold = price * 2
+		check(not state.buy_equipment(item_id, "main_hand") and state.gold == price * 2, "Purchase requires character selection")
+		check(state.select_shop_member(0), "Select shop character")
+		var preview: Dictionary = state.equipment.comparison(state.members[0], "main_hand", item_id)
+		check(preview.compatible and preview.current.is_empty(), "Preview empty equipment slot")
+		check(state.buy_equipment(item_id, "main_hand") and state.gold == price, "Purchase deducts gold")
+		check(state.members[0].equipment.main_hand == item_id, "Purchase equips selected character")
+		preview = state.equipment.comparison(state.members[0], "main_hand", item_id)
+		check(preview.current.id == item_id, "Preview reflects equipped item")
+		state.close_shop()
+		check(state.shop_member == -1, "Closing shop clears selection")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

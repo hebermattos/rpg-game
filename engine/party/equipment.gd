@@ -21,8 +21,8 @@ func add(id: String, quantity: int = 1) -> bool:
 	inventory[id] = int(inventory.get(id, 0)) + quantity
 	return true
 
-func equip(member: Dictionary, slot: String, id: String) -> bool:
-	if slot not in SLOTS or not catalog.has(id) or int(inventory.get(id, 0)) <= 0:
+func can_equip(member: Dictionary, slot: String, id: String) -> bool:
+	if slot not in SLOTS or not catalog.has(id):
 		return false
 	var item: Dictionary = catalog[id]
 	if member.class_id not in item.allowed_classes or int(member.get("level", 1)) < int(item.required_level):
@@ -37,6 +37,12 @@ func equip(member: Dictionary, slot: String, id: String) -> bool:
 	for attribute: String in item.modifiers:
 		if attribute != "max_mp" and not member.attributes.has(attribute):
 			return false
+	return true
+
+func equip(member: Dictionary, slot: String, id: String) -> bool:
+	if not can_equip(member, slot, id) or int(inventory.get(id, 0)) <= 0:
+		return false
+	var equipped: Dictionary = member.get("equipment", {})
 	inventory[id] = int(inventory[id]) - 1
 	if equipped.has(slot):
 		add(equipped[slot])
@@ -68,3 +74,16 @@ func effective_attributes(member: Dictionary) -> Dictionary:
 	for attribute: String in result:
 		result[attribute] = maxi(0, int(result[attribute]) + int(bonuses.get(attribute, 0)))
 	return result
+
+func comparison(member: Dictionary, slot: String, id: String) -> Dictionary:
+	if not catalog.has(id):
+		return {}
+	var current: Dictionary = catalog.get(member.get("equipment", {}).get(slot, ""), {})
+	var old: Dictionary = current.get("modifiers", {})
+	var next: Dictionary = catalog[id].modifiers
+	var delta: Dictionary = {}
+	for attribute: String in old:
+		delta[attribute] = -int(old[attribute])
+	for attribute: String in next:
+		delta[attribute] = int(delta.get(attribute, 0)) + int(next[attribute])
+	return {"current": current, "delta": delta, "compatible": can_equip(member, slot, id)}

@@ -379,7 +379,11 @@ func _draw_roster() -> void:
 
 func _shop_action(action: String, id: String) -> void:
 	match action:
-		"buy": state.buy_equipment(id)
+		"select_member": state.select_shop_member(int(id))
+		"buy":
+			var parts := id.split(":", false, 1)
+			if parts.size() == 2:
+				state.buy_equipment(parts[0], parts[1])
 		"sell": state.sell_equipment(id)
 		"leave": state.close_shop()
 	_refresh()
