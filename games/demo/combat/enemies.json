@@ -7,7 +7,8 @@
     "defense": 2,
     "reward_gold": 20,
     "appearance": "slime",
-    "reward_xp": 20
+    "reward_xp": 20,
+    "reward_gold_variance": 5
   },
   {
     "id": "thorn_wolf",
@@ -17,7 +18,8 @@
     "defense": 1,
     "reward_gold": 18,
     "appearance": "wolf",
-    "reward_xp": 35
+    "reward_xp": 35,
+    "reward_gold_variance": 6
   },
   {
     "id": "stone_beetle",
@@ -27,6 +29,7 @@
     "defense": 4,
     "reward_gold": 24,
     "appearance": "beetle",
-    "reward_xp": 50
+    "reward_xp": 50,
+    "reward_gold_variance": 8
   }
 ]
