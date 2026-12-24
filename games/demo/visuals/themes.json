@@ -29,5 +29,15 @@
     "portal": "door",
     "healer": "doctor",
     "battle_floor": "forest_floor"
+  },
+  "world_map": {
+    "floor": [
+      "grass",
+      "grass_flowers"
+    ],
+    "wall": "forest_tree",
+    "portal": "town_icon",
+    "healer": "doctor",
+    "battle_floor": "grass"
   }
 }

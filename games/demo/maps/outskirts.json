@@ -1,19 +1,19 @@
 {
   "id": "outskirts",
-  "name": "Willowbrook Outskirts",
+  "name": "World Map",
   "rows": [
-    "######D######",
+    "#############",
+    "#.....D.....#",
     "#.....P.....#",
     "#..##.......#",
     "#.....##....#",
     "#...........#",
-    "#..##.......#",
     "#############"
   ],
   "portals": [
     {
       "x": 6,
-      "y": 0,
+      "y": 1,
       "target_map": "village",
       "target_x": 6,
       "target_y": 6
@@ -39,5 +39,5 @@
       }
     ]
   },
-  "theme": "forest"
+  "theme": "world_map"
 }
