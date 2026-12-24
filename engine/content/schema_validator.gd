@@ -4,7 +4,7 @@ extends RefCounted
 
 const SUPPORTED := ["$schema", "title", "type", "required", "additionalProperties",
 	"properties", "enum", "pattern", "minLength", "maxLength", "default",
-	"items", "minItems", "maxItems"]
+	"items", "minItems", "maxItems", "minimum", "maximum"]
 
 static func validate(value: Variant, schema: Dictionary, path: String = "$") -> Array[String]:
 	var errors: Array[String] = []
@@ -33,6 +33,11 @@ static func validate(value: Variant, schema: Dictionary, path: String = "$") -> 
 		return errors
 	if schema.has("enum") and not schema["enum"].has(value):
 		errors.append("%s: value is not one of the allowed values" % path)
+	if value is int or value is float:
+		if schema.has("minimum") and value < schema["minimum"]:
+			errors.append("%s: value below minimum" % path)
+		if schema.has("maximum") and value > schema["maximum"]:
+			errors.append("%s: value above maximum" % path)
 	if value is Dictionary:
 		var properties: Dictionary = schema.get("properties", {})
 		for key: String in schema.get("required", []):
@@ -41,6 +46,8 @@ static func validate(value: Variant, schema: Dictionary, path: String = "$") -> 
 		for key: Variant in value:
 			if properties.has(key):
 				errors.append_array(validate(value[key], properties[key], "%s.%s" % [path, key]))
+			elif schema.get("additionalProperties", true) is Dictionary:
+				errors.append_array(validate(value[key], schema["additionalProperties"], "%s.%s" % [path, key]))
 			elif schema.get("additionalProperties", true) == false:
 				errors.append("%s.%s: unknown property" % [path, key])
 	if value is Array:

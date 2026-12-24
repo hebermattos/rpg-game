@@ -38,6 +38,8 @@ jobs:
           godot --headless --path . --script tests/test_manifest.gd
           godot --headless --path . --script tests/test_world.gd
           godot --headless --path . --script tests/test_world_view.gd
+          godot --headless --path . --script tests/test_party.gd
+          godot --headless --path . --script tests/test_party_view.gd
       - name: Smoke test demo
         run: |
           set -o pipefail

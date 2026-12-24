@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo now includes a playable grid exploration quest: recover the relic and reach the exit. Use the arrow keys, WASD or the on-screen directional buttons. Restart resets the quest.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a playable grid exploration quest: recover the relic and reach the exit. Use the arrow keys, WASD or the on-screen directional buttons. Restart resets the quest.
 
 ## Requirements
 
@@ -29,6 +29,8 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --script tests/test_manifest.gd
 godot --headless --path . --script tests/test_world.gd
 godot --headless --path . --script tests/test_world_view.gd
+godot --headless --path . --script tests/test_party.gd
+godot --headless --path . --script tests/test_party_view.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -36,6 +38,7 @@ godot --headless --path . --quit-after 5
 
 - `engine/core/`: reusable bootstrap.
 - `engine/content/`: configuration loading and runtime validation.
+- `engine/party/`: configurable party formation, class selection and roster state.
 - `games/demo/`: original example content and entry scene.
 - `schemas/`: versioned JSON Schema definitions.
 - `tests/`: runtime and authoring tests, including alternate content.
@@ -47,6 +50,10 @@ godot --headless --path . --quit-after 5
 Create `games/<id>/game.json` using `schemas/game.schema.json`. Set a unique lowercase identifier, display title and supported schema version (currently 1). The optional modules object defaults to an empty object. Add a world module with a rows array to enable exploration. Rows must be rectangular (3–9 rows, 3–16 columns), with exactly one P (spawn), T (relic), and E (exit). Use # for walls and . for floor. Enter the relic tile to collect it, and the exit tile afterward to complete the quest. Copy or create an entry scene using the engine bootstrap script and point its manifest_path to the new package. Select that scene as the Godot project main scene to run the new game. No changes to the reusable bootstrap or loader are needed.
 
 Manifest JSON is limited to 64 KiB. The runtime supports a documented subset of JSON Schema; the authoring validator checks all bundled manifests against the complete schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
+
+### Party creation
+
+Enable the optional `modules.party` configuration with party size (1–8), front-row size, duplicate-class policy, attribute definitions and limits, available class definitions, starting skill IDs/names, and default class IDs. The demo uses four heroes, two front-row and two back-row slots, and permits repeated classes. Attributes and skills are defined per class and validated against the game configuration. The selected party is carried into exploration in independent runtime snapshots. Class abilities, equipment, and row effects will become functional when combat and inventory are implemented; they are currently data only.
 
 ## Next milestone
 

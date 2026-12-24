@@ -32,6 +32,48 @@ def world_errors(manifest):
     return errors
 
 
+def party_errors(manifest):
+    party = manifest.get("modules", {}).get("party")
+    if party is None:
+        return []
+    errors = []
+    attributes = {}
+    classes = {}
+    if party["front_row_size"] > party["size"]:
+        errors.append("Party: front row exceeds party size")
+    for attribute in party["attributes"]:
+        key = attribute["id"]
+        if key in attributes:
+            errors.append(f"Party: duplicate attribute ID '{key}'")
+        if attribute["minimum"] > attribute["maximum"]:
+            errors.append(f"Party: invalid bounds for '{key}'")
+        attributes[key] = attribute
+    for job in party["classes"]:
+        key = job["id"]
+        if key in classes:
+            errors.append(f"Party: duplicate class ID '{key}'")
+        classes[key] = job
+        for attribute_id, definition in attributes.items():
+            if attribute_id not in job["attributes"]:
+                errors.append(f"Party: class '{key}' is missing attribute '{attribute_id}'")
+            elif not definition["minimum"] <= job["attributes"][attribute_id] <= definition["maximum"]:
+                errors.append(f"Party: class '{key}' attribute '{attribute_id}' is out of bounds")
+        for attribute_id in job["attributes"].keys() - attributes.keys():
+            errors.append(f"Party: class '{key}' has unknown attribute '{attribute_id}'")
+        skill_ids = [skill["id"] for skill in job["skills"]]
+        if len(skill_ids) != len(set(skill_ids)):
+            errors.append(f"Party: class '{key}' has duplicate skills")
+    defaults = party["default_classes"]
+    if len(defaults) != party["size"]:
+        errors.append("Party: default selection does not match party size")
+    for key in defaults:
+        if key not in classes:
+            errors.append(f"Party: unknown default class '{key}'")
+    if not party["allow_duplicates"] and len(defaults) != len(set(defaults)):
+        errors.append("Party: duplicate default class")
+    return errors
+
+
 def main():
     try:
         schema = read_json(ROOT / "schemas/game.schema.json")
@@ -60,7 +102,7 @@ def main():
         if errors:
             failed = True
             continue
-        semantic_errors = world_errors(manifest)
+        semantic_errors = world_errors(manifest) + party_errors(manifest)
         if semantic_errors:
             for error in semantic_errors:
                 print(f"{relative}: {error}", file=sys.stderr)

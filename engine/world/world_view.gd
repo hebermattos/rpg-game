@@ -12,7 +12,7 @@ var world := GridWorld.new()
 var status: Label
 var objective: Label
 
-func setup(rows: Array, title: String) -> void:
+func setup(rows: Array, title: String, members: Array = []) -> void:
 	world.setup(rows)
 	var heading := Label.new()
 	heading.text = title
@@ -39,6 +39,22 @@ func setup(rows: Array, title: String) -> void:
 	restart.focus_mode = Control.FOCUS_NONE
 	restart.pressed.connect(_restart)
 	add_child(restart)
+	if not members.is_empty():
+		var party_label := Label.new()
+		party_label.text = "Party (%d)" % members.size()
+		party_label.position = Vector2(469, 70)
+		party_label.add_theme_font_size_override("font_size", 14)
+		add_child(party_label)
+		var roster_label := Label.new()
+		var names: Array[String] = []
+		for member: Dictionary in members:
+			names.append(member.class_name)
+		roster_label.text = " • ".join(names)
+		roster_label.position = Vector2(469, 274)
+		roster_label.size = Vector2(151, 72)
+		roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		roster_label.add_theme_font_size_override("font_size", 12)
+		add_child(roster_label)
 	_refresh()
 
 func _add_button(label: String, at: Vector2, direction: Vector2i) -> void:
