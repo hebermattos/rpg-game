@@ -1,0 +1,35 @@
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ManifestSchemaTest(unittest.TestCase):
+    def setUp(self):
+        schema = json.loads((ROOT / "schemas/game.schema.json").read_text())
+        Draft202012Validator.check_schema(schema)
+        self.validator = Draft202012Validator(schema)
+
+    def test_demo_and_alternate(self):
+        for path in ["games/demo/game.json", "tests/fixtures/alternate.json"]:
+            with self.subTest(path=path):
+                self.assertTrue(self.validator.is_valid(json.loads((ROOT / path).read_text())))
+
+    def test_invalid_fixture(self):
+        value = json.loads((ROOT / "tests/fixtures/invalid.json").read_text())
+        self.assertEqual(4, len(list(self.validator.iter_errors(value))))
+
+    def test_boolean_version(self):
+        self.assertFalse(self.validator.is_valid({"schema_version": True, "id": "demo", "title": "Demo"}))
+
+    def test_unknown_module(self):
+        self.assertFalse(self.validator.is_valid({
+            "schema_version": 1, "id": "demo", "title": "Demo", "modules": {"combat": True}
+        }))
+
+
+if __name__ == "__main__":
+    unittest.main()
