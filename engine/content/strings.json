@@ -43,5 +43,10 @@
   "quest_escaped": "You escaped with the relic. Restart to play again.",
   "relic_recovered": "Relic recovered — reach the glowing exit.",
   "controls_hint": "Arrow keys / WASD or on-screen controls",
-  "quest_objective": "Find the golden relic, then reach the exit."
+  "quest_objective": "Find the golden relic, then reach the exit.",
+  "xp_reward": " {0} +{1} XP.",
+  "level_up": " {0} LEVEL UP! Lv. {1}.",
+  "member_level": "Lv. {0}",
+  "member_xp": "{0}/{1} XP",
+  "max_level": "MAX LEVEL"
 }
