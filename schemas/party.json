@@ -100,7 +100,10 @@
           "attributes": {
             "type": "object",
             "maxProperties": 12,
-            "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+            },
             "additionalProperties": {
               "type": "integer",
               "minimum": 0,
@@ -109,6 +112,15 @@
           },
           "skills": {
             "$ref": "skills.json"
+          },
+          "growth": {
+            "type": "object",
+            "maxProperties": 12,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
           }
         }
       }
