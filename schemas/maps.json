@@ -191,6 +191,31 @@
       "theme": {
         "type": "string",
         "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+      },
+      "edge_exit": {
+        "type": "object",
+        "required": [
+          "target_map",
+          "target_x",
+          "target_y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target_map": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+          },
+          "target_x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "target_y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          }
+        }
       }
     }
   }
