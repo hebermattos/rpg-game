@@ -132,6 +132,36 @@ def adventure_errors(manifest):
     return errors
 
 
+def visual_errors(manifest):
+    adventure = manifest.get("modules", {}).get("adventure", {})
+    visuals = adventure.get("visuals")
+    if visuals is None:
+        return []
+    errors = []
+    palette = visuals["palette"]
+    sprites = visuals["sprites"]
+    for symbol in palette:
+        if len(symbol) != 1 or symbol == ".":
+            errors.append(f"Visuals: invalid palette symbol '{symbol}'")
+    for name, rows in sprites.items():
+        if any(char != "." and char not in palette for row in rows for char in row):
+            errors.append(f"Visuals: unknown palette symbol in '{name}'")
+    refs = [visuals["default_hero"], visuals["default_enemy"],
+            *visuals["hero_sprites"].values(), *visuals["enemy_sprites"].values()]
+    for theme in visuals["themes"].values():
+        refs.extend(theme["floor"])
+        refs.extend(theme[key] for key in ("wall", "portal", "healer", "battle_floor"))
+        if "interior_wall" in theme:
+            refs.append(theme["interior_wall"])
+    for ref in refs:
+        if ref not in sprites:
+            errors.append(f"Visuals: missing sprite '{ref}'")
+    for area in adventure["maps"]:
+        if "theme" in area and area["theme"] not in visuals["themes"]:
+            errors.append(f"Visuals: unknown theme '{area['theme']}'")
+    return errors
+
+
 def main():
     try:
         schema = read_json(ROOT / "schemas/game.schema.json")
@@ -160,7 +190,7 @@ def main():
         if errors:
             failed = True
             continue
-        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest)
+        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest) + visual_errors(manifest)
         if semantic_errors:
             for error in semantic_errors:
                 print(f"{relative}: {error}", file=sys.stderr)
