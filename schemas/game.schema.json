@@ -572,6 +572,286 @@
                 "default_enemy": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "animation": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "clips": {
+                      "type": "object",
+                      "properties": {
+                        "walk": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "attack": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "hit": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "defeat": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "defend": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "walk_frames": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 12,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "clips"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [

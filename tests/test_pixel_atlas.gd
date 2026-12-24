@@ -37,5 +37,11 @@ func _initialize() -> void:
 		printerr("Missing sprite reference accepted")
 		quit(1)
 		return
-	print("16 pixel atlas checks passed")
+	bad = data.duplicate(true)
+	bad.animation.walk_frames.warrior[0] = "missing"
+	if Atlas.validate(bad).is_empty():
+		printerr("Missing animation frame accepted")
+		quit(1)
+		return
+	print("17 pixel atlas checks passed")
 	quit(0)

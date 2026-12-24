@@ -11,6 +11,7 @@ var outcome := ""
 var message := ""
 var defended: Dictionary = {}
 var enemy_target := 0
+var last_events: Array[Dictionary] = []
 
 func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) -> void:
 	members = party
@@ -22,6 +23,7 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) 
 	outcome = ""
 	defended.clear()
 	enemy_target = 0
+	last_events.clear()
 	_select_living()
 	message = "%s appears!" % enemy.name
 
@@ -32,6 +34,7 @@ func _select_living() -> void:
 func act(command: String) -> bool:
 	if not outcome.is_empty() or turn >= members.size() or command not in ["attack", "defend"]:
 		return false
+	last_events.clear()
 	var member := members[turn]
 	if command == "attack":
 		var power := 0
@@ -39,9 +42,11 @@ func act(command: String) -> bool:
 			power = maxi(power, int(member.attributes[attribute]))
 		var damage := maxi(1, power - int(enemy.defense))
 		enemy_hp = maxi(0, enemy_hp - damage)
+		last_events.append({"kind": "attack", "actor": turn, "target": -1, "hp": enemy_hp})
 		message = "%s hits for %d." % [member.class_name, damage]
 	else:
 		defended[turn] = true
+		last_events.append({"kind": "defend", "actor": turn})
 		message = "%s defends." % member.class_name
 	if enemy_hp <= 0:
 		outcome = "victory"
@@ -64,6 +69,7 @@ func _enemy_turn() -> void:
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		target.hp = maxi(0, int(target.hp) - damage)
+		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp)})
 		message += " %s hits %s for %d." % [enemy.name, target.class_name, damage]
 		break
 	defended.clear()
