@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from tools.validate_content import party_errors
+from tools.validate_content import party_errors, adventure_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +42,13 @@ class ManifestSchemaTest(unittest.TestCase):
         party["default_classes"][0] = "unknown"
         party["front_row_size"] = 5
         self.assertEqual(2, len(party_errors(demo)))
+
+    def test_adventure_references(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        self.assertEqual([], adventure_errors(demo))
+        demo["modules"]["adventure"]["maps"][0]["portals"][0]["target_map"] = "missing"
+        demo["modules"]["adventure"]["maps"][2]["encounters"][0]["enemy"] = "missing"
+        self.assertEqual(2, len(adventure_errors(demo)))
 
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({

@@ -184,6 +184,249 @@
               }
             }
           }
+        },
+        "adventure": {
+          "type": "object",
+          "required": [
+            "start_map",
+            "starting_gold",
+            "hp_per_vitality",
+            "vitality_attribute",
+            "attack_attributes",
+            "defense_attribute",
+            "enemies",
+            "maps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "start_map": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "starting_gold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "hp_per_vitality": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "vitality_attribute": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "attack_attributes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            },
+            "defense_attribute": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "enemies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name",
+                  "hp",
+                  "attack",
+                  "defense",
+                  "reward_gold"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "hp": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99999
+                  },
+                  "attack": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  },
+                  "defense": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "reward_gold": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 99999
+                  }
+                }
+              }
+            },
+            "maps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name",
+                  "rows",
+                  "portals",
+                  "healers",
+                  "encounters"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "rows": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 9,
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 16,
+                      "pattern": "^[.#PDHM]+$"
+                    }
+                  },
+                  "portals": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y",
+                        "target_map",
+                        "target_x",
+                        "target_y"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 8
+                        },
+                        "target_map": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        },
+                        "target_x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15
+                        },
+                        "target_y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 8
+                        }
+                      }
+                    }
+                  },
+                  "healers": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y",
+                        "name",
+                        "cost"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 8
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "cost": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 99999
+                        }
+                      }
+                    }
+                  },
+                  "encounters": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y",
+                        "enemy"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 8
+                        },
+                        "enemy": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

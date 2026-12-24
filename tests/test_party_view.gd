@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Main = preload("res://games/demo/main.tscn")
-const WorldView = preload("res://engine/world/world_view.gd")
+const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -36,9 +36,9 @@ func _run() -> void:
 		return
 	var world: Control
 	for child in main.get_children():
-		if child is WorldView:
+		if child is AdventureView:
 			world = child
-	if world == null or not world.world.move(Vector2i.RIGHT):
+	if world == null or not world.state.move(Vector2i.RIGHT):
 		printerr("Exploration did not start")
 		quit(1)
 		return

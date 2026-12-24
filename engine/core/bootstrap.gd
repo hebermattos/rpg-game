@@ -1,6 +1,7 @@
 extends Control
 
 const WorldView = preload("res://engine/world/world_view.gd")
+const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const PartyView = preload("res://engine/party/party_view.gd")
 const ManifestLoader = preload("res://engine/content/manifest_loader.gd")
 
@@ -39,7 +40,13 @@ func _party_confirmed(members: Array[Dictionary]) -> void:
 	_open_world()
 
 func _open_world() -> void:
-	if game_data.modules.has("world"):
+	if game_data.modules.has("adventure"):
+		%Status.hide()
+		var adventure := AdventureView.new()
+		add_child(adventure)
+		adventure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		adventure.setup(game_data.modules.adventure, party)
+	elif game_data.modules.has("world"):
 		%Status.hide()
 		var view := WorldView.new()
 		add_child(view)

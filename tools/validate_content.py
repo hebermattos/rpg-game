@@ -74,6 +74,56 @@ def party_errors(manifest):
     return errors
 
 
+def adventure_errors(manifest):
+    modules = manifest.get("modules", {})
+    adventure = modules.get("adventure")
+    if adventure is None:
+        return []
+    if "party" not in modules:
+        return ["Adventure requires a party module"]
+    errors = []
+    attributes = {attribute["id"] for attribute in modules["party"]["attributes"]}
+    for key in [adventure["vitality_attribute"], adventure["defense_attribute"], *adventure["attack_attributes"]]:
+        if key not in attributes:
+            errors.append(f"Adventure: unknown combat attribute '{key}'")
+    maps = {area["id"]: area for area in adventure["maps"]}
+    enemies = {enemy["id"] for enemy in adventure["enemies"]}
+    if len(maps) != len(adventure["maps"]):
+        errors.append("Adventure: duplicate map")
+    if len(enemies) != len(adventure["enemies"]):
+        errors.append("Adventure: duplicate enemy")
+    if adventure["start_map"] not in maps:
+        errors.append("Adventure: unknown starting map")
+
+    def tile(rows, x, y):
+        return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "#"
+
+    for area in adventure["maps"]:
+        rows = area["rows"]
+        if any(len(row) != len(rows[0]) for row in rows):
+            errors.append(f"Adventure: uneven rows in '{area['id']}'")
+        if sum(row.count("P") for row in rows) != 1:
+            errors.append(f"Adventure: expected one spawn in '{area['id']}'")
+        used = set()
+        for collection, symbol in [("portals", "D"), ("healers", "H"), ("encounters", "M")]:
+            for event in area[collection]:
+                point = (int(event["x"]), int(event["y"]))
+                if tile(rows, *point) != symbol or point in used:
+                    errors.append(f"Adventure: invalid or duplicate event in '{area['id']}'")
+                used.add(point)
+                if collection == "portals":
+                    target = maps.get(event["target_map"])
+                    if target is None or tile(target["rows"], int(event["target_x"]), int(event["target_y"])) not in ".P":
+                        errors.append("Adventure: invalid portal destination")
+                elif collection == "encounters" and event["enemy"] not in enemies:
+                    errors.append("Adventure: unknown encounter enemy")
+        for y, row in enumerate(rows):
+            for x, symbol in enumerate(row):
+                if symbol in "DHM" and (x, y) not in used:
+                    errors.append("Adventure: event tile without definition")
+    return errors
+
+
 def main():
     try:
         schema = read_json(ROOT / "schemas/game.schema.json")
@@ -102,7 +152,7 @@ def main():
         if errors:
             failed = True
             continue
-        semantic_errors = world_errors(manifest) + party_errors(manifest)
+        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest)
         if semantic_errors:
             for error in semantic_errors:
                 print(f"{relative}: {error}", file=sys.stderr)

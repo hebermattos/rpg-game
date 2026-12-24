@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a playable grid exploration quest: recover the relic and reach the exit. Use the arrow keys, WASD or the on-screen directional buttons. Restart resets the quest.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk onto the monster tile to fight.
 
 ## Requirements
 
@@ -31,6 +31,8 @@ godot --headless --path . --script tests/test_world.gd
 godot --headless --path . --script tests/test_world_view.gd
 godot --headless --path . --script tests/test_party.gd
 godot --headless --path . --script tests/test_party_view.gd
+godot --headless --path . --script tests/test_adventure.gd
+godot --headless --path . --script tests/test_adventure_view.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -39,6 +41,8 @@ godot --headless --path . --quit-after 5
 - `engine/core/`: reusable bootstrap.
 - `engine/content/`: configuration loading and runtime validation.
 - `engine/party/`: configurable party formation, class selection and roster state.
+- `engine/adventure/`: connected maps, encounter and healing state, exploration UI.
+- `engine/combat/`: minimal turn-based battle rules.
 - `games/demo/`: original example content and entry scene.
 - `schemas/`: versioned JSON Schema definitions.
 - `tests/`: runtime and authoring tests, including alternate content.
@@ -54,6 +58,10 @@ Manifest JSON is limited to 64 KiB. The runtime supports a documented subset of 
 ### Party creation
 
 Enable the optional `modules.party` configuration with party size (1–8), front-row size, duplicate-class policy, attribute definitions and limits, available class definitions, starting skill IDs/names, and default class IDs. The demo uses four heroes, two front-row and two back-row slots, and permits repeated classes. Attributes and skills are defined per class and validated against the game configuration. The selected party is carried into exploration in independent runtime snapshots. Class abilities, equipment, and row effects will become functional when combat and inventory are implemented; they are currently data only.
+
+### Linked maps, healing and combat
+
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold once per encounter. Defeat allows restarting the adventure. The starter enemy and values are provisional; individual named skills and equipment are still definitions only. There is no save/load yet.
 
 ## Next milestone
 

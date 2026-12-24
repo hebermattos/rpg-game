@@ -281,6 +281,122 @@
           ]
         }
       ]
+    },
+    "adventure": {
+      "start_map": "village",
+      "starting_gold": 30,
+      "hp_per_vitality": 5,
+      "vitality_attribute": "vitality",
+      "attack_attributes": [
+        "strength",
+        "magic"
+      ],
+      "defense_attribute": "defense",
+      "enemies": [
+        {
+          "id": "mire_slime",
+          "name": "Mire Slime",
+          "hp": 42,
+          "attack": 14,
+          "defense": 2,
+          "reward_gold": 20
+        }
+      ],
+      "maps": [
+        {
+          "id": "village",
+          "name": "Willowbrook Village",
+          "rows": [
+            "#############",
+            "#...........#",
+            "#.###.###...#",
+            "#.#D#.#.#...#",
+            "#...........#",
+            "#...P.......#",
+            "#...........#",
+            "######D######"
+          ],
+          "portals": [
+            {
+              "x": 3,
+              "y": 3,
+              "target_map": "clinic",
+              "target_x": 3,
+              "target_y": 5
+            },
+            {
+              "x": 6,
+              "y": 7,
+              "target_map": "outskirts",
+              "target_x": 6,
+              "target_y": 1
+            }
+          ],
+          "healers": [],
+          "encounters": []
+        },
+        {
+          "id": "clinic",
+          "name": "Village Clinic",
+          "rows": [
+            "#######",
+            "#.....#",
+            "#..H..#",
+            "#.....#",
+            "#.....#",
+            "#..P..#",
+            "###D###"
+          ],
+          "portals": [
+            {
+              "x": 3,
+              "y": 6,
+              "target_map": "village",
+              "target_x": 3,
+              "target_y": 4
+            }
+          ],
+          "healers": [
+            {
+              "x": 3,
+              "y": 2,
+              "name": "Doctor Rowan",
+              "cost": 10
+            }
+          ],
+          "encounters": []
+        },
+        {
+          "id": "outskirts",
+          "name": "Willowbrook Outskirts",
+          "rows": [
+            "######D######",
+            "#.....P.....#",
+            "#..##.......#",
+            "#.....##....#",
+            "#........M..#",
+            "#..##.......#",
+            "#############"
+          ],
+          "portals": [
+            {
+              "x": 6,
+              "y": 0,
+              "target_map": "village",
+              "target_x": 6,
+              "target_y": 6
+            }
+          ],
+          "healers": [],
+          "encounters": [
+            {
+              "x": 9,
+              "y": 4,
+              "enemy": "mire_slime"
+            }
+          ]
+        }
+      ]
     }
   }
 }
