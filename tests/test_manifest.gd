@@ -7,6 +7,9 @@ var checks := 0
 
 func _initialize() -> void:
 	var demo := Loader.load_manifest("res://games/demo/game.json")
+	if not demo.ok:
+		for error: String in demo.errors:
+			printerr("Manifest: ", error)
 	_check(demo.ok, "demo loads")
 	_check(demo.data.get("id") == "demo", "demo id")
 	_check(demo.data.get("modules", {}).has("world"), "world module loaded")
@@ -21,6 +24,10 @@ func _initialize() -> void:
 	_check(not Validator.validate("x", {"type": "string", "unsupported": true}).is_empty(), "fail closed")
 	_check(not Validator.validate({}, {"type": "object", "required": ["id"]}).is_empty(), "required field")
 	_check(not Validator.validate(true, {"type": "integer"}).is_empty(), "boolean is not integer")
+	_check(Validator.validate(0.2, {"type": "number", "minimum": 0}).is_empty(), "fractional scaling accepted")
+	_check(not Validator.validate(true, {"type": "number"}).is_empty(), "boolean is not number")
+	_check(Validator.validate(["a", "b"], {"type": "array", "uniqueItems": true}).is_empty(), "unique array accepted")
+	_check(not Validator.validate(["a", "a"], {"type": "array", "uniqueItems": true}).is_empty(), "duplicate array rejected")
 	print("%d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
