@@ -42,7 +42,8 @@
         "leather_cap",
         "copper_ring",
         "silver_pendant"
-      ]
+      ],
+      "automatic_stock": true
     }
   ]
 }
