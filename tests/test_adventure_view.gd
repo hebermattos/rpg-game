@@ -77,8 +77,10 @@ func _run() -> void:
 	if treat == null:
 		quit(1)
 		return
+	var gold_before := view.state.gold
+	var treatment_cost := int(view.state.healer.cost)
 	treat.pressed.emit()
-	if view.state.gold != 40 or view.state.members[0].hp != view.state.members[0].max_hp:
+	if view.state.gold != gold_before - treatment_cost or view.state.members[0].hp != view.state.members[0].max_hp:
 		printerr("Treatment button failed")
 		quit(1)
 		return
