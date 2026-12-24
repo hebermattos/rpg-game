@@ -1,0 +1,279 @@
+{
+  "colors": {
+    "background": "#142124",
+    "sidebar": "#203238",
+    "floor": "#526f48",
+    "wall": "#374c3b",
+    "accent": "#ffc963",
+    "button": "#344e50",
+    "button_hover": "#456560",
+    "button_pressed": "#20383b",
+    "button_border": "#8aab92",
+    "text": "#e9e6d5",
+    "hp_background": "#152526",
+    "hp_healthy": "#7fc781",
+    "hp_low": "#d16a55",
+    "feedback_heal": "#8ff1aa",
+    "feedback_damage": "#fff0bb",
+    "feedback_outline": "#19212b",
+    "active_turn": "#ffd76c",
+    "fade": "#050a0d",
+    "legacy_floor": "#415b48",
+    "legacy_wall": "#697d67",
+    "legacy_player": "#d7e9ff"
+  },
+  "font_sizes": {
+    "heading": 20,
+    "body": 13,
+    "small": 11,
+    "details": 14,
+    "feedback": 18,
+    "turn": 18,
+    "direction": 26,
+    "portal": 12,
+    "button": 16,
+    "legacy_heading": 21,
+    "legacy_direction": 22
+  },
+  "layout": {
+    "canvas": [
+      0,
+      0,
+      640,
+      360
+    ],
+    "map": [
+      16,
+      38,
+      420,
+      258
+    ],
+    "header": [
+      16,
+      6,
+      420,
+      26
+    ],
+    "status": [
+      16,
+      306,
+      418,
+      50
+    ],
+    "roster": [
+      452,
+      8,
+      180,
+      190
+    ],
+    "sidebar": [
+      442,
+      0,
+      198,
+      360
+    ],
+    "up": [
+      512,
+      202,
+      56,
+      56
+    ],
+    "left": [
+      453,
+      261,
+      56,
+      56
+    ],
+    "down": [
+      512,
+      261,
+      56,
+      56
+    ],
+    "right": [
+      571,
+      261,
+      56,
+      56
+    ],
+    "turn": [
+      28,
+      194,
+      390,
+      32
+    ],
+    "attack": [
+      26,
+      236,
+      192,
+      48
+    ],
+    "defend": [
+      231,
+      236,
+      192,
+      48
+    ],
+    "attack_skill": [
+      26,
+      236,
+      91,
+      48
+    ],
+    "defend_skill": [
+      332,
+      236,
+      91,
+      48
+    ],
+    "skill": [
+      123,
+      236,
+      203,
+      48
+    ],
+    "restart": [
+      100,
+      185,
+      235,
+      50
+    ],
+    "clinic_list": [
+      20,
+      48,
+      404,
+      200
+    ],
+    "clinic_leave": [
+      20,
+      254,
+      404,
+      42
+    ],
+    "party_heading": [
+      20,
+      10,
+      600,
+      30
+    ],
+    "party_hint": [
+      20,
+      40,
+      600,
+      25
+    ],
+    "party_list": [
+      20,
+      66,
+      302,
+      222
+    ],
+    "party_details": [
+      346,
+      70,
+      202,
+      219
+    ],
+    "party_details_no_art": [
+      346,
+      70,
+      274,
+      219
+    ],
+    "party_portrait": [
+      550,
+      72,
+      64,
+      64
+    ],
+    "party_feedback": [
+      20,
+      300,
+      400,
+      40
+    ],
+    "party_start": [
+      440,
+      301,
+      180,
+      45
+    ],
+    "battle_area": [
+      16,
+      35,
+      408,
+      151
+    ],
+    "world_heading": [
+      20,
+      8,
+      420,
+      28
+    ],
+    "world_objective": [
+      20,
+      38,
+      420,
+      25
+    ],
+    "world_status": [
+      20,
+      325,
+      420,
+      30
+    ],
+    "world_map": [
+      20,
+      68,
+      420,
+      245
+    ],
+    "world_up": [
+      521,
+      110,
+      48,
+      48
+    ],
+    "world_left": [
+      469,
+      162,
+      48,
+      48
+    ],
+    "world_down": [
+      521,
+      162,
+      48,
+      48
+    ],
+    "world_right": [
+      573,
+      162,
+      48,
+      48
+    ],
+    "world_restart": [
+      481,
+      230,
+      132,
+      40
+    ],
+    "world_party": [
+      469,
+      70,
+      151,
+      32
+    ],
+    "world_roster": [
+      469,
+      274,
+      151,
+      72
+    ]
+  },
+  "metrics": {
+    "tile_size": 40,
+    "button_radius": 5,
+    "button_border": 1
+  }
+}

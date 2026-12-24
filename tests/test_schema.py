@@ -4,19 +4,19 @@ import tempfile
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from tools.validate_content import party_errors, adventure_errors, visual_errors, read_package
+from tools.validate_content import party_errors, adventure_errors, visual_errors, read_package, presentation_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class ManifestSchemaTest(unittest.TestCase):
     def setUp(self):
-        schema = json.loads((ROOT / "schemas/game.schema.json").read_text())
+        schema = read_package(ROOT / "schemas/game.schema.json", "$ref")
         Draft202012Validator.check_schema(schema)
         self.validator = Draft202012Validator(schema)
 
     def test_demo_and_alternate(self):
-        for path in ["games/demo/game.json", "tests/fixtures/alternate.json"]:
+        for path in ["games/demo/game.json", "tests/fixtures/alternate.json", "tests/fixtures/reuse.json"]:
             with self.subTest(path=path):
                 self.assertTrue(self.validator.is_valid(read_package(ROOT / path)))
 
@@ -145,6 +145,18 @@ class ManifestSchemaTest(unittest.TestCase):
         visuals["animation"]["directional_sprites"]["warrior"]["up"] = "warrior_up"
         visuals["effects"]["attacks"]["unknown_class"] = "fx_warrior"
         self.assertTrue(visual_errors(demo))
+
+    def test_presentation_configuration(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        self.assertEqual([], presentation_errors(demo))
+        presentation = demo["modules"]["presentation"]
+        presentation["locale"] = "unknown"
+        self.assertTrue(presentation_errors(demo))
+        presentation["locale"] = "pt_br"
+        presentation["locales"]["pt_br"]["enemy_hit"] = "{0} {1}"
+        self.assertTrue(presentation_errors(demo))
+        presentation["layout"]["map"] = [600, 40, 400, 250]
+        self.assertTrue(presentation_errors(demo))
 
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({

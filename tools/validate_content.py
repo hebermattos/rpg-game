@@ -25,7 +25,7 @@ MAX_PACKAGE_DEPTH = 64
 REFERENCE_PATTERN = re.compile(r"[a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)*[.]json")
 
 
-def read_package(path):
+def read_package(path, reference_key="$file"):
     """Resolve explicit, package-relative JSON references before schema validation."""
     root = path.parent.resolve()
     seen = set()
@@ -50,8 +50,8 @@ def read_package(path):
         if depth > MAX_PACKAGE_DEPTH:
             raise ValueError(f"Package exceeds nesting depth {MAX_PACKAGE_DEPTH}: {origin}")
         if isinstance(value, dict):
-            if "$file" in value:
-                reference = value["$file"]
+            if reference_key in value:
+                reference = value[reference_key]
                 if (len(value) != 1 or not isinstance(reference, str)
                         or len(reference) > 160 or not REFERENCE_PATTERN.fullmatch(reference)):
                     raise ValueError(f"Invalid content reference in {origin}")
@@ -235,10 +235,38 @@ def visual_errors(manifest):
             errors.append(f"Visuals: unknown theme '{area['theme']}'")
     return errors
 
+def presentation_errors(manifest):
+    config = manifest.get("modules", {}).get("presentation")
+    if config is None:
+        return []
+    errors = []
+    defaults = read_json(ROOT / "engine/presentation/ui_defaults.json")
+    strings = read_json(ROOT / "engine/content/strings.json")
+    locales = config.get("locales", {})
+    locale = config.get("locale", "en")
+    if locale != "en" and locale not in locales:
+        errors.append(f"Presentation: unknown locale '{locale}'")
+    for language, translations in locales.items():
+        for key, value in translations.items():
+            if key not in strings:
+                errors.append(f"Presentation: unknown text key '{key}'")
+            elif sorted(re.findall(r"\{[0-9]+\}", value)) != sorted(re.findall(r"\{[0-9]+\}", strings[key])):
+                errors.append(f"Presentation: placeholder mismatch for '{key}' in '{language}'")
+    for category in ("colors", "font_sizes", "layout", "metrics"):
+        for key in config.get(category, {}).keys() - defaults[category].keys():
+            errors.append(f"Presentation: unknown {category} key '{key}'")
+    regions = defaults["layout"] | config.get("layout", {})
+    for key, (x, y, w, h) in regions.items():
+        if w < 1 or h < 1 or x + w > 640 or y + h > 360:
+            errors.append(f"Presentation: layout region '{key}' exceeds logical canvas")
+    if regions["canvas"] != [0, 0, 640, 360]:
+        errors.append("Presentation: logical canvas must be 640x360")
+    return errors
+
 
 def main():
     try:
-        schema = read_json(ROOT / "schemas/game.schema.json")
+        schema = read_package(ROOT / "schemas/game.schema.json", "$ref")
         Draft202012Validator.check_schema(schema)
     except (OSError, ValueError) as error:
         print(f"Schema error: {error}", file=sys.stderr)
@@ -264,7 +292,7 @@ def main():
         if errors:
             failed = True
             continue
-        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest) + visual_errors(manifest)
+        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest) + visual_errors(manifest) + presentation_errors(manifest)
         if semantic_errors:
             for error in semantic_errors:
                 print(f"{relative}: {error}", file=sys.stderr)

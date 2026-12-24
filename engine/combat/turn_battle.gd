@@ -1,6 +1,9 @@
 extends RefCounted
 ## Minimal deterministic command-based combat. Party HP is shared with the adventure.
 
+const TextCatalog = preload("res://engine/content/text_catalog.gd")
+var catalog: RefCounted = TextCatalog.new()
+
 var members: Array[Dictionary]
 var enemy: Dictionary
 var enemy_hp: int
@@ -14,7 +17,9 @@ var enemy_target := 0
 var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
 
-func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) -> void:
+func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null) -> void:
+	if localization != null:
+		catalog = localization
 	members = party
 	enemy = definition.duplicate(true)
 	enemy_hp = int(enemy.hp)
@@ -27,7 +32,7 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) 
 	last_events.clear()
 	skill_uses.clear()
 	_select_living()
-	message = "%s appears!" % enemy.name
+	message = catalog.text("enemy_appears", [enemy.name])
 
 func _select_living() -> void:
 	while turn < members.size() and int(members[turn].hp) <= 0:
@@ -88,12 +93,12 @@ func act(command: String) -> bool:
 			var restored := mini(int(ally.max_hp) - int(ally.hp), maxi(1, power))
 			ally.hp = int(ally.hp) + restored
 			event.merge({"kind": "heal", "target": target, "hp": int(ally.hp)})
-			message = "%s uses %s: %s recovers %d HP." % [member.class_name, chosen.name, ally.class_name, restored]
+			message = catalog.text("skill_heal", [member.class_name, chosen.name, ally.class_name, restored])
 		else:
 			var damage := maxi(1, power - int(enemy.defense))
 			enemy_hp = maxi(0, enemy_hp - damage)
 			event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
-			message = "%s uses %s for %d damage." % [member.class_name, chosen.name, damage]
+			message = catalog.text("skill_damage", [member.class_name, chosen.name, damage])
 	elif command == "attack":
 		var power := 0
 		for attribute: String in attack_attributes:
@@ -101,15 +106,15 @@ func act(command: String) -> bool:
 		var damage := maxi(1, power - int(enemy.defense))
 		enemy_hp = maxi(0, enemy_hp - damage)
 		event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
-		message = "%s hits for %d." % [member.class_name, damage]
+		message = catalog.text("hit", [member.class_name, damage])
 	else:
 		defended[turn] = true
 		event["kind"] = "defend"
-		message = "%s defends." % member.class_name
+		message = catalog.text("defends", [member.class_name])
 	last_events.append(event)
 	if enemy_hp <= 0:
 		outcome = "victory"
-		message += " Victory!"
+		message += catalog.text("victory")
 		return true
 	turn += 1
 	_select_living()
@@ -129,11 +134,11 @@ func _enemy_turn() -> void:
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		target.hp = maxi(0, int(target.hp) - damage)
 		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp), "appearance": enemy.get("appearance", "")})
-		message += " %s hits %s for %d." % [enemy.name, target.class_name, damage]
+		message += catalog.text("enemy_hit", [enemy.name, target.class_name, damage])
 		break
 	defended.clear()
 	turn = 0
 	_select_living()
 	if turn >= members.size():
 		outcome = "defeat"
-		message += " Party defeated."
+		message += catalog.text("defeat")

@@ -1,0 +1,197 @@
+{
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 32,
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "rows",
+      "portals",
+      "healers",
+      "encounters"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "rows": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 9,
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[.#PDHM]+$"
+        }
+      },
+      "portals": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "target_map",
+            "target_x",
+            "target_y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "target_map": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "target_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "target_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          }
+        }
+      },
+      "healers": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "name",
+            "cost"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "cost": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            }
+          }
+        }
+      },
+      "encounters": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "enemy"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "enemy": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          }
+        }
+      },
+      "random_encounters": {
+        "type": "object",
+        "required": [
+          "chance_percent",
+          "safe_steps",
+          "pool"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "chance_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "safe_steps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pool": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "enemy",
+                "weight"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "enemy": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              }
+            }
+          }
+        }
+      },
+      "theme": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      }
+    }
+  }
+}

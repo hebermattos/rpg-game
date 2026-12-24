@@ -1,0 +1,25 @@
+{
+  "locale": "en",
+  "locales": {
+    "en": {
+      "$file": "locales/en.json"
+    },
+    "pt_br": {
+      "$file": "locales/pt_br.json"
+    }
+  },
+  "colors": {
+    "$file": "interface/theme.json"
+  },
+  "font_sizes": {
+    "$file": "interface/fonts.json"
+  },
+  "layout": {
+    "$file": "interface/layout.json"
+  },
+  "metrics": {
+    "tile_size": 40,
+    "button_radius": 5,
+    "button_border": 1
+  }
+}

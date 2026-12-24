@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "id": "reuse_fixture",
+  "title": "Reuse fixture",
+  "modules": {
+    "party": {
+      "size": 2,
+      "front_row_size": 1,
+      "allow_duplicates": false,
+      "attributes": [
+        {
+          "id": "power",
+          "label": "Power",
+          "minimum": 1,
+          "maximum": 20
+        },
+        {
+          "id": "armor",
+          "label": "Armor",
+          "minimum": 1,
+          "maximum": 20
+        },
+        {
+          "id": "endurance",
+          "label": "Endurance",
+          "minimum": 1,
+          "maximum": 20
+        }
+      ],
+      "default_classes": [
+        "scout",
+        "guardian"
+      ],
+      "classes": [
+        {
+          "id": "scout",
+          "name": "Scout",
+          "role": "Mobile specialist",
+          "attributes": {
+            "power": 10,
+            "armor": 4,
+            "endurance": 5
+          },
+          "skills": [
+            {
+              "id": "burst",
+              "name": "Burst",
+              "combat": {
+                "kind": "damage",
+                "attribute": "power",
+                "bonus": 5,
+                "uses": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "guardian",
+          "name": "Guardian",
+          "role": "Protection",
+          "attributes": {
+            "power": 6,
+            "armor": 9,
+            "endurance": 8
+          },
+          "skills": [
+            {
+              "id": "wait",
+              "name": "Wait"
+            }
+          ]
+        }
+      ]
+    },
+    "adventure": {
+      "start_map": "station",
+      "starting_gold": 7,
+      "hp_per_vitality": 3,
+      "vitality_attribute": "endurance",
+      "attack_attributes": [
+        "power"
+      ],
+      "defense_attribute": "armor",
+      "enemies": [
+        {
+          "id": "sentinel",
+          "name": "Sentinel",
+          "hp": 12,
+          "attack": 3,
+          "defense": 1,
+          "reward_gold": 4,
+          "appearance": "automaton"
+        }
+      ],
+      "maps": [
+        {
+          "id": "station",
+          "name": "Station",
+          "rows": [
+            "#####",
+            "#PM.#",
+            "#####"
+          ],
+          "portals": [],
+          "healers": [],
+          "encounters": [
+            {
+              "x": 2,
+              "y": 1,
+              "enemy": "sentinel"
+            }
+          ]
+        }
+      ]
+    },
+    "presentation": {
+      "locale": "test",
+      "locales": {
+        "test": {
+          "begin": "Start test",
+          "attack": "Strike",
+          "explore": "Inspect the station.",
+          "victory": " Success!",
+          "reward": " Award: {0}."
+        }
+      },
+      "colors": {
+        "background": "#112233"
+      },
+      "font_sizes": {
+        "heading": 18
+      },
+      "layout": {
+        "map": [
+          12,
+          40,
+          400,
+          250
+        ],
+        "header": [
+          12,
+          6,
+          400,
+          26
+        ]
+      },
+      "metrics": {
+        "tile_size": 32
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "required": [
+    "start_map",
+    "starting_gold",
+    "hp_per_vitality",
+    "vitality_attribute",
+    "attack_attributes",
+    "defense_attribute",
+    "enemies",
+    "maps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "start_map": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "starting_gold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999
+    },
+    "hp_per_vitality": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    },
+    "vitality_attribute": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "attack_attributes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      }
+    },
+    "defense_attribute": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "enemies": {
+      "$ref": "enemies.json"
+    },
+    "maps": {
+      "$ref": "maps.json"
+    },
+    "visuals": {
+      "$ref": "visuals.json"
+    }
+  }
+}
