@@ -110,6 +110,96 @@
           "type": "object"
         }
       }
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "level",
+          "maps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "maps": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "zone_scaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enemy_hp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "enemy_attack": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "enemy_defense": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "enemy_gold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "enemy_xp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "shop_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_rarities",
+        "restrict_by_zone_level"
+      ],
+      "properties": {
+        "allowed_rarities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "restrict_by_zone_level": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }
