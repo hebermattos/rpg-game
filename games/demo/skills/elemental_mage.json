@@ -2,63 +2,121 @@
   {
     "id": "fireball",
     "name": "Fireball",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "magic",
       "bonus": 5,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
   },
   {
-    "id": "lightning",
-    "name": "Lightning"
-  },
-  {
-    "id": "ice_lance",
-    "name": "Ice Lance"
-  },
-  {
     "id": "elemental_mage_mastery_5",
-    "name": "Power Strike I",
+    "name": "Ice",
     "required_level": 5,
     "combat": {
       "kind": "damage",
       "attribute": "magic",
-      "bonus": 6,
-      "uses": 2
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "elemental_mage_mastery_10",
-    "name": "Power Strike II",
+    "id": "elemental_mage_skill_3",
+    "name": "Thunder",
     "required_level": 10,
     "combat": {
       "kind": "damage",
       "attribute": "magic",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "elemental_mage_mastery_15",
-    "name": "Power Strike III",
+    "id": "elemental_mage_skill_4",
+    "name": "Flame Burst",
     "required_level": 15,
     "combat": {
       "kind": "damage",
       "attribute": "magic",
-      "bonus": 14,
-      "uses": 2
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "elemental_mage_mastery_20",
-    "name": "Power Strike IV",
+    "id": "elemental_mage_skill_5",
+    "name": "Frost Lance",
     "required_level": 20,
     "combat": {
       "kind": "damage",
       "attribute": "magic",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "elemental_mage_skill_6",
+    "name": "Lightning Bolt",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "elemental_mage_skill_7",
+    "name": "Inferno",
+    "required_level": 30,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "elemental_mage_skill_8",
+    "name": "Blizzard",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "elemental_mage_skill_9",
+    "name": "Tempest",
+    "required_level": 40,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "elemental_mage_skill_10",
+    "name": "Arcane Nova",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]

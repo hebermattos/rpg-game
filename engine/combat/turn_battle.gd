@@ -68,7 +68,7 @@ func available_skills() -> Array[Dictionary]:
 	return result
 
 func can_use(skill: Dictionary) -> bool:
-	return skill in available_skills() and remaining_uses(turn, skill) > 0 and (skill.combat.kind != "heal" or _heal_target() >= 0)
+	return skill in available_skills() and int(members[turn].get("mp", 0)) >= int(skill.combat.get("mp_cost", 0)) and (skill.combat.has("mp_cost") or remaining_uses(turn, skill) > 0) and (skill.combat.kind != "heal" or _heal_target() >= 0)
 
 func act(command: String) -> bool:
 	if not outcome.is_empty() or turn < 0 or turn >= members.size():
@@ -90,6 +90,8 @@ func act(command: String) -> bool:
 		var key := "%d:%s" % [turn, chosen.id]
 		skill_uses[key] = int(skill_uses.get(key, 0)) + 1
 		var rules: Dictionary = chosen.combat
+		if rules.has("mp_cost"):
+			member.mp = int(member.mp) - int(rules.mp_cost)
 		var power := int(member.attributes[rules.attribute]) + int(rules.bonus)
 		event["skill_id"] = chosen.id
 		if rules.kind == "heal":

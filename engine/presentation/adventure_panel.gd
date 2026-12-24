@@ -25,7 +25,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			_button(ui.text("defend"), ui.rect("defend_skill").position, ui.rect("defend_skill").size, combat.bind("defend"))
 			if skills.size() == 1:
 				var skill := skills[0]
-				var button := _button(ui.text("skill_uses", [skill.name, battle.remaining_uses(battle.turn, skill)]), ui.rect("skill").position, ui.rect("skill").size, combat.bind("skill:" + skill.id))
+				var button := _button(_skill_label(skill, battle), ui.rect("skill").position, ui.rect("skill").size, combat.bind("skill:" + skill.id))
 				button.disabled = not battle.can_use(skill)
 			else:
 				var menu := MenuButton.new()
@@ -34,7 +34,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				var popup := menu.get_popup()
 				for i in skills.size():
 					var skill := skills[i]
-					popup.add_item(ui.text("skill_uses", [skill.name, battle.remaining_uses(battle.turn, skill)]), i)
+					popup.add_item(_skill_label(skill, battle), i)
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
@@ -55,6 +55,11 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			button.pressed.connect(heal.bind(slot))
 			list.add_child(button)
 		_button(ui.text("leave_clinic"), ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, close_healer)
+
+func _skill_label(skill: Dictionary, battle: RefCounted) -> String:
+	if skill.combat.has("mp_cost"):
+		return "%s (%d MP)" % [skill.name, int(skill.combat.mp_cost)]
+	return ui.text("skill_uses", [skill.name, battle.remaining_uses(battle.turn, skill)])
 
 func _button(title: String, at: Vector2, dimensions: Vector2, action: Callable) -> Button:
 	var button := Button.new()

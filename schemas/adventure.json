@@ -71,6 +71,36 @@
           "maximum": 10000
         }
       }
+    },
+    "mana": {
+      "type": "object",
+      "required": [
+        "attribute",
+        "base",
+        "per_attribute",
+        "per_level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "type": "string"
+        },
+        "base": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "per_attribute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "per_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        }
+      }
     }
   }
 }

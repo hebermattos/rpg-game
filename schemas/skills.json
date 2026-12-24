@@ -42,6 +42,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "mp_cost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
           }
         },
         "required": [

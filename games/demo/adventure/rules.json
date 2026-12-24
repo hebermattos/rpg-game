@@ -26,7 +26,13 @@
     "$file": "visuals/visuals.json"
   },
   "progression": {
-    "max_level": 99,
+    "max_level": 50,
     "xp_factor": 100
+  },
+  "mana": {
+    "attribute": "spirit",
+    "base": 10,
+    "per_attribute": 3,
+    "per_level": 2
   }
 }

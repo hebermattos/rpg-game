@@ -2,63 +2,121 @@
   {
     "id": "sneak_attack",
     "name": "Sneak Attack",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "agility",
       "bonus": 3,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
   },
   {
-    "id": "poison",
-    "name": "Poison"
-  },
-  {
-    "id": "evade",
-    "name": "Evade"
-  },
-  {
     "id": "rogue_mastery_5",
-    "name": "Power Strike I",
+    "name": "Backstab",
     "required_level": 5,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 6,
-      "uses": 2
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "rogue_mastery_10",
-    "name": "Power Strike II",
+    "id": "rogue_skill_3",
+    "name": "Twin Blade",
     "required_level": 10,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "rogue_mastery_15",
-    "name": "Power Strike III",
+    "id": "rogue_skill_4",
+    "name": "Ambush",
     "required_level": 15,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 14,
-      "uses": 2
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "rogue_mastery_20",
-    "name": "Power Strike IV",
+    "id": "rogue_skill_5",
+    "name": "Shadow Strike",
     "required_level": 20,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "rogue_skill_6",
+    "name": "Silent Blade",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "rogue_skill_7",
+    "name": "Deadly Thrust",
+    "required_level": 30,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "rogue_skill_8",
+    "name": "Night Slash",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "rogue_skill_9",
+    "name": "Phantom Strike",
+    "required_level": 40,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "rogue_skill_10",
+    "name": "Assassinate",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]

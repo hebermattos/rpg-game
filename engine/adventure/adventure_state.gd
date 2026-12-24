@@ -36,6 +36,8 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 	for attr: String in [data.vitality_attribute, data.defense_attribute] + data.attack_attributes:
 		if not attribute_ids.has(attr):
 			errors.append("Adventure: unknown combat attribute '%s'" % attr)
+	if data.has("mana") and not attribute_ids.has(data.mana.attribute):
+		errors.append("Adventure: unknown mana attribute")
 	for enemy: Dictionary in data.enemies:
 		if enemy_index.has(enemy.id):
 			errors.append("Adventure: duplicate enemy '%s'" % enemy.id)
@@ -109,6 +111,9 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	for member: Dictionary in members:
 		member.max_hp = maxi(1, int(member.attributes[config.vitality_attribute]) * int(config.hp_per_vitality))
 		member.hp = member.max_hp
+		if config.has("mana"):
+			member.max_mp = _mana_max(member)
+			member.mp = member.max_mp
 	for map: Dictionary in config.maps:
 		maps[map.id] = map
 	for enemy: Dictionary in config.enemies:
@@ -121,6 +126,10 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 			player = Vector2i(x, y)
 			break
 	message = catalog.text("explore")
+
+func _mana_max(member: Dictionary) -> int:
+	var rule: Dictionary = config.mana
+	return int(rule.base) + int(member.attributes[rule.attribute]) * int(rule.per_attribute) + (int(member.get("level", 1)) - 1) * int(rule.per_level)
 
 func current_map() -> Dictionary:
 	return maps[map_id]
@@ -185,7 +194,7 @@ func heal(slot: int) -> bool:
 		return false
 	var member := members[slot]
 	var cost := int(healer.cost)
-	if int(member.hp) >= int(member.max_hp):
+	if int(member.hp) >= int(member.max_hp) and int(member.get("mp", 0)) >= int(member.get("max_mp", 0)):
 		message = catalog.text("healthy")
 		return false
 	if gold < cost:
@@ -193,6 +202,8 @@ func heal(slot: int) -> bool:
 		return false
 	gold -= cost
 	member.hp = member.max_hp
+	if member.has("max_mp"):
+		member.mp = member.max_mp
 	message = catalog.text("restored", [member.class_name, cost])
 	return true
 
@@ -217,6 +228,10 @@ func combat_action(command: String) -> bool:
 			if int(member.get("xp", 0)) > previous_xp:
 				progression_message += catalog.text("xp_reward", [member.class_name, int(member.xp) - previous_xp])
 			if levels > 0:
+				if config.has("mana"):
+					var old_max := int(member.max_mp)
+					member.max_mp = _mana_max(member)
+					member.mp = mini(int(member.max_mp), int(member.mp) + int(member.max_mp) - old_max)
 				progression_message += catalog.text("level_up", [member.class_name, member.level])
 		if not encounter_key.is_empty():
 			defeated[encounter_key] = true

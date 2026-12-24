@@ -1,64 +1,122 @@
 [
   {
-    "id": "sacred_shield",
-    "name": "Sacred Shield"
-  },
-  {
-    "id": "minor_heal",
-    "name": "Minor Heal"
-  },
-  {
     "id": "judgment",
     "name": "Judgment",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "spirit",
       "bonus": 5,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
   },
   {
     "id": "paladin_mastery_5",
-    "name": "Restoration I",
+    "name": "Blessed Blade",
     "required_level": 5,
     "combat": {
-      "kind": "heal",
-      "attribute": "spirit",
-      "bonus": 6,
-      "uses": 2
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "paladin_mastery_10",
-    "name": "Restoration II",
+    "id": "paladin_skill_3",
+    "name": "Greater Light",
     "required_level": 10,
     "combat": {
       "kind": "heal",
       "attribute": "spirit",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "paladin_mastery_15",
-    "name": "Restoration III",
+    "id": "paladin_skill_4",
+    "name": "Radiant Strike",
     "required_level": 15,
     "combat": {
-      "kind": "heal",
-      "attribute": "spirit",
-      "bonus": 14,
-      "uses": 2
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "paladin_mastery_20",
-    "name": "Restoration IV",
+    "id": "paladin_skill_5",
+    "name": "Divine Light",
     "required_level": 20,
     "combat": {
       "kind": "heal",
       "attribute": "spirit",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "paladin_skill_6",
+    "name": "Sacred Blade",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "paladin_skill_7",
+    "name": "Healing Grace",
+    "required_level": 30,
+    "combat": {
+      "kind": "heal",
+      "attribute": "spirit",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "paladin_skill_8",
+    "name": "Judgment",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "paladin_skill_9",
+    "name": "Sanctuary",
+    "required_level": 40,
+    "combat": {
+      "kind": "heal",
+      "attribute": "spirit",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "paladin_skill_10",
+    "name": "Divine Judgment",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]

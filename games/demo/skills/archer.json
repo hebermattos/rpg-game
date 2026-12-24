@@ -2,63 +2,121 @@
   {
     "id": "precise_shot",
     "name": "Precise Shot",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "agility",
       "bonus": 4,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
   },
   {
-    "id": "poison_arrow",
-    "name": "Poison Arrow"
-  },
-  {
-    "id": "double_shot",
-    "name": "Double Shot"
-  },
-  {
     "id": "archer_mastery_5",
-    "name": "Power Strike I",
+    "name": "Piercing Arrow",
     "required_level": 5,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 6,
-      "uses": 2
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "archer_mastery_10",
-    "name": "Power Strike II",
+    "id": "archer_skill_3",
+    "name": "Double Shot",
     "required_level": 10,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "archer_mastery_15",
-    "name": "Power Strike III",
+    "id": "archer_skill_4",
+    "name": "Precision Shot",
     "required_level": 15,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 14,
-      "uses": 2
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "archer_mastery_20",
-    "name": "Power Strike IV",
+    "id": "archer_skill_5",
+    "name": "Long Shot",
     "required_level": 20,
     "combat": {
       "kind": "damage",
       "attribute": "strength",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "archer_skill_6",
+    "name": "Rapid Volley",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "archer_skill_7",
+    "name": "Eagle Shot",
+    "required_level": 30,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "archer_skill_8",
+    "name": "Hawk Strike",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "archer_skill_9",
+    "name": "Meteor Arrow",
+    "required_level": 40,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "archer_skill_10",
+    "name": "Perfect Shot",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]
