@@ -17,7 +17,7 @@ func _run() -> void:
 	var selector: OptionButton = view.selectors[0]
 	selector.select(7)
 	selector.item_selected.emit(7)
-	if view.roster.choices[0] != "bard" or not view.details.get_parsed_text().contains("Song of Courage"):
+	if view.roster.choices[0] != "bard" or not view.details.get_parsed_text().contains(view.roster.classes_by_id["bard"].skills[0].name):
 		printerr("Selection or details failed")
 		quit(1)
 		return
