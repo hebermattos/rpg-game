@@ -1,0 +1,462 @@
+[
+  {
+    "id": "iron_armor",
+    "name": "Iron Armor",
+    "type": "armor",
+    "subtype": "heavy",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 150,
+    "sell_price": 75,
+    "modifiers": {
+      "defense": 4,
+      "vitality": 2,
+      "agility": -1
+    }
+  },
+  {
+    "id": "steel_armor",
+    "name": "Steel Armor",
+    "type": "armor",
+    "subtype": "heavy",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 750,
+    "sell_price": 375,
+    "modifiers": {
+      "defense": 10,
+      "vitality": 4,
+      "agility": -2
+    }
+  },
+  {
+    "id": "knight_armor",
+    "name": "Knight Armor",
+    "type": "armor",
+    "subtype": "heavy",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 2250,
+    "sell_price": 1125,
+    "modifiers": {
+      "defense": 18,
+      "vitality": 8,
+      "agility": -3
+    }
+  },
+  {
+    "id": "royal_plate",
+    "name": "Royal Plate",
+    "type": "armor",
+    "subtype": "heavy",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 7500,
+    "sell_price": 3750,
+    "modifiers": {
+      "defense": 30,
+      "vitality": 13,
+      "agility": -4
+    }
+  },
+  {
+    "id": "titan_plate",
+    "name": "Titan Plate",
+    "type": "armor",
+    "subtype": "heavy",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 22500,
+    "sell_price": 11250,
+    "modifiers": {
+      "defense": 45,
+      "vitality": 20,
+      "agility": -5
+    }
+  },
+  {
+    "id": "leather_armor",
+    "name": "Leather Armor",
+    "type": "armor",
+    "subtype": "light",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "rogue",
+      "archer",
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 120,
+    "sell_price": 60,
+    "modifiers": {
+      "defense": 2,
+      "vitality": 1,
+      "agility": 2
+    }
+  },
+  {
+    "id": "reinforced_leather",
+    "name": "Reinforced Leather",
+    "type": "armor",
+    "subtype": "light",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "rogue",
+      "archer",
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 600,
+    "sell_price": 300,
+    "modifiers": {
+      "defense": 6,
+      "vitality": 3,
+      "agility": 5
+    }
+  },
+  {
+    "id": "ranger_armor",
+    "name": "Ranger Armor",
+    "type": "armor",
+    "subtype": "light",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "rogue",
+      "archer",
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1800,
+    "sell_price": 900,
+    "modifiers": {
+      "defense": 11,
+      "vitality": 5,
+      "agility": 9
+    }
+  },
+  {
+    "id": "shadow_vest",
+    "name": "Shadow Vest",
+    "type": "armor",
+    "subtype": "light",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "rogue",
+      "archer",
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 6000,
+    "sell_price": 3000,
+    "modifiers": {
+      "defense": 18,
+      "vitality": 8,
+      "agility": 15
+    }
+  },
+  {
+    "id": "phantom_armor",
+    "name": "Phantom Armor",
+    "type": "armor",
+    "subtype": "light",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "rogue",
+      "archer",
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 18000,
+    "sell_price": 9000,
+    "modifiers": {
+      "defense": 28,
+      "vitality": 12,
+      "agility": 23
+    }
+  },
+  {
+    "id": "cloth_robe",
+    "name": "Cloth Robe",
+    "type": "armor",
+    "subtype": "robe",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "defense": 1,
+      "magic": 2,
+      "spirit": 2
+    }
+  },
+  {
+    "id": "silk_robe",
+    "name": "Silk Robe",
+    "type": "armor",
+    "subtype": "robe",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "defense": 3,
+      "magic": 5,
+      "spirit": 5
+    }
+  },
+  {
+    "id": "runic_robe",
+    "name": "Runic Robe",
+    "type": "armor",
+    "subtype": "robe",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "defense": 6,
+      "magic": 9,
+      "spirit": 9
+    }
+  },
+  {
+    "id": "astral_robe",
+    "name": "Astral Robe",
+    "type": "armor",
+    "subtype": "robe",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "defense": 10,
+      "magic": 15,
+      "spirit": 15
+    }
+  },
+  {
+    "id": "celestial_robe",
+    "name": "Celestial Robe",
+    "type": "armor",
+    "subtype": "robe",
+    "slot": "body",
+    "hands": 0,
+    "allowed_classes": [
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "defense": 16,
+      "magic": 24,
+      "spirit": 24
+    }
+  },
+  {
+    "id": "leather_cap",
+    "name": "Leather Cap",
+    "type": "armor",
+    "subtype": "helm",
+    "slot": "head",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 50,
+    "sell_price": 25,
+    "modifiers": {
+      "defense": 1,
+      "vitality": 1
+    }
+  },
+  {
+    "id": "iron_helm",
+    "name": "Iron Helm",
+    "type": "armor",
+    "subtype": "helm",
+    "slot": "head",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 250,
+    "sell_price": 125,
+    "modifiers": {
+      "defense": 4,
+      "vitality": 2
+    }
+  },
+  {
+    "id": "knight_helm",
+    "name": "Knight Helm",
+    "type": "armor",
+    "subtype": "helm",
+    "slot": "head",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 750,
+    "sell_price": 375,
+    "modifiers": {
+      "defense": 7,
+      "vitality": 4
+    }
+  },
+  {
+    "id": "royal_helm",
+    "name": "Royal Helm",
+    "type": "armor",
+    "subtype": "helm",
+    "slot": "head",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 2500,
+    "sell_price": 1250,
+    "modifiers": {
+      "defense": 12,
+      "vitality": 7
+    }
+  },
+  {
+    "id": "guardian_crown",
+    "name": "Guardian Crown",
+    "type": "armor",
+    "subtype": "helm",
+    "slot": "head",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 7500,
+    "sell_price": 3750,
+    "modifiers": {
+      "defense": 18,
+      "vitality": 10
+    }
+  }
+]
