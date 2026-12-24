@@ -65,13 +65,16 @@ func setup(data: Dictionary) -> void:
 	textures.clear()
 	if data.is_empty():
 		return
+	var colors := {".": Color(0, 0, 0, 0)}
+	for token: String in data.palette:
+		colors[token] = Color(data.palette[token])
 	for id: String in data.sprites:
 		var pixels: Array = data.sprites[id]
 		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 		for y in 16:
 			for x in 16:
 				var token: String = pixels[y][x]
-				img.set_pixel(x, y, Color(0,0,0,0) if token == "." else Color(data.palette[token]))
+				img.set_pixel(x, y, colors[token])
 		textures[id] = ImageTexture.create_from_image(img)
 
 func texture(id: String) -> Texture2D:

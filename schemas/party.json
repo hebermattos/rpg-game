@@ -39,7 +39,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "label": {
             "type": "string",
@@ -65,7 +65,7 @@
       "maxItems": 8,
       "items": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       }
     },
     "classes": {
@@ -85,7 +85,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "name": {
             "type": "string",
@@ -99,6 +99,8 @@
           },
           "attributes": {
             "type": "object",
+            "maxProperties": 12,
+            "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
             "additionalProperties": {
               "type": "integer",
               "minimum": 0,

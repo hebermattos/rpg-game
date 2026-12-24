@@ -33,6 +33,9 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, 
 	skill_uses.clear()
 	_select_living()
 	message = catalog.text("enemy_appears", [enemy.name])
+	if turn >= members.size():
+		outcome = "defeat"
+		message += catalog.text("defeat")
 
 func _select_living() -> void:
 	while turn < members.size() and int(members[turn].hp) <= 0:
@@ -40,7 +43,9 @@ func _select_living() -> void:
 
 ## Remaining uses are tracked per member and reset each encounter.
 func remaining_uses(slot: int, skill: Dictionary) -> int:
-	return int(skill.combat.uses) - int(skill_uses.get("%d:%s" % [slot, skill.id], 0))
+	if slot < 0 or slot >= members.size() or not skill.get("combat") is Dictionary or not skill.has("id"):
+		return 0
+	return maxi(0, int(skill.combat.get("uses", 0)) - int(skill_uses.get("%d:%s" % [slot, skill.id], 0)))
 
 func _heal_target() -> int:
 	var target := -1
@@ -55,7 +60,7 @@ func _heal_target() -> int:
 
 func available_skills() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if turn >= members.size() or not outcome.is_empty():
+	if turn < 0 or turn >= members.size() or not outcome.is_empty():
 		return result
 	for skill: Dictionary in members[turn].get("skills", []):
 		if skill.has("combat"):
@@ -63,10 +68,10 @@ func available_skills() -> Array[Dictionary]:
 	return result
 
 func can_use(skill: Dictionary) -> bool:
-	return remaining_uses(turn, skill) > 0 and (skill.combat.kind != "heal" or _heal_target() >= 0)
+	return skill in available_skills() and remaining_uses(turn, skill) > 0 and (skill.combat.kind != "heal" or _heal_target() >= 0)
 
 func act(command: String) -> bool:
-	if not outcome.is_empty() or turn >= members.size():
+	if not outcome.is_empty() or turn < 0 or turn >= members.size():
 		return false
 	var chosen: Dictionary = {}
 	if command.begins_with("skill:"):

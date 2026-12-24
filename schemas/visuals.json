@@ -3,13 +3,17 @@
   "properties": {
     "palette": {
       "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"type": "string", "minLength": 1, "maxLength": 1},
       "additionalProperties": {
         "type": "string",
-        "pattern": "^#[0-9A-Fa-f]{6}$"
+        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
       }
     },
     "sprites": {
       "type": "object",
+      "maxProperties": 512,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "array",
         "minItems": 16,
@@ -23,6 +27,8 @@
     },
     "themes": {
       "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "object",
         "properties": {
@@ -32,28 +38,28 @@
             "maxItems": 12,
             "items": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             }
           },
           "wall": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "portal": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "healer": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "battle_floor": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "interior_wall": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           }
         },
         "required": [
@@ -68,25 +74,29 @@
     },
     "hero_sprites": {
       "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       }
     },
     "enemy_sprites": {
       "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       }
     },
     "default_hero": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "default_enemy": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "animation": {
       "type": "object",
@@ -134,7 +144,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -184,7 +194,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -234,7 +244,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -284,7 +294,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -334,7 +344,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -384,7 +394,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -434,7 +444,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -484,7 +494,7 @@
                       },
                       "tint": {
                         "type": "string",
-                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
                       }
                     },
                     "additionalProperties": false
@@ -502,28 +512,32 @@
         },
         "walk_frames": {
           "type": "object",
+          "maxProperties": 512,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "array",
             "minItems": 1,
             "maxItems": 12,
             "items": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             }
           }
         },
         "directional_sprites": {
           "type": "object",
+          "maxProperties": 512,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "object",
             "properties": {
               "up": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
               },
               "right": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
               }
             },
             "required": [
@@ -549,6 +563,8 @@
       "properties": {
         "definitions": {
           "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "object",
             "properties": {
@@ -566,7 +582,7 @@
                 "maxItems": 8,
                 "items": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
                 }
               },
               "size": {
@@ -585,23 +601,29 @@
         },
         "attacks": {
           "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           }
         },
         "skills": {
           "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           }
         },
         "enemies": {
           "type": "object",
+          "maxProperties": 128,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
           "additionalProperties": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           }
         }
       },

@@ -14,7 +14,7 @@
   "properties": {
     "start_map": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "starting_gold": {
       "type": "integer",
@@ -28,7 +28,7 @@
     },
     "vitality_attribute": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "attack_attributes": {
       "type": "array",
@@ -36,12 +36,12 @@
       "maxItems": 8,
       "items": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       }
     },
     "defense_attribute": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "enemies": {
       "$ref": "enemies.json"

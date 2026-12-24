@@ -1,5 +1,6 @@
 extends Control
 
+const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const WorldView = preload("res://engine/world/world_view.gd")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const PartyView = preload("res://engine/party/party_view.gd")
@@ -12,6 +13,7 @@ var party: Array[Dictionary] = []
 var party_view: Control
 var active_view: Control
 var ui := UiSettings.new()
+var atlas := PixelAtlas.new()
 var app_backgrounded := false
 var focus_lost := false
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	game_data = result.data
+	atlas.setup(game_data.modules.get("adventure", {}).get("visuals", {}))
 	ui = UiSettings.new(game_data.modules.get("presentation", {}))
 	%Status.text = ui.text("foundation_ready", [game_data.title])
 	if game_data.modules.has("party"):
@@ -81,7 +84,7 @@ func _ready() -> void:
 		var view := PartyView.new()
 		party_view = view
 		_mount(view)
-		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui)
+		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui, atlas)
 		view.confirmed.connect(_party_confirmed)
 		_apply_lifecycle()
 	else:
@@ -102,7 +105,7 @@ func _open_world() -> void:
 		%Status.hide()
 		var adventure := AdventureView.new()
 		_mount(adventure)
-		adventure.setup(game_data.modules.adventure, party, ui)
+		adventure.setup(game_data.modules.adventure, party, ui, atlas)
 		_apply_lifecycle()
 	elif game_data.modules.has("world"):
 		%Status.hide()

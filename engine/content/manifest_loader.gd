@@ -8,25 +8,28 @@ const PartyRoster = preload("res://engine/party/party_roster.gd")
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 const SCHEMA_PATH := "res://schemas/game.schema.json"
+static var bundled_schema: Dictionary = {}
 
 ## Returns {"ok": bool, "data": Dictionary, "errors": Array[String]}.
 ## The caller selects a trusted package manifest path; manifests cannot load arbitrary files.
 static func load_manifest(path: String) -> Dictionary:
-	var schema_result := PackageReader.new().read(SCHEMA_PATH, "$ref")
-	if not schema_result.ok:
-		return schema_result
+	if bundled_schema.is_empty():
+		var schema_result := PackageReader.new().read(SCHEMA_PATH, "$ref")
+		if not schema_result.ok:
+			return schema_result
+		if not schema_result.data is Dictionary:
+			return _failure("Invalid bundled schema")
+		bundled_schema = schema_result.data
 	var result := PackageReader.new().read(path)
 	if not result.ok:
 		return result
-	if not schema_result.data is Dictionary:
-		return _failure("Invalid bundled schema")
-	var errors := Validator.validate(result.data, schema_result.data)
+	var errors := Validator.validate(result.data, bundled_schema)
 	if not errors.is_empty():
 		return {"ok": false, "data": {}, "errors": errors}
 	var data: Dictionary = result.data
 	# JSON Schema defaults are annotations; normalize after successful validation.
 	if not data.has("modules"):
-		data["modules"] = schema_result.data.properties.modules.default.duplicate(true)
+		data["modules"] = bundled_schema.properties.modules.default.duplicate(true)
 	if data.modules.has("presentation"):
 		var presentation_errors := UiSettings.validate(data.modules.presentation)
 		if not presentation_errors.is_empty():

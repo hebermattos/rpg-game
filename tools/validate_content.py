@@ -1,5 +1,6 @@
 """Validate every bundled game manifest using JSON Schema Draft 2020-12."""
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -13,10 +14,50 @@ def reject_constant(value):
     raise ValueError(f"Invalid JSON constant: {value}")
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON object key: {key!r}")
+        result[key] = value
+    return result
+
+
+def bounded_number(token):
+    number = float(token)
+    if not math.isfinite(number) or abs(number) > 9007199254740991:
+        raise ValueError("JSON number outside supported finite range")
+    return number if any(c in token for c in ".eE") else int(token)
+
+
+def check_json(value, depth=0):
+    if depth > 64:
+        raise ValueError("JSON nesting limit exceeded")
+    if isinstance(value, str):
+        if any(ord(c) == 0 or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+            raise ValueError("Unsupported Unicode code point")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            check_json(key, depth)
+            check_json(item, depth + 1)
+    elif isinstance(value, list):
+        for item in value:
+            check_json(item, depth + 1)
+
+
 def read_json(path):
-    if path.stat().st_size > 65536:
+    with path.open("rb") as stream:
+        raw = stream.read(65537)
+    if len(raw) > 65536:
         raise ValueError("File exceeds 65536 bytes")
-    return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
+    try:
+        value = json.loads(raw.decode("utf-8"), parse_constant=reject_constant,
+                           object_pairs_hook=unique_object, parse_int=bounded_number,
+                           parse_float=bounded_number)
+        check_json(value)
+        return value
+    except RecursionError as error:
+        raise ValueError("JSON nesting limit exceeded") from error
 
 
 MAX_PACKAGE_BYTES = 524288

@@ -2,6 +2,7 @@ extends RefCounted
 ## Pure data-backed message formatting shared by views and gameplay state.
 
 static var defaults: Dictionary = {}
+static var placeholders: RegEx
 var strings: Dictionary = {}
 
 func _init(config: Dictionary = {}) -> void:
@@ -14,7 +15,16 @@ func _init(config: Dictionary = {}) -> void:
 
 func text(key: String, arguments: Array = []) -> String:
 	var template: String = strings.get(key, key)
-	return template.format(arguments)
+	if placeholders == null:
+		placeholders = RegEx.create_from_string("[{]([0-9]+)[}]")
+	var result := ""
+	var cursor := 0
+	for token in placeholders.search_all(template):
+		result += template.substr(cursor, token.get_start() - cursor)
+		var index := token.get_string(1).to_int()
+		result += str(arguments[index]) if index >= 0 and index < arguments.size() else token.get_string()
+		cursor = token.get_end()
+	return result + template.substr(cursor)
 
 static func validate(config: Dictionary) -> Array[String]:
 	var errors: Array[String] = []

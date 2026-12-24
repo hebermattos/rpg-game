@@ -12,7 +12,7 @@
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       },
       "name": {
         "type": "string",
@@ -31,7 +31,7 @@
           },
           "attribute": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
           },
           "bonus": {
             "type": "integer",

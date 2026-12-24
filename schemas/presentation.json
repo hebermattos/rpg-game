@@ -4,12 +4,16 @@
   "properties": {
     "locale": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+      "pattern": "^[a-z][a-z0-9_]{0,15}$(?![\\s\\S])"
     },
     "locales": {
       "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "object",
+        "maxProperties": 128,
+        "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
         "additionalProperties": {
           "type": "string",
           "maxLength": 500
@@ -18,13 +22,17 @@
     },
     "colors": {
       "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "string",
-        "pattern": "^#[0-9A-Fa-f]{6}$"
+        "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
       }
     },
     "font_sizes": {
       "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "integer",
         "minimum": 8,
@@ -33,6 +41,8 @@
     },
     "layout": {
       "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
       "additionalProperties": {
         "type": "array",
         "minItems": 4,
