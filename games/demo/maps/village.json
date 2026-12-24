@@ -2,14 +2,14 @@
   "id": "village",
   "name": "Willowbrook Village",
   "rows": [
-    "#############",
-    "#...........#",
-    "#.###.###...#",
-    "#.#D#.#.#...#",
-    "#...........#",
-    "#...P.......#",
-    "#...........#",
-    "######D######"
+    ".............",
+    ".............",
+    "..###.###....",
+    "..#D#.#.#....",
+    ".............",
+    "....P........",
+    ".............",
+    "............."
   ],
   "portals": [
     {
@@ -18,16 +18,14 @@
       "target_map": "clinic",
       "target_x": 3,
       "target_y": 5
-    },
-    {
-      "x": 6,
-      "y": 7,
-      "target_map": "outskirts",
-      "target_x": 6,
-      "target_y": 2
     }
   ],
   "healers": [],
   "encounters": [],
-  "theme": "village"
+  "theme": "village",
+  "edge_exit": {
+    "target_map": "outskirts",
+    "target_x": 6,
+    "target_y": 2
+  }
 }
