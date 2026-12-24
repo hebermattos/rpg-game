@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo currently displays its configured title and startup status; gameplay is not implemented.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk onto the monster tile to fight.
 
 ## Requirements
 
@@ -27,6 +27,12 @@ python tools/validate_content.py
 python -m unittest discover -s tests -p 'test_*.py'
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script tests/test_manifest.gd
+godot --headless --path . --script tests/test_world.gd
+godot --headless --path . --script tests/test_world_view.gd
+godot --headless --path . --script tests/test_party.gd
+godot --headless --path . --script tests/test_party_view.gd
+godot --headless --path . --script tests/test_adventure.gd
+godot --headless --path . --script tests/test_adventure_view.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -34,6 +40,9 @@ godot --headless --path . --quit-after 5
 
 - `engine/core/`: reusable bootstrap.
 - `engine/content/`: configuration loading and runtime validation.
+- `engine/party/`: configurable party formation, class selection and roster state.
+- `engine/adventure/`: connected maps, encounter and healing state, exploration UI.
+- `engine/combat/`: minimal turn-based battle rules.
 - `games/demo/`: original example content and entry scene.
 - `schemas/`: versioned JSON Schema definitions.
 - `tests/`: runtime and authoring tests, including alternate content.
@@ -42,10 +51,35 @@ godot --headless --path . --quit-after 5
 
 ## Game packages
 
-Create `games/<id>/game.json` using `schemas/game.schema.json`. Set a unique lowercase identifier, display title and supported schema version (currently 1). The optional modules object defaults to an empty object; gameplay modules will be introduced incrementally. Copy or create an entry scene using the engine bootstrap script and point its manifest_path to the new package. Select that scene as the Godot project main scene to run the new game. No changes to the reusable bootstrap or loader are needed.
+Create `games/<id>/game.json` using `schemas/game.schema.json`. Set a unique lowercase identifier, display title and supported schema version (currently 1). The optional modules object defaults to an empty object. Add a world module with a rows array to enable exploration. Rows must be rectangular (3–9 rows, 3–16 columns), with exactly one P (spawn), T (relic), and E (exit). Use # for walls and . for floor. Enter the relic tile to collect it, and the exit tile afterward to complete the quest. Copy or create an entry scene using the engine bootstrap script and point its manifest_path to the new package. Select that scene as the Godot project main scene to run the new game. No changes to the reusable bootstrap or loader are needed.
 
 Manifest JSON is limited to 64 KiB. The runtime supports a documented subset of JSON Schema; the authoring validator checks all bundled manifests against the complete schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
 
+### Party creation
+
+Enable the optional `modules.party` configuration with party size (1–8), front-row size, duplicate-class policy, attribute definitions and limits, available class definitions, starting skill IDs/names, and default class IDs. The demo uses four heroes, two front-row and two back-row slots, and permits repeated classes. Attributes and skills are defined per class and validated against the game configuration. The selected party is carried into exploration in independent runtime snapshots. Class abilities, equipment, and row effects will become functional when combat and inventory are implemented; they are currently data only.
+
+### Linked maps, healing and combat
+
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold once per encounter. Defeat allows restarting the adventure. The starter enemy and values are provisional; individual named skills and equipment are still definitions only. There is no save/load yet.
+
 ## Next milestone
 
-P1: tile-map exploration, movement, collision, touchscreen, NPCs and map transitions. See [AGENTS.md](AGENTS.md) for the roadmap.
+Continue P1 with richer tiles, touchscreen device verification, NPCs and map transitions; add combat later. See [AGENTS.md](AGENTS.md) for the roadmap.
+
+## Android APK
+
+The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test; it does not build APKs.
+
+To generate a debug-signed Android APK, open **Actions → Android APK (Manual) → Run workflow**, select the `main` branch, and start the workflow. The separate manual workflow installs the matching Godot export templates and Android SDK, exports the APK and verifies its signature. It never runs automatically, and its job is restricted to `main`.
+
+Download the `ember-vale-android-debug` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. CI can generate a fresh debug signing key on each runner, so an older installation signed by a different key may need uninstalling before installing a new APK.
+
+For a local build, install the Godot 4.8 export templates, JDK 17, and Android SDK (platform 36 and build tools 36.1.0); configure Java and Android SDK paths in Godot Editor Settings, then run:
+
+```sh
+mkdir -p build
+godot --headless --path . --export-debug Android build/ember-vale-debug.apk
+```
+
+The Android export preset includes the JSON manifests and schema, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.

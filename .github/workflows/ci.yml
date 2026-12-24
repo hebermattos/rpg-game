@@ -2,7 +2,7 @@ name: Engine CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
 
 permissions:
   contents: read
@@ -34,7 +34,14 @@ jobs:
       - name: Import project
         run: godot --headless --path . --editor --import --quit
       - name: Run engine tests
-        run: godot --headless --path . --script tests/test_manifest.gd
+        run: |
+          godot --headless --path . --script tests/test_manifest.gd
+          godot --headless --path . --script tests/test_world.gd
+          godot --headless --path . --script tests/test_world_view.gd
+          godot --headless --path . --script tests/test_party.gd
+          godot --headless --path . --script tests/test_party_view.gd
+          godot --headless --path . --script tests/test_adventure.gd
+          godot --headless --path . --script tests/test_adventure_view.gd
       - name: Smoke test demo
         run: |
           set -o pipefail

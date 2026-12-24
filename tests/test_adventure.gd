@@ -1,0 +1,80 @@
+extends SceneTree
+
+const Loader = preload("res://engine/content/manifest_loader.gd")
+const Roster = preload("res://engine/party/party_roster.gd")
+const Adventure = preload("res://engine/adventure/adventure_state.gd")
+const Battle = preload("res://engine/combat/turn_battle.gd")
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	var loaded := Loader.load_manifest("res://games/demo/game.json")
+	if not loaded.ok:
+		printerr(loaded.errors)
+		quit(1)
+		return
+	var config: Dictionary = loaded.data.modules.adventure
+	var roster := Roster.new()
+	roster.setup(loaded.data.modules.party)
+	var state := Adventure.new()
+	state.setup(config, roster.snapshot())
+	check(state.map_id == "village" and state.members.size() == 4, "village start")
+	check(state.gold == 30 and state.members[0].hp == 45, "initial HP and gold")
+	for direction: Vector2i in [Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
+		check(state.move(direction), "clinic route")
+	check(state.map_id == "clinic", "enter building")
+	for i in 3:
+		check(state.move(Vector2i.UP), "approach doctor")
+	check(not state.healer.is_empty(), "doctor interaction")
+	check(not state.heal(0) and state.gold == 30, "no charge for healthy member")
+	state.close_healer()
+	for i in 3:
+		check(state.move(Vector2i.DOWN), "exit clinic route")
+	check(state.map_id == "village", "return village")
+	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN]:
+		check(state.move(direction), "outskirts route")
+	check(state.map_id == "outskirts", "leave village")
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN]:
+		check(state.move(direction), "monster route")
+	check(state.battle != null, "monster battle begins")
+	check(not state.move(Vector2i.LEFT), "movement blocked in battle")
+	for i in 4:
+		check(state.combat_action("attack"), "first round")
+	check(state.members[0].hp < state.members[0].max_hp, "enemy damages hero")
+	var actions := 0
+	while state.battle != null and actions < 20:
+		state.combat_action("attack")
+		actions += 1
+	check(not state.game_over and state.battle == null and state.gold == 50, "victory and reward")
+	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "defeated enemy stays gone")
+	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
+		check(state.move(direction), "return to village")
+	check(state.map_id == "village", "village return")
+	for direction: Vector2i in [Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
+		check(state.move(direction), "return to doctor")
+	check(state.map_id == "clinic", "clinic re-entry")
+	for i in 3:
+		check(state.move(Vector2i.UP), "approach doctor again")
+	check(state.heal(0) and state.gold == 40 and state.members[0].hp == state.members[0].max_hp, "paid healing")
+	state.members[1].hp = 1
+	state.gold = 9
+	check(not state.heal(1) and state.members[1].hp == 1 and state.gold == 9, "insufficient gold")
+	state.gold = 10
+	check(state.heal(1) and state.gold == 0, "exact payment")
+	var battle := Battle.new()
+	state.setup(config, roster.snapshot())
+	battle.setup(state.members, config.enemies[0], config)
+	for i in 4:
+		check(battle.act("defend"), "defend command")
+	check(state.members[0].hp == state.members[0].max_hp - 3, "defense reduces damage")
+	var invalid: Dictionary = config.duplicate(true)
+	invalid.maps[0].portals[0].target_map = "missing"
+	check(not Adventure.validate_config(invalid, loaded.data.modules.party).is_empty(), "invalid portal rejected")
+	print("%d adventure checks, %d failures" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+func check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", description)
