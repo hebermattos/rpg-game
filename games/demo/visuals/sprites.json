@@ -124,4 +124,6 @@
   "bard_right": ["................", ".....cccccc.....", "....cccccccc....", ".....cccEEE.....", ".....cccEE0EC...", ".....cccEEE.C...", "....00000000C...", "....rrrRRRRrC...", "....rrrRccccCc..", "....rrrRccbbCc..", "....rrrYccbbcc..", "....0RRRcccccc..", ".....rr..rr.....", "....0rr00rr0....", "....00000000....", "................"],
   "bard_right_step_left": ["................", ".....cccccc.....", "....cccccccc....", ".....cccEEE.....", ".....cccEE0EC...", ".....cccEEE.C...", "....00000000C...", "....rrrRRRRrC...", "....rrrRccccCc..", "....rrrRccbbCc..", "....rrrYccbbcc..", "....0RRRcccccc..", "....0rr0.rr.....", "....00000rr0....", "........0000....", "................"],
   "bard_right_step_right": ["................", ".....cccccc.....", "....cccccccc....", ".....cccEEE.....", ".....cccEE0EC...", ".....cccEEE.C...", "....00000000C...", "....rrrRRRRrC...", "....rrrRccccCc..", "....rrrRccbbCc..", "....rrrYccbbcc..", "....0RRRcccccc..", ".....rr.0rr0....", "....0rr00000....", "....0000........", "................"]
+,
+  "town_icon": ["................","................","....r......r....","...rRr....rRr...","..rRRRr..rRRRr..",".rrrrrrr.rrrrrr.","..CwCwC..CwCwC..","..CCCCCC..CCCC..","..CbCbC..CbCbC..","..CbCbC..CbCbC..","..CCCCC..CCCCC..","...bbbbbbbbbb...","................","................","................","................"]
 }
