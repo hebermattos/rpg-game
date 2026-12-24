@@ -1,0 +1,102 @@
+[
+  {
+    "id": "wooden_shield",
+    "name": "Wooden Shield",
+    "type": "shield",
+    "subtype": "shield",
+    "slot": "off_hand",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 75,
+    "sell_price": 37,
+    "modifiers": {
+      "defense": 2,
+      "vitality": 1
+    }
+  },
+  {
+    "id": "iron_shield",
+    "name": "Iron Shield",
+    "type": "shield",
+    "subtype": "shield",
+    "slot": "off_hand",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 375,
+    "sell_price": 187,
+    "modifiers": {
+      "defense": 5,
+      "vitality": 2
+    }
+  },
+  {
+    "id": "knight_shield",
+    "name": "Knight Shield",
+    "type": "shield",
+    "subtype": "shield",
+    "slot": "off_hand",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1125,
+    "sell_price": 562,
+    "modifiers": {
+      "defense": 10,
+      "vitality": 4
+    }
+  },
+  {
+    "id": "guardian_shield",
+    "name": "Guardian Shield",
+    "type": "shield",
+    "subtype": "shield",
+    "slot": "off_hand",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 3750,
+    "sell_price": 1875,
+    "modifiers": {
+      "defense": 17,
+      "vitality": 7
+    }
+  },
+  {
+    "id": "eternal_aegis",
+    "name": "Eternal Aegis",
+    "type": "shield",
+    "subtype": "shield",
+    "slot": "off_hand",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 11250,
+    "sell_price": 5625,
+    "modifiers": {
+      "defense": 26,
+      "vitality": 11
+    }
+  }
+]
