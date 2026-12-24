@@ -101,6 +101,15 @@
           "maximum": 99
         }
       }
+    },
+    "equipment_catalogs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,48 @@
+{
+  "id": "equipment_shop",
+  "name": "Village Equipment Shop",
+  "rows": [
+    "#######",
+    "#.....#",
+    "#..S..#",
+    "#.....#",
+    "#.....#",
+    "#..P..#",
+    "###D###"
+  ],
+  "portals": [
+    {
+      "x": 3,
+      "y": 6,
+      "target_map": "village",
+      "target_x": 7,
+      "target_y": 4
+    }
+  ],
+  "healers": [],
+  "encounters": [],
+  "theme": "clinic",
+  "shops": [
+    {
+      "x": 3,
+      "y": 2,
+      "name": "Merchant Alden",
+      "stock": [
+        "iron_sword",
+        "iron_axe",
+        "iron_dagger",
+        "shortbow",
+        "wooden_staff",
+        "iron_mace",
+        "wooden_lute",
+        "iron_armor",
+        "leather_armor",
+        "cloth_robe",
+        "wooden_shield",
+        "leather_cap",
+        "copper_ring",
+        "silver_pendant"
+      ]
+    }
+  ]
+}

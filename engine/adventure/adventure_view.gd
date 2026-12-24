@@ -147,7 +147,7 @@ func _scene_key() -> String:
 		return "defeat"
 	if state.battle != null or presentation_battle != null:
 		return "battle"
-	if not state.healer.is_empty():
+	if (not state.healer.is_empty() or not state.shop.is_empty()):
 		return "clinic_dialog"
 	return state.map_id
 
@@ -196,7 +196,7 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if suspended or presentation_battle != null or state.game_over or state.battle != null or not state.healer.is_empty():
+	if suspended or presentation_battle != null or state.game_over or state.battle != null or (not state.healer.is_empty() or not state.shop.is_empty()):
 		return
 	match event.keycode:
 		KEY_UP, KEY_W: _move(Vector2i.UP)
@@ -215,7 +215,7 @@ func _move(direction: Vector2i) -> void:
 	if state.move(direction):
 		if old_map != state.map_id:
 			_stop_repeat()
-		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty():
+		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty() and state.shop.is_empty():
 			walk_from = Vector2(old_cell)
 			walk_elapsed = 0.0
 			set_process(motion.duration("walk") > 0.0)
@@ -313,7 +313,7 @@ func _refresh() -> void:
 		remove_child(panel)
 		panel.queue_free()
 		panel = null
-	var modal := not state.healer.is_empty() or state.battle != null or state.game_over
+	var modal := (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
 	controls.visible = not modal
 	map_canvas.visible = not modal
 	if modal:
@@ -322,9 +322,9 @@ func _refresh() -> void:
 		add_child(panel)
 		if state.battle != null:
 			header.text = ui.text("battle_header", [state.battle.enemy.name, state.battle.enemy_hp, int(state.battle.enemy.hp)])
-		elif not state.healer.is_empty():
-			header.text = ui.text("clinic_header", [state.healer.name])
-		panel.setup(state, ui, _combat, _heal, _close_healer, _restart)
+		elif (not state.healer.is_empty() or not state.shop.is_empty()):
+			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
+		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action)
 	_update_transition()
 	_redraw_map()
 	_redraw_battle()
@@ -376,3 +376,10 @@ func _draw_roster() -> void:
 			draw_rect(Rect2(left, y + 30, bar_width, 3), ui.color("hp_background"))
 			draw_rect(Rect2(left, y + 30, bar_width * xp_ratio, 3), ui.color("accent"))
 
+
+func _shop_action(action: String, id: String) -> void:
+	match action:
+		"buy": state.buy_equipment(id)
+		"sell": state.sell_equipment(id)
+		"leave": state.close_shop()
+	_refresh()

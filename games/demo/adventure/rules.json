@@ -20,6 +20,9 @@
     },
     {
       "$file": "maps/outskirts.json"
+    },
+    {
+      "$file": "maps/equipment_shop.json"
     }
   ],
   "visuals": {
@@ -34,5 +37,19 @@
     "base": 10,
     "per_attribute": 3,
     "per_level": 2
-  }
+  },
+  "equipment_catalogs": [
+    {
+      "$file": "equipment/weapons.json"
+    },
+    {
+      "$file": "equipment/armors.json"
+    },
+    {
+      "$file": "equipment/shields.json"
+    },
+    {
+      "$file": "equipment/accessorys.json"
+    }
+  ]
 }
