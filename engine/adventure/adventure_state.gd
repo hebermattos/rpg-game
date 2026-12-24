@@ -55,6 +55,12 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 			pool_ids[entry.enemy] = true
 		var rows: Array = map.rows
 		var width: int = rows[0].length()
+		if map.has("edge_exit"):
+			var exit: Dictionary = map.edge_exit
+			if not map_index.has(exit.target_map):
+				errors.append("Adventure: unknown edge exit destination")
+			elif tile_in(map_index[exit.target_map].rows, Vector2i(int(exit.target_x), int(exit.target_y))) not in [".", "P"]:
+				errors.append("Adventure: invalid edge exit destination tile")
 		var spawns := 0
 		var used: Dictionary = {}
 		for row: String in rows:
@@ -131,6 +137,14 @@ func move(direction: Vector2i) -> bool:
 				healer = event.duplicate(true)
 				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
 				return true
+	var rows: Array = current_map().rows
+	if current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
+		var exit: Dictionary = current_map().edge_exit
+		map_id = exit.target_map
+		player = Vector2i(int(exit.target_x), int(exit.target_y))
+		random_encounters.reset(current_map().get("random_encounters", {}))
+		message = catalog.text("entered", [current_map().name])
+		return true
 	player = destination
 	if symbol == "D":
 		for event: Dictionary in current_map().portals:
