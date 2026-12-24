@@ -47,6 +47,8 @@ func _run() -> void:
 	check(view.map_canvas.clip_contents and view.map_canvas.size == Vector2(420, 258), "Map camera clips to exploration viewport")
 	check(view._camera_origin(Vector2(0, 0)) == Vector2.ZERO, "Camera clamped at upper-left")
 	check(view._camera_origin(Vector2(12, 7)) == Vector2(-100, -62), "Camera clamped at lower-right")
+	check(view.map_canvas.foreground.get_index() > view.map_canvas.actor_layer.get_index(), "Foreground renders above actor")
+	check(not view.state.current_map().layers.ground.is_empty(), "Village has explicit ground layer")
 	var visuals: Dictionary = main.game_data.modules.adventure.visuals
 	var motion := Motion.new()
 	motion.setup(visuals)
