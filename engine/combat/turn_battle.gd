@@ -1,6 +1,7 @@
 extends RefCounted
 ## Minimal deterministic command-based combat. Party HP is shared with the adventure.
 
+const SkillEffects = preload("res://engine/combat/skill_effects.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 var catalog: RefCounted = TextCatalog.new()
 
@@ -16,6 +17,7 @@ var defended: Dictionary = {}
 var enemy_target := 0
 var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
+var shields: Dictionary = {}
 
 func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null) -> void:
 	if localization != null:
@@ -31,6 +33,7 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, 
 	enemy_target = 0
 	last_events.clear()
 	skill_uses.clear()
+	shields.clear()
 	_select_living()
 	message = catalog.text("enemy_appears", [enemy.name])
 	if turn >= members.size():
@@ -68,7 +71,14 @@ func available_skills() -> Array[Dictionary]:
 	return result
 
 func can_use(skill: Dictionary) -> bool:
-	return skill in available_skills() and int(members[turn].get("mp", 0)) >= int(skill.combat.get("mp_cost", 0)) and (skill.combat.has("mp_cost") or remaining_uses(turn, skill) > 0) and (skill.combat.kind != "heal" or _heal_target() >= 0)
+	if not skill in available_skills() or int(members[turn].get("mp", 0)) < int(skill.combat.get("mp_cost", 0)) or (not skill.combat.has("mp_cost") and remaining_uses(turn, skill) <= 0):
+		return false
+	if skill.combat.has("effects"):
+		for effect: Dictionary in skill.combat.effects:
+			if not SkillEffects.targets(effect, members, turn).is_empty():
+				return true
+		return false
+	return skill.combat.kind != "heal" or _heal_target() >= 0
 
 func act(command: String) -> bool:
 	if not outcome.is_empty() or turn < 0 or turn >= members.size():
@@ -94,7 +104,10 @@ func act(command: String) -> bool:
 			member.mp = int(member.mp) - int(rules.mp_cost)
 		var power := int(member.attributes[rules.attribute]) + int(rules.bonus)
 		event["skill_id"] = chosen.id
-		if rules.kind == "heal":
+		if rules.has("effects"):
+			_apply_effects(chosen, member)
+			event.clear()
+		elif rules.kind == "heal":
 			var target := _heal_target()
 			var ally := members[target]
 			var restored := mini(int(ally.max_hp) - int(ally.hp), maxi(1, power))
@@ -118,7 +131,8 @@ func act(command: String) -> bool:
 		defended[turn] = true
 		event["kind"] = "defend"
 		message = catalog.text("defends", [member.class_name])
-	last_events.append(event)
+	if not event.is_empty():
+		last_events.append(event)
 	if enemy_hp <= 0:
 		outcome = "victory"
 		message += catalog.text("victory")
@@ -128,6 +142,29 @@ func act(command: String) -> bool:
 	if turn >= members.size():
 		_enemy_turn()
 	return true
+
+func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
+	message = ""
+	for effect: Dictionary in skill.combat.effects:
+		var power := SkillEffects.power(effect, member)
+		for target: int in SkillEffects.targets(effect, members, turn):
+			for hit in int(effect.get("hits", 1)):
+				if target == -1:
+					var damage := power if effect.type == "true_damage" else maxi(1, power - int(enemy.defense))
+					damage = mini(enemy_hp, damage)
+					enemy_hp -= damage
+					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1, "hp": enemy_hp})
+					message += catalog.text("skill_damage", [member.class_name, skill.name, damage])
+				else:
+					var ally := members[target]
+					if effect.type == "shield":
+						shields[target] = int(shields.get(target, 0)) + power
+						message += catalog.text("skill_shield", [ally.class_name, power])
+					else:
+						var restored := mini(int(ally.max_hp) - int(ally.hp), power)
+						ally.hp = int(ally.hp) + restored
+						last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "heal", "target": target, "hp": int(ally.hp)})
+						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
 
 func _enemy_turn() -> void:
 	for i in members.size():
@@ -139,6 +176,9 @@ func _enemy_turn() -> void:
 		var damage := maxi(1, int(enemy.attack) - int(target.attributes[defense_attribute]))
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
+		var absorbed := mini(damage, int(shields.get(index, 0)))
+		shields[index] = int(shields.get(index, 0)) - absorbed
+		damage -= absorbed
 		target.hp = maxi(0, int(target.hp) - damage)
 		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp), "appearance": enemy.get("appearance", "")})
 		message += catalog.text("enemy_hit", [enemy.name, target.class_name, damage])

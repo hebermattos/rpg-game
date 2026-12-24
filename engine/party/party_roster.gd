@@ -41,6 +41,11 @@ static func validate_config(data: Dictionary) -> Array[String]:
 			skills[skill.id] = true
 			if skill.has("combat") and not attributes.has(skill.combat.attribute):
 				errors.append("Party: skill '%s' has unknown combat attribute" % skill.id)
+			for effect: Dictionary in skill.get("combat", {}).get("effects", []):
+				if not attributes.has(effect.attribute):
+					errors.append("Party: unknown effect attribute %s" % effect.attribute)
+				if (effect.type in ["damage", "true_damage"]) != (effect.target == "enemy") or (effect.type == "revive") != (effect.target == "defeated_ally"):
+					errors.append("Party: incompatible effect target")
 	if data.default_classes.size() != int(data.size):
 		errors.append("Party: default selection does not match party size")
 	var seen: Dictionary = {}
