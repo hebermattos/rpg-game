@@ -63,6 +63,7 @@ func _initialize() -> void:
 		actions += 1
 	check(not state.game_over and state.battle == null and state.gold == 50, "victory and reward")
 	check(state.members[0].xp == 20 and state.members[0].level == 1, "Victory grants experience")
+	check(state.message.contains("+20 XP"), "Victory reports XP")
 	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "safe steps after victory")
 	state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
