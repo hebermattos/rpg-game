@@ -1,6 +1,7 @@
 extends Control
 ## Touch-friendly presentation for the map, healer and turn-based encounter.
 
+const Progression = preload("res://engine/party/progression.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const MapRenderer = preload("res://engine/presentation/map_renderer.gd")
 const AdventurePanel = preload("res://engine/presentation/adventure_panel.gd")
@@ -340,6 +341,12 @@ func _draw_sprite(texture: Texture2D, destination: Rect2) -> void:
 func _display_hp(index: int) -> int:
 	return battle_animation.hp[index] if presentation_battle != null else int(state.members[index].hp)
 
+func _xp_text(member: Dictionary) -> String:
+	var rules: Dictionary = state.config.get("progression", {})
+	if int(member.level) >= int(rules.max_level):
+		return ui.text("max_level")
+	return ui.text("member_xp", [member.xp, Progression.threshold(int(member.level) + 1, rules)])
+
 func _draw_roster() -> void:
 	var font: Font = ui.typeface()
 	var row_height: float = minf(35.0, 156.0 / maxf(1.0, state.members.size()))
@@ -355,4 +362,15 @@ func _draw_roster() -> void:
 		draw_string(font, Vector2(left, y + 10), "%s %d/%d" % [member.class_name, hp, int(member.max_hp)], HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
 		draw_rect(Rect2(left, y + 13, bar_width, 4), ui.color("hp_background"))
 		draw_rect(Rect2(left, y + 13, bar_width * ratio, 4), ui.color("hp_healthy") if ratio > 0.3 else ui.color("hp_low"))
+		if state.config.has("progression"):
+			var rules: Dictionary = state.config.progression
+			var level := int(member.level)
+			var xp_ratio := 1.0
+			if level < int(rules.max_level):
+				var start := Progression.threshold(level, rules)
+				var end := Progression.threshold(level + 1, rules)
+				xp_ratio = clampf(float(int(member.xp) - start) / float(end - start), 0.0, 1.0)
+			draw_string(font, Vector2(left, y + 27), ui.text("member_level", [level]) + " " + _xp_text(member), HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
+			draw_rect(Rect2(left, y + 30, bar_width, 3), ui.color("hp_background"))
+			draw_rect(Rect2(left, y + 30, bar_width * xp_ratio, 3), ui.color("accent"))
 
