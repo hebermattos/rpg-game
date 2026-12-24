@@ -51,6 +51,26 @@
     },
     "visuals": {
       "$ref": "visuals.json"
+    },
+    "progression": {
+      "type": "object",
+      "required": [
+        "max_level",
+        "xp_factor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "xp_factor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
     }
   }
 }
