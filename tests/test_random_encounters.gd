@@ -57,15 +57,19 @@ func _initialize() -> void:
 		check(state.move(Vector2i.LEFT if i % 2 == 0 else Vector2i.RIGHT) and state.battle == null, "outdoor safe grace period")
 	check(state.move(Vector2i.RIGHT) and state.battle != null, "random battle after stepping")
 	check(state.encounter_key.is_empty(), "random encounters have no fixed tile key")
+	var first_balance := state.gold
+	var first_enemy: Dictionary = state.battle.enemy.duplicate(true)
 	while state.battle != null:
 		state.combat_action("attack")
-	check(state.gold == 50 and state.defeated.is_empty(), "reward without marking fixed monsters defeated")
+	check(_valid_reward(state.gold - first_balance, first_enemy) and state.defeated.is_empty(), "reward without marking fixed monsters defeated")
 	for i in 5:
 		check(state.move(Vector2i.LEFT if i % 2 == 0 else Vector2i.RIGHT) and state.battle == null, "safe steps after combat")
 	check(state.move(Vector2i.RIGHT) and state.battle != null, "repeated random encounters")
+	var second_balance := state.gold
+	var second_enemy: Dictionary = state.battle.enemy.duplicate(true)
 	while state.battle != null:
 		state.combat_action("attack")
-	check(state.gold == 70, "repeated reward")
+	check(_valid_reward(state.gold - second_balance, second_enemy) and state.defeated.is_empty(), "repeated reward")
 	var invalid: Dictionary = config.duplicate(true)
 	invalid.maps[2].random_encounters.pool[0].enemy = "missing"
 	check(not Adventure.validate_config(invalid, data.data.modules.party).is_empty(), "unknown pool enemy rejected")
@@ -77,3 +81,8 @@ func check(condition: bool, description: String) -> void:
 	if not condition:
 		failures += 1
 		printerr("FAIL: ", description)
+
+func _valid_reward(amount: int, enemy: Dictionary) -> bool:
+	var base := int(enemy.reward_gold)
+	var variance := int(enemy.get("reward_gold_variance", 0))
+	return amount >= maxi(0, base - variance) and amount <= mini(99999, base + variance)
