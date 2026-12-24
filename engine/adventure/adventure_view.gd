@@ -194,8 +194,29 @@ func _refresh() -> void:
 			turn_label.position = Vector2(28, 194)
 			turn_label.add_theme_font_size_override("font_size", 18)
 			panel.add_child(turn_label)
-			_button(panel, "Attack", Vector2(26, 236), Vector2(192, 48), _combat.bind("attack"))
-			_button(panel, "Defend", Vector2(231, 236), Vector2(192, 48), _combat.bind("defend"))
+			var skills: Array[Dictionary] = battle.available_skills()
+			if skills.is_empty():
+				_button(panel, "Attack", Vector2(26, 236), Vector2(192, 48), _combat.bind("attack"))
+				_button(panel, "Defend", Vector2(231, 236), Vector2(192, 48), _combat.bind("defend"))
+			else:
+				_button(panel, "Attack", Vector2(26, 236), Vector2(91, 48), _combat.bind("attack"))
+				_button(panel, "Defend", Vector2(332, 236), Vector2(91, 48), _combat.bind("defend"))
+				if skills.size() == 1:
+					var skill := skills[0]
+					var button := _button(panel, "%s (%d)" % [skill.name, battle.remaining_uses(battle.turn, skill)], Vector2(123, 236), Vector2(203, 48), _combat.bind("skill:" + skill.id))
+					button.disabled = not battle.can_use(skill)
+				else:
+					var menu := MenuButton.new()
+					menu.text = "Skills"
+					menu.position = Vector2(123, 236)
+					menu.size = Vector2(203, 48)
+					var popup := menu.get_popup()
+					for i in skills.size():
+						var skill := skills[i]
+						popup.add_item("%s (%d)" % [skill.name, battle.remaining_uses(battle.turn, skill)], i)
+						popup.set_item_disabled(i, not battle.can_use(skill))
+					popup.id_pressed.connect(func(i: int) -> void: _combat("skill:" + skills[i].id))
+					panel.add_child(menu)
 		else:
 			header.text = "%s  |  Clinic" % state.healer.name
 			var scroll := ScrollContainer.new()
@@ -357,6 +378,7 @@ func _draw_battle_art() -> void:
 			_draw_sprite(atlas.texture(theme.wall), Rect2(16 + i * 46, 35, 46, 38))
 	draw_rect(Rect2(16, 35, 408, 151), Color("#10252b33"), false, 2)
 	var battle = presentation_battle if presentation_battle != null else state.battle
+	var centers: Dictionary = {-1: Vector2(308, 120)}
 	for i in state.members.size():
 		var member := state.members[i]
 		var column := 0 if member.row == "back" else 1
@@ -370,6 +392,7 @@ func _draw_battle_art() -> void:
 				count_in_row += 1
 		var size := minf(52.0, 110.0 / maxf(1.0, count_in_row))
 		var pos := Vector2(30 + column * 65, 76 + position_in_row * size)
+		centers[i] = pos + Vector2.ONE * size * 0.5
 		if presentation_battle == null and i == battle.turn:
 			draw_rect(Rect2(pos, Vector2.ONE * size), Color("#ffd76c"), false, 2)
 		var pose: Dictionary = {}
@@ -386,5 +409,27 @@ func _draw_battle_art() -> void:
 		enemy_hp = battle_animation.enemy_hp
 		enemy_pose = battle_animation.actor_pose(-1)
 	_draw_pose(atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124), enemy_pose, -1)
+	if presentation_battle != null:
+		_draw_combat_effect(centers)
 	draw_rect(Rect2(244, 178, 128, 7), Color("#152526"))
 	draw_rect(Rect2(244, 178, 128.0 * enemy_hp / int(battle.enemy.hp), 7), GOLD)
+
+
+func _draw_combat_effect(centers: Dictionary) -> void:
+	var sample := battle_animation.effect_sample()
+	if sample.is_empty():
+		return
+	var source: Vector2 = centers.get(sample.source, Vector2.ZERO)
+	var target: Vector2 = centers.get(sample.target, Vector2.ZERO)
+	var center := target
+	var size := float(sample.size)
+	if sample.stage == "launch":
+		if sample.mode == "projectile":
+			center = source.lerp(target, sample.progress)
+			size *= 0.70
+		else:
+			center = source
+	else:
+		size *= lerpf(0.75, 1.0, sample.progress)
+	var destination := Rect2((center - Vector2.ONE * size * 0.5).round(), Vector2.ONE * roundf(size))
+	_draw_pose(atlas.texture(sample.frame), destination, {}, 1, target.x < source.x and sample.mode == "projectile")

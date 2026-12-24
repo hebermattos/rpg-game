@@ -83,7 +83,13 @@
             },
             {
               "id": "heavy_strike",
-              "name": "Heavy Strike"
+              "name": "Heavy Strike",
+              "combat": {
+                "kind": "damage",
+                "attribute": "strength",
+                "bonus": 4,
+                "uses": 2
+              }
             },
             {
               "id": "guard",
@@ -114,7 +120,13 @@
             },
             {
               "id": "judgment",
-              "name": "Judgment"
+              "name": "Judgment",
+              "combat": {
+                "kind": "damage",
+                "attribute": "spirit",
+                "bonus": 5,
+                "uses": 2
+              }
             }
           ]
         },
@@ -137,7 +149,13 @@
             },
             {
               "id": "whirlwind_axe",
-              "name": "Whirlwind Axe"
+              "name": "Whirlwind Axe",
+              "combat": {
+                "kind": "damage",
+                "attribute": "strength",
+                "bonus": 4,
+                "uses": 2
+              }
             },
             {
               "id": "brutal_strike",
@@ -160,7 +178,13 @@
           "skills": [
             {
               "id": "sneak_attack",
-              "name": "Sneak Attack"
+              "name": "Sneak Attack",
+              "combat": {
+                "kind": "damage",
+                "attribute": "agility",
+                "bonus": 3,
+                "uses": 2
+              }
             },
             {
               "id": "poison",
@@ -187,7 +211,13 @@
           "skills": [
             {
               "id": "precise_shot",
-              "name": "Precise Shot"
+              "name": "Precise Shot",
+              "combat": {
+                "kind": "damage",
+                "attribute": "agility",
+                "bonus": 4,
+                "uses": 2
+              }
             },
             {
               "id": "poison_arrow",
@@ -214,7 +244,13 @@
           "skills": [
             {
               "id": "fireball",
-              "name": "Fireball"
+              "name": "Fireball",
+              "combat": {
+                "kind": "damage",
+                "attribute": "magic",
+                "bonus": 5,
+                "uses": 2
+              }
             },
             {
               "id": "lightning",
@@ -241,7 +277,13 @@
           "skills": [
             {
               "id": "heal",
-              "name": "Heal"
+              "name": "Heal",
+              "combat": {
+                "kind": "heal",
+                "attribute": "spirit",
+                "bonus": 8,
+                "uses": 2
+              }
             },
             {
               "id": "purify",
@@ -272,7 +314,13 @@
             },
             {
               "id": "lament",
-              "name": "Lament"
+              "name": "Lament",
+              "combat": {
+                "kind": "damage",
+                "attribute": "spirit",
+                "bonus": 4,
+                "uses": 2
+              }
             },
             {
               "id": "restoring_melody",
@@ -466,711 +514,94 @@
           "e": "#97775b",
           "E": "#dcb38b",
           "n": "#364a4b",
-          "N": "#57706f"
+          "N": "#57706f",
+          "a": "#ff9d36",
+          "A": "#ff5838",
+          "k": "#55f0b2",
+          "K": "#defff1",
+          "z": "#71defc",
+          "Z": "#e2faff",
+          "m": "#e48aff",
+          "Q": "#ffe1ff"
         },
         "sprites": {
-          "grass": [
-            "hhhhhhhjhhhhhhhh",
-            "hhhhhjhGhhhhjhhh",
-            "hhGhhhhHhhhhhHhh",
-            "hhhhGHhhhhhhGhGh",
-            "hhhHhhhhjhhHhjhh",
-            "hhGhGHhhhhhhhhGh",
-            "Hhhhhhhhhhhhhhhh",
-            "GhhhhHhhhhhHhhjh",
-            "hhhhhhhhhHhhhhhj",
-            "hhhhhjjhhhhhhhGj",
-            "hHjhhhhhhhhHhhhG",
-            "hhhhhhhGhhGhGhhh",
-            "hhhhhhhhhhhHhhjh",
-            "hHhhhhhhhhhHhhHh",
-            "hhhhhhhjhhhhhhhh",
-            "hhhhhhhhhhhhhhhh"
-          ],
-          "grass_flowers": [
-            "hhhhhHhjhhhhjhhh",
-            "jhhhhhhhHhhhhHhh",
-            "hhhhhhhHhhhhhHhh",
-            "hhhhhhjhhhhhGYGh",
-            "hhhYhhhhhhhHhjhh",
-            "hjGhGhhGhhjhhhhh",
-            "hGjhhhhhhhhhhhhh",
-            "jhhhhhhhHhhhhhhG",
-            "hhhhhhhhhhhhhhhj",
-            "hhhhhhhhhhhhGhhh",
-            "hhhhhGHhhhhHhhhh",
-            "HhhhhhhhHhGjGhGh",
-            "hhjhhhhhhhGShhhh",
-            "hhhhhhhhhhhhhhhh",
-            "hHhhHhhhjhhhhhhh",
-            "hhhhhhhhHhhhhHjh"
-          ],
-          "dirt": [
-            "dCCCCCCCCCCCCCCC",
-            "CCCCCCCCCCCdCcCC",
-            "CCCdCCCCCcCCCCCC",
-            "CCCCCcCCCCCCCCdC",
-            "CcCCCCdCCCCCCCCC",
-            "CCCCCCCCCCCCCCcC",
-            "CCCCCCCCCdcCCCCC",
-            "CdCCCCcCCCCCCCCC",
-            "CCcCCCCCCCCCdCCC",
-            "CCCCdCCCCCCCCCCc",
-            "CCCCCCCCCCCcCCCd",
-            "CCCCCCCdCCCCCCCC",
-            "CCCcCCCCCCCCCCCC",
-            "CCCCCCCCCCdCCCCC",
-            "CCdCCCCCCCCCcCCC",
-            "CCCCCCCCcCCCCdCC"
-          ],
-          "stone_wall": [
-            "1111111111111111",
-            "1333332213333322",
-            "1222222212222222",
-            "1222222212222222",
-            "1222222212222222",
-            "1222222212222222",
-            "1222222212222222",
-            "1222222212222222",
-            "1111111111111111",
-            "2222133333221333",
-            "2222122222221222",
-            "2222122222221222",
-            "2222122222221222",
-            "2222122222221222",
-            "2222122222221222",
-            "2222122222221222"
-          ],
-          "clinic_floor": [
-            "CCCCCCCCCCCCCCCC",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "CCCCCCCCCCCCCCCC",
-            "bbbcbbbbbcbbbbbc",
-            "bbbcbbbbbcbbbbbc",
-            "bbbcbbbbbcbbbbbc",
-            "bbbcbbbbbcbbbbbc",
-            "CCCCCCCCCCCCCCCC",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "cbbbbbcbbbbbcbbb",
-            "CCCCCCCCCCCCCCCC"
-          ],
-          "clinic_wall": [
-            "CCCCCCCCCCCCCCCC",
-            "CCCCCCCCCCCCCCCC",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bcBBbcBBbcBBbcBB",
-            "bbbbbbbbbbbbbbbb",
-            "bbbbbbbbbbbbbbbb"
-          ],
-          "forest_tree": [
-            "GGGGGGGGGGGGGGGG",
-            "GGGGGGGGGGGGGGGG",
-            "GGGGGHHHHHHGGGGG",
-            "GGggGHHHHHHGggGG",
-            "GGghhHHHHHHhhgGG",
-            "GGghhHHHHGGGhgGG",
-            "GGghhhhhhGGGhgGG",
-            "GGghHHHHhGGGhgGG",
-            "GGghHHHHhhhhhgGG",
-            "GGggHHHHGGGGggGG",
-            "GGggGGGGGGGGggGG",
-            "GGggGGGGGGGGggGG",
-            "GGGGGGbccbGGGGGG",
-            "GGGGGGbccbGGGGGG",
-            "GGGGGGbccbGGGGGG",
-            "GGGGGGbbbbGGGGGG"
-          ],
-          "forest_floor": [
-            "hggggggggggggGgg",
-            "gggGggggggghgggg",
-            "ggggggGggggggggg",
-            "gggghggggGgggggg",
-            "ggggggggggggGggh",
-            "ggGggggggggggggG",
-            "gggggGgghggggggg",
-            "ggggggggGggggggg",
-            "ghgggggggggGgggg",
-            "gGgggggggggghgGg",
-            "ggggGggggggggggg",
-            "ggggghgGgggggggg",
-            "ggggggggggGggggg",
-            "GggggggggggggGgg",
-            "gggGggggghgggggg",
-            "ggggggGggggggggg"
-          ],
-          "forest_moss": [
-            "hggggggggggggGgg",
-            "gggGggggggghgggg",
-            "ggggggGggggggggg",
-            "ggggjggggGgggggg",
-            "ggggHgggggggGggh",
-            "ggGggggggggggggG",
-            "gggggGgghggggggg",
-            "ggggggggGggggggg",
-            "ghgggggggggjgggg",
-            "gGgggggggggHhgGg",
-            "ggggGggggggggggg",
-            "ggggghgGgggggggg",
-            "gggjggggggGggggg",
-            "GggHgggggggggGgg",
-            "gggGggggghgggggg",
-            "ggggggGggggggggg"
-          ],
-          "door": [
-            "bCCCCCCCCCCCCCCb",
-            "bCC0000000000CCb",
-            "bCC0BBBBBBBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBY0CCb",
-            "bCC0BBbBBbBY0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bCC0BBbBBbBB0CCb",
-            "bccccccccccccccb",
-            "bccccccccccccccb"
-          ],
-          "warrior": [
-            "................",
-            ".....333333.....",
-            "....3333333344..",
-            ".....0eEEE0.44..",
-            ".....0E0E00.44..",
-            ".....0EEEE0.44..",
-            "....0000000044..",
-            "...uuuuUUUUu44..",
-            "...uuuuUUUUyyyy.",
-            "...uuuuUUUUuu...",
-            "...uuuuyyyUuu...",
-            "....0UUUUUU0....",
-            ".....uu..uu.....",
-            "....0uu00uu0....",
-            "....00000000....",
-            "................"
-          ],
-          "paladin": [
-            "................",
-            ".....wwwwww.....",
-            "....wwwwwwww....",
-            ".....0eEEE0.....",
-            ".....0E0E00.....",
-            ".....0EEEE0.....",
-            "....00000000....",
-            "...333344444444.",
-            "...333344444yy4.",
-            "...33334444yyyy.",
-            "...3333YYY44yy4.",
-            "....04444444444.",
-            ".....33..33.....",
-            "....03300330....",
-            "....00000000....",
-            "................"
-          ],
-          "berserker": [
-            "................",
-            ".....cccccc35553",
-            "....ccccccc33333",
-            ".....0eEEE033333",
-            ".....0E0E0033333",
-            ".....0EEEE0..b..",
-            "....00000000.b..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrryyyRrrb..",
-            "....0RRRRRR0.b..",
-            ".....rr..rr..b..",
-            "....0rr00rr0....",
-            "....00000000....",
-            "................"
-          ],
-          "rogue": [
-            "................",
-            ".....pppppp.....",
-            "....pppppppp....",
-            "....ppeEEEpp....",
-            "....ppE0E0pp....",
-            "....ppEEEEpp....",
-            "....00000000....",
-            "...ppppPPPPpp...",
-            "...ppppPPPPp444.",
-            "...ppppPPPPpp...",
-            "...ppppqqqPpp...",
-            "....0PPPPPP0....",
-            ".....pp..pp.....",
-            "....0pp00pp0....",
-            "....00000000....",
-            "................"
-          ],
-          "archer": [
-            "................",
-            ".....gggggg.....",
-            "....gggggggg....",
-            ".....0eEEE0..5..",
-            ".....0E0E00..5C.",
-            ".....0EEEE0..5.C",
-            "....00000000.5.C",
-            "...GGGGhhhhGG5.C",
-            "...GGGGhhhhGG5C.",
-            "...GGGGhhhhGG5..",
-            "...GGGGCCChGG...",
-            "....0hhhhhh0....",
-            ".....GG..GG.....",
-            "....0GG00GG0....",
-            "....00000000....",
-            "................"
-          ],
-          "elemental_mage": [
-            ".......PP.......",
-            ".....PPPPPP.qqq.",
-            "....PPPPPPPPqqq.",
-            "...PPPPPPPPPqqq.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuqqqUuuc..",
-            "....0UUUUUU0.c..",
-            ".....uu..uu..c..",
-            "....0uu00uu0.c..",
-            "....00000000....",
-            "................"
-          ],
-          "cleric": [
-            "................",
-            ".....wwwwww.yYy.",
-            "....wwwwwwwwyyy.",
-            ".....0eEEE0.yyy.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444yyyw44c..",
-            "....0wwwwww0.c..",
-            ".....44..44..c..",
-            "....04400440.c..",
-            "....00000000....",
-            "................"
-          ],
-          "bard": [
-            "................",
-            ".....cccccc.....",
-            "....cccccccc....",
-            ".....0eEEE0.....",
-            ".....0E0E00.C...",
-            ".....0EEEE0.C...",
-            "....00000000C...",
-            "...rrrrRRRRrC...",
-            "...rrrrRccccCc..",
-            "...rrrrRccbbCc..",
-            "...rrrrYccbbcc..",
-            "....0RRRcccccc..",
-            ".....rr..rr.....",
-            "....0rr00rr0....",
-            "....00000000....",
-            "................"
-          ],
-          "doctor": [
-            "................",
-            ".....wwwwww.....",
-            "....wwwwwwww....",
-            ".....0eEEE0.....",
-            ".....0E0E00.....",
-            ".....0EEEE0.....",
-            "....00000000....",
-            "...4444wwww4444.",
-            "...4444wwww4yy4.",
-            "...4444wwwwyyyy.",
-            "...4444RRRw4yy4.",
-            "....0wwwwww4444.",
-            ".....44..44.....",
-            "....04400440....",
-            "....00000000....",
-            "................"
-          ],
-          "slime": [
-            "................",
-            "................",
-            "................",
-            "....gggggggg....",
-            "....ghHHHHhg....",
-            "....ghHHHHhg....",
-            "..gGGhhhhhhGGg..",
-            "..gGGY0hhY0GGg..",
-            "..gGG00hh00hhg..",
-            "..gGGhhhhhhhhg..",
-            "..ghhGGggGGhhg..",
-            "..ghhGGGGGGGGg..",
-            "..gggggggggggg..",
-            "................",
-            "................",
-            "................"
-          ],
-          "wolf": [
-            "................",
-            "..........22....",
-            "..........22.2..",
-            "........002202..",
-            "..22....032232..",
-            "..22....033333..",
-            "..2222220333Y3..",
-            "..22222203330311",
-            "..22222203333441",
-            ".022111111111...",
-            ".001221111221...",
-            ".001221111221...",
-            ".000220000220...",
-            "....22....22....",
-            "................",
-            "................"
-          ],
-          "beetle": [
-            "................",
-            "......3..3......",
-            "......3223......",
-            "......Y22Y......",
-            "....11222211....",
-            "....1330NNN1....",
-            ".1111330nnn1111.",
-            ".2..1330nnn1..2.",
-            "....1330nnn1....",
-            ".1111330nnn1111.",
-            ".2..1330nnn1..2.",
-            "....1NN0nnn1....",
-            ".1111NN0NNN1111.",
-            ".2..11111111..2.",
-            "................",
-            "................"
-          ],
-          "roof_red": [
-            "0000000000000000",
-            "0rrrrrrrrrrrrrr0",
-            "0RRsRRRsRRRsRRR0",
-            "0RRRRRRRRRRRRRR0",
-            "0rrrrrrrrrrrrrr0",
-            "0RsRRRsRRRsRRRs0",
-            "0RRRRRRRRRRRRRR0",
-            "0rrrrrrrrrrrrrr0",
-            "0RRsRRRsRRRsRRR0",
-            "0RRRRRRRRRRRRRR0",
-            "0rrrrrrrrrrrrrr0",
-            "0RsRRRsRRRsRRRs0",
-            "0RRRRRRRRRRRRRR0",
-            "0rrrrrrrrrrrrrr0",
-            "0bbbbbbbbbbbbbb0",
-            "0000000000000000"
-          ],
-          "warrior_step_left": [
-            "................",
-            ".....333333.....",
-            "....3333333344..",
-            ".....0eEEE0.44..",
-            ".....0E0E00.44..",
-            ".....0EEEE0.44..",
-            "....0000000044..",
-            "...uuuuUUUUu44..",
-            "...uuuuUUUUyyyy.",
-            "...uuuuUUUUuu...",
-            "...uuuuyyyUuu...",
-            "....0UUUUUU0....",
-            "....0uu0.uu.....",
-            "....00000uu0....",
-            "........0000....",
-            "................"
-          ],
-          "warrior_step_right": [
-            "................",
-            ".....333333.....",
-            "....3333333344..",
-            ".....0eEEE0.44..",
-            ".....0E0E00.44..",
-            ".....0EEEE0.44..",
-            "....0000000044..",
-            "...uuuuUUUUu44..",
-            "...uuuuUUUUyyyy.",
-            "...uuuuUUUUuu...",
-            "...uuuuyyyUuu...",
-            "....0UUUUUU0....",
-            ".....uu.0uu0....",
-            "....0uu00000....",
-            "....0000........",
-            "................"
-          ],
-          "paladin_step_left": [
-            "................",
-            ".....wwwwww.....",
-            "....wwwwwwww....",
-            ".....0eEEE0.....",
-            ".....0E0E00.....",
-            ".....0EEEE0.....",
-            "....00000000....",
-            "...333344444444.",
-            "...333344444yy4.",
-            "...33334444yyyy.",
-            "...3333YYY44yy4.",
-            "....04444444444.",
-            "....0330.33.....",
-            "....00000330....",
-            "........0000....",
-            "................"
-          ],
-          "paladin_step_right": [
-            "................",
-            ".....wwwwww.....",
-            "....wwwwwwww....",
-            ".....0eEEE0.....",
-            ".....0E0E00.....",
-            ".....0EEEE0.....",
-            "....00000000....",
-            "...333344444444.",
-            "...333344444yy4.",
-            "...33334444yyyy.",
-            "...3333YYY44yy4.",
-            "....04444444444.",
-            ".....33.0330....",
-            "....03300000....",
-            "....0000........",
-            "................"
-          ],
-          "berserker_step_left": [
-            "................",
-            ".....cccccc35553",
-            "....ccccccc33333",
-            ".....0eEEE033333",
-            ".....0E0E0033333",
-            ".....0EEEE0..b..",
-            "....00000000.b..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrryyyRrrb..",
-            "....0RRRRRR0.b..",
-            "....0rr0.rr..b..",
-            "....00000rr0....",
-            "........0000....",
-            "................"
-          ],
-          "berserker_step_right": [
-            "................",
-            ".....cccccc35553",
-            "....ccccccc33333",
-            ".....0eEEE033333",
-            ".....0E0E0033333",
-            ".....0EEEE0..b..",
-            "....00000000.b..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrrRRRRrrb..",
-            "...rrrryyyRrrb..",
-            "....0RRRRRR0.b..",
-            ".....rr.0rr0.b..",
-            "....0rr00000....",
-            "....0000........",
-            "................"
-          ],
-          "rogue_step_left": [
-            "................",
-            ".....pppppp.....",
-            "....pppppppp....",
-            "....ppeEEEpp....",
-            "....ppE0E0pp....",
-            "....ppEEEEpp....",
-            "....00000000....",
-            "...ppppPPPPpp...",
-            "...ppppPPPPp444.",
-            "...ppppPPPPpp...",
-            "...ppppqqqPpp...",
-            "....0PPPPPP0....",
-            "....0pp0.pp.....",
-            "....00000pp0....",
-            "........0000....",
-            "................"
-          ],
-          "rogue_step_right": [
-            "................",
-            ".....pppppp.....",
-            "....pppppppp....",
-            "....ppeEEEpp....",
-            "....ppE0E0pp....",
-            "....ppEEEEpp....",
-            "....00000000....",
-            "...ppppPPPPpp...",
-            "...ppppPPPPp444.",
-            "...ppppPPPPpp...",
-            "...ppppqqqPpp...",
-            "....0PPPPPP0....",
-            ".....pp.0pp0....",
-            "....0pp00000....",
-            "....0000........",
-            "................"
-          ],
-          "archer_step_left": [
-            "................",
-            ".....gggggg.....",
-            "....gggggggg....",
-            ".....0eEEE0..5..",
-            ".....0E0E00..5C.",
-            ".....0EEEE0..5.C",
-            "....00000000.5.C",
-            "...GGGGhhhhGG5.C",
-            "...GGGGhhhhGG5C.",
-            "...GGGGhhhhGG5..",
-            "...GGGGCCChGG...",
-            "....0hhhhhh0....",
-            "....0GG0.GG.....",
-            "....00000GG0....",
-            "........0000....",
-            "................"
-          ],
-          "archer_step_right": [
-            "................",
-            ".....gggggg.....",
-            "....gggggggg....",
-            ".....0eEEE0..5..",
-            ".....0E0E00..5C.",
-            ".....0EEEE0..5.C",
-            "....00000000.5.C",
-            "...GGGGhhhhGG5.C",
-            "...GGGGhhhhGG5C.",
-            "...GGGGhhhhGG5..",
-            "...GGGGCCChGG...",
-            "....0hhhhhh0....",
-            ".....GG.0GG0....",
-            "....0GG00000....",
-            "....0000........",
-            "................"
-          ],
-          "elemental_mage_step_left": [
-            ".......PP.......",
-            ".....PPPPPP.qqq.",
-            "....PPPPPPPPqqq.",
-            "...PPPPPPPPPqqq.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuqqqUuuc..",
-            "....0UUUUUU0.c..",
-            "....0uu0.uu..c..",
-            "....00000uu0.c..",
-            "........0000....",
-            "................"
-          ],
-          "elemental_mage_step_right": [
-            ".......PP.......",
-            ".....PPPPPP.qqq.",
-            "....PPPPPPPPqqq.",
-            "...PPPPPPPPPqqq.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuUUUUuuc..",
-            "...uuuuqqqUuuc..",
-            "....0UUUUUU0.c..",
-            ".....uu.0uu0.c..",
-            "....0uu00000.c..",
-            "....0000........",
-            "................"
-          ],
-          "cleric_step_left": [
-            "................",
-            ".....wwwwww.yYy.",
-            "....wwwwwwwwyyy.",
-            ".....0eEEE0.yyy.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444yyyw44c..",
-            "....0wwwwww0.c..",
-            "....0440.44..c..",
-            "....00000440.c..",
-            "........0000....",
-            "................"
-          ],
-          "cleric_step_right": [
-            "................",
-            ".....wwwwww.yYy.",
-            "....wwwwwwwwyyy.",
-            ".....0eEEE0.yyy.",
-            ".....0E0E00..c..",
-            ".....0EEEE0..c..",
-            "....00000000.c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444wwww44c..",
-            "...4444yyyw44c..",
-            "....0wwwwww0.c..",
-            ".....44.0440.c..",
-            "....04400000.c..",
-            "....0000........",
-            "................"
-          ],
-          "bard_step_left": [
-            "................",
-            ".....cccccc.....",
-            "....cccccccc....",
-            ".....0eEEE0.....",
-            ".....0E0E00.C...",
-            ".....0EEEE0.C...",
-            "....00000000C...",
-            "...rrrrRRRRrC...",
-            "...rrrrRccccCc..",
-            "...rrrrRccbbCc..",
-            "...rrrrYccbbcc..",
-            "....0RRRcccccc..",
-            "....0rr0.rr.....",
-            "....00000rr0....",
-            "........0000....",
-            "................"
-          ],
-          "bard_step_right": [
-            "................",
-            ".....cccccc.....",
-            "....cccccccc....",
-            ".....0eEEE0.....",
-            ".....0E0E00.C...",
-            ".....0EEEE0.C...",
-            "....00000000C...",
-            "...rrrrRRRRrC...",
-            "...rrrrRccccCc..",
-            "...rrrrRccbbCc..",
-            "...rrrrYccbbcc..",
-            "....0RRRcccccc..",
-            ".....rr.0rr0....",
-            "....0rr00000....",
-            "....0000........",
-            "................"
-          ]
+          "grass": ["hhhhhhhjhhhhhhhh", "hhhhhjhGhhhhjhhh", "hhGhhhhHhhhhhHhh", "hhhhGHhhhhhhGhGh", "hhhHhhhhjhhHhjhh", "hhGhGHhhhhhhhhGh", "Hhhhhhhhhhhhhhhh", "GhhhhHhhhhhHhhjh", "hhhhhhhhhHhhhhhj", "hhhhhjjhhhhhhhGj", "hHjhhhhhhhhHhhhG", "hhhhhhhGhhGhGhhh", "hhhhhhhhhhhHhhjh", "hHhhhhhhhhhHhhHh", "hhhhhhhjhhhhhhhh", "hhhhhhhhhhhhhhhh"],
+          "grass_flowers": ["hhhhhHhjhhhhjhhh", "jhhhhhhhHhhhhHhh", "hhhhhhhHhhhhhHhh", "hhhhhhjhhhhhGYGh", "hhhYhhhhhhhHhjhh", "hjGhGhhGhhjhhhhh", "hGjhhhhhhhhhhhhh", "jhhhhhhhHhhhhhhG", "hhhhhhhhhhhhhhhj", "hhhhhhhhhhhhGhhh", "hhhhhGHhhhhHhhhh", "HhhhhhhhHhGjGhGh", "hhjhhhhhhhGShhhh", "hhhhhhhhhhhhhhhh", "hHhhHhhhjhhhhhhh", "hhhhhhhhHhhhhHjh"],
+          "dirt": ["dCCCCCCCCCCCCCCC", "CCCCCCCCCCCdCcCC", "CCCdCCCCCcCCCCCC", "CCCCCcCCCCCCCCdC", "CcCCCCdCCCCCCCCC", "CCCCCCCCCCCCCCcC", "CCCCCCCCCdcCCCCC", "CdCCCCcCCCCCCCCC", "CCcCCCCCCCCCdCCC", "CCCCdCCCCCCCCCCc", "CCCCCCCCCCCcCCCd", "CCCCCCCdCCCCCCCC", "CCCcCCCCCCCCCCCC", "CCCCCCCCCCdCCCCC", "CCdCCCCCCCCCcCCC", "CCCCCCCCcCCCCdCC"],
+          "stone_wall": ["1111111111111111", "1333332213333322", "1222222212222222", "1222222212222222", "1222222212222222", "1222222212222222", "1222222212222222", "1222222212222222", "1111111111111111", "2222133333221333", "2222122222221222", "2222122222221222", "2222122222221222", "2222122222221222", "2222122222221222", "2222122222221222"],
+          "clinic_floor": ["CCCCCCCCCCCCCCCC", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "CCCCCCCCCCCCCCCC", "bbbcbbbbbcbbbbbc", "bbbcbbbbbcbbbbbc", "bbbcbbbbbcbbbbbc", "bbbcbbbbbcbbbbbc", "CCCCCCCCCCCCCCCC", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "cbbbbbcbbbbbcbbb", "CCCCCCCCCCCCCCCC"],
+          "clinic_wall": ["CCCCCCCCCCCCCCCC", "CCCCCCCCCCCCCCCC", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bcBBbcBBbcBBbcBB", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb"],
+          "forest_tree": ["GGGGGGGGGGGGGGGG", "GGGGGGGGGGGGGGGG", "GGGGGHHHHHHGGGGG", "GGggGHHHHHHGggGG", "GGghhHHHHHHhhgGG", "GGghhHHHHGGGhgGG", "GGghhhhhhGGGhgGG", "GGghHHHHhGGGhgGG", "GGghHHHHhhhhhgGG", "GGggHHHHGGGGggGG", "GGggGGGGGGGGggGG", "GGggGGGGGGGGggGG", "GGGGGGbccbGGGGGG", "GGGGGGbccbGGGGGG", "GGGGGGbccbGGGGGG", "GGGGGGbbbbGGGGGG"],
+          "forest_floor": ["hggggggggggggGgg", "gggGggggggghgggg", "ggggggGggggggggg", "gggghggggGgggggg", "ggggggggggggGggh", "ggGggggggggggggG", "gggggGgghggggggg", "ggggggggGggggggg", "ghgggggggggGgggg", "gGgggggggggghgGg", "ggggGggggggggggg", "ggggghgGgggggggg", "ggggggggggGggggg", "GggggggggggggGgg", "gggGggggghgggggg", "ggggggGggggggggg"],
+          "forest_moss": ["hggggggggggggGgg", "gggGggggggghgggg", "ggggggGggggggggg", "ggggjggggGgggggg", "ggggHgggggggGggh", "ggGggggggggggggG", "gggggGgghggggggg", "ggggggggGggggggg", "ghgggggggggjgggg", "gGgggggggggHhgGg", "ggggGggggggggggg", "ggggghgGgggggggg", "gggjggggggGggggg", "GggHgggggggggGgg", "gggGggggghgggggg", "ggggggGggggggggg"],
+          "door": ["bCCCCCCCCCCCCCCb", "bCC0000000000CCb", "bCC0BBBBBBBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBY0CCb", "bCC0BBbBBbBY0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bCC0BBbBBbBB0CCb", "bccccccccccccccb", "bccccccccccccccb"],
+          "warrior": ["................", ".....333333.....", "....3333333344..", ".....0eEEE0.44..", ".....0E0E00.44..", ".....0EEEE0.44..", "....0000000044..", "...uuuuUUUUu44..", "...uuuuUUUUyyyy.", "...uuuuUUUUuu...", "...uuuuyyyUuu...", "....0UUUUUU0....", ".....uu..uu.....", "....0uu00uu0....", "....00000000....", "................"],
+          "paladin": ["................", ".....wwwwww.....", "....wwwwwwww....", ".....0eEEE0.....", ".....0E0E00.....", ".....0EEEE0.....", "....00000000....", "...333344444444.", "...333344444yy4.", "...33334444yyyy.", "...3333YYY44yy4.", "....04444444444.", ".....33..33.....", "....03300330....", "....00000000....", "................"],
+          "berserker": ["................", ".....cccccc35553", "....ccccccc33333", ".....0eEEE033333", ".....0E0E0033333", ".....0EEEE0..b..", "....00000000.b..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrryyyRrrb..", "....0RRRRRR0.b..", ".....rr..rr..b..", "....0rr00rr0....", "....00000000....", "................"],
+          "rogue": ["................", ".....pppppp.....", "....pppppppp....", "....ppeEEEpp....", "....ppE0E0pp....", "....ppEEEEpp....", "....00000000....", "...ppppPPPPpp...", "...ppppPPPPp444.", "...ppppPPPPpp...", "...ppppqqqPpp...", "....0PPPPPP0....", ".....pp..pp.....", "....0pp00pp0....", "....00000000....", "................"],
+          "archer": ["................", ".....gggggg.....", "....gggggggg....", ".....0eEEE0..5..", ".....0E0E00..5C.", ".....0EEEE0..5.C", "....00000000.5.C", "...GGGGhhhhGG5.C", "...GGGGhhhhGG5C.", "...GGGGhhhhGG5..", "...GGGGCCChGG...", "....0hhhhhh0....", ".....GG..GG.....", "....0GG00GG0....", "....00000000....", "................"],
+          "elemental_mage": [".......PP.......", ".....PPPPPP.qqq.", "....PPPPPPPPqqq.", "...PPPPPPPPPqqq.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuqqqUuuc..", "....0UUUUUU0.c..", ".....uu..uu..c..", "....0uu00uu0.c..", "....00000000....", "................"],
+          "cleric": ["................", ".....wwwwww.yYy.", "....wwwwwwwwyyy.", ".....0eEEE0.yyy.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...4444wwww44c..", "...4444wwww44c..", "...4444wwww44c..", "...4444yyyw44c..", "....0wwwwww0.c..", ".....44..44..c..", "....04400440.c..", "....00000000....", "................"],
+          "bard": ["................", ".....cccccc.....", "....cccccccc....", ".....0eEEE0.....", ".....0E0E00.C...", ".....0EEEE0.C...", "....00000000C...", "...rrrrRRRRrC...", "...rrrrRccccCc..", "...rrrrRccbbCc..", "...rrrrYccbbcc..", "....0RRRcccccc..", ".....rr..rr.....", "....0rr00rr0....", "....00000000....", "................"],
+          "doctor": ["................", ".....wwwwww.....", "....wwwwwwww....", ".....0eEEE0.....", ".....0E0E00.....", ".....0EEEE0.....", "....00000000....", "...4444wwww4444.", "...4444wwww4yy4.", "...4444wwwwyyyy.", "...4444RRRw4yy4.", "....0wwwwww4444.", ".....44..44.....", "....04400440....", "....00000000....", "................"],
+          "slime": ["................", "................", "................", "....gggggggg....", "....ghHHHHhg....", "....ghHHHHhg....", "..gGGhhhhhhGGg..", "..gGGY0hhY0GGg..", "..gGG00hh00hhg..", "..gGGhhhhhhhhg..", "..ghhGGggGGhhg..", "..ghhGGGGGGGGg..", "..gggggggggggg..", "................", "................", "................"],
+          "wolf": ["................", "..........22....", "..........22.2..", "........002202..", "..22....032232..", "..22....033333..", "..2222220333Y3..", "..22222203330311", "..22222203333441", ".022111111111...", ".001221111221...", ".001221111221...", ".000220000220...", "....22....22....", "................", "................"],
+          "beetle": ["................", "......3..3......", "......3223......", "......Y22Y......", "....11222211....", "....1330NNN1....", ".1111330nnn1111.", ".2..1330nnn1..2.", "....1330nnn1....", ".1111330nnn1111.", ".2..1330nnn1..2.", "....1NN0nnn1....", ".1111NN0NNN1111.", ".2..11111111..2.", "................", "................"],
+          "roof_red": ["0000000000000000", "0rrrrrrrrrrrrrr0", "0RRsRRRsRRRsRRR0", "0RRRRRRRRRRRRRR0", "0rrrrrrrrrrrrrr0", "0RsRRRsRRRsRRRs0", "0RRRRRRRRRRRRRR0", "0rrrrrrrrrrrrrr0", "0RRsRRRsRRRsRRR0", "0RRRRRRRRRRRRRR0", "0rrrrrrrrrrrrrr0", "0RsRRRsRRRsRRRs0", "0RRRRRRRRRRRRRR0", "0rrrrrrrrrrrrrr0", "0bbbbbbbbbbbbbb0", "0000000000000000"],
+          "warrior_step_left": ["................", ".....333333.....", "....3333333344..", ".....0eEEE0.44..", ".....0E0E00.44..", ".....0EEEE0.44..", "....0000000044..", "...uuuuUUUUu44..", "...uuuuUUUUyyyy.", "...uuuuUUUUuu...", "...uuuuyyyUuu...", "....0UUUUUU0....", "....0uu0.uu.....", "....00000uu0....", "........0000....", "................"],
+          "warrior_step_right": ["................", ".....333333.....", "....3333333344..", ".....0eEEE0.44..", ".....0E0E00.44..", ".....0EEEE0.44..", "....0000000044..", "...uuuuUUUUu44..", "...uuuuUUUUyyyy.", "...uuuuUUUUuu...", "...uuuuyyyUuu...", "....0UUUUUU0....", ".....uu.0uu0....", "....0uu00000....", "....0000........", "................"],
+          "paladin_step_left": ["................", ".....wwwwww.....", "....wwwwwwww....", ".....0eEEE0.....", ".....0E0E00.....", ".....0EEEE0.....", "....00000000....", "...333344444444.", "...333344444yy4.", "...33334444yyyy.", "...3333YYY44yy4.", "....04444444444.", "....0330.33.....", "....00000330....", "........0000....", "................"],
+          "paladin_step_right": ["................", ".....wwwwww.....", "....wwwwwwww....", ".....0eEEE0.....", ".....0E0E00.....", ".....0EEEE0.....", "....00000000....", "...333344444444.", "...333344444yy4.", "...33334444yyyy.", "...3333YYY44yy4.", "....04444444444.", ".....33.0330....", "....03300000....", "....0000........", "................"],
+          "berserker_step_left": ["................", ".....cccccc35553", "....ccccccc33333", ".....0eEEE033333", ".....0E0E0033333", ".....0EEEE0..b..", "....00000000.b..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrryyyRrrb..", "....0RRRRRR0.b..", "....0rr0.rr..b..", "....00000rr0....", "........0000....", "................"],
+          "berserker_step_right": ["................", ".....cccccc35553", "....ccccccc33333", ".....0eEEE033333", ".....0E0E0033333", ".....0EEEE0..b..", "....00000000.b..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrrRRRRrrb..", "...rrrryyyRrrb..", "....0RRRRRR0.b..", ".....rr.0rr0.b..", "....0rr00000....", "....0000........", "................"],
+          "rogue_step_left": ["................", ".....pppppp.....", "....pppppppp....", "....ppeEEEpp....", "....ppE0E0pp....", "....ppEEEEpp....", "....00000000....", "...ppppPPPPpp...", "...ppppPPPPp444.", "...ppppPPPPpp...", "...ppppqqqPpp...", "....0PPPPPP0....", "....0pp0.pp.....", "....00000pp0....", "........0000....", "................"],
+          "rogue_step_right": ["................", ".....pppppp.....", "....pppppppp....", "....ppeEEEpp....", "....ppE0E0pp....", "....ppEEEEpp....", "....00000000....", "...ppppPPPPpp...", "...ppppPPPPp444.", "...ppppPPPPpp...", "...ppppqqqPpp...", "....0PPPPPP0....", ".....pp.0pp0....", "....0pp00000....", "....0000........", "................"],
+          "archer_step_left": ["................", ".....gggggg.....", "....gggggggg....", ".....0eEEE0..5..", ".....0E0E00..5C.", ".....0EEEE0..5.C", "....00000000.5.C", "...GGGGhhhhGG5.C", "...GGGGhhhhGG5C.", "...GGGGhhhhGG5..", "...GGGGCCChGG...", "....0hhhhhh0....", "....0GG0.GG.....", "....00000GG0....", "........0000....", "................"],
+          "archer_step_right": ["................", ".....gggggg.....", "....gggggggg....", ".....0eEEE0..5..", ".....0E0E00..5C.", ".....0EEEE0..5.C", "....00000000.5.C", "...GGGGhhhhGG5.C", "...GGGGhhhhGG5C.", "...GGGGhhhhGG5..", "...GGGGCCChGG...", "....0hhhhhh0....", ".....GG.0GG0....", "....0GG00000....", "....0000........", "................"],
+          "elemental_mage_step_left": [".......PP.......", ".....PPPPPP.qqq.", "....PPPPPPPPqqq.", "...PPPPPPPPPqqq.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuqqqUuuc..", "....0UUUUUU0.c..", "....0uu0.uu..c..", "....00000uu0.c..", "........0000....", "................"],
+          "elemental_mage_step_right": [".......PP.......", ".....PPPPPP.qqq.", "....PPPPPPPPqqq.", "...PPPPPPPPPqqq.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuUUUUuuc..", "...uuuuqqqUuuc..", "....0UUUUUU0.c..", ".....uu.0uu0.c..", "....0uu00000.c..", "....0000........", "................"],
+          "cleric_step_left": ["................", ".....wwwwww.yYy.", "....wwwwwwwwyyy.", ".....0eEEE0.yyy.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...4444wwww44c..", "...4444wwww44c..", "...4444wwww44c..", "...4444yyyw44c..", "....0wwwwww0.c..", "....0440.44..c..", "....00000440.c..", "........0000....", "................"],
+          "cleric_step_right": ["................", ".....wwwwww.yYy.", "....wwwwwwwwyyy.", ".....0eEEE0.yyy.", ".....0E0E00..c..", ".....0EEEE0..c..", "....00000000.c..", "...4444wwww44c..", "...4444wwww44c..", "...4444wwww44c..", "...4444yyyw44c..", "....0wwwwww0.c..", ".....44.0440.c..", "....04400000.c..", "....0000........", "................"],
+          "bard_step_left": ["................", ".....cccccc.....", "....cccccccc....", ".....0eEEE0.....", ".....0E0E00.C...", ".....0EEEE0.C...", "....00000000C...", "...rrrrRRRRrC...", "...rrrrRccccCc..", "...rrrrRccbbCc..", "...rrrrYccbbcc..", "....0RRRcccccc..", "....0rr0.rr.....", "....00000rr0....", "........0000....", "................"],
+          "bard_step_right": ["................", ".....cccccc.....", "....cccccccc....", ".....0eEEE0.....", ".....0E0E00.C...", ".....0EEEE0.C...", "....00000000C...", "...rrrrRRRRrC...", "...rrrrRccccCc..", "...rrrrRccbbCc..", "...rrrrYccbbcc..", "....0RRRcccccc..", ".....rr.0rr0....", "....0rr00000....", "....0000........", "................"],
+          "fx_warrior_0": ["................", "...V............", "...........vww..", "...........wVw..", "..........wvVw..", ".........wvVw...", "........w.vVw...", ".......w.vVw....", ".......wvVw.....", "......wvVw......", ".....wvVw.......", "....wVw.........", "...wVw........V.", ".vww............", "................", "................"],
+          "fx_warrior_1": ["................", ".V..............", "...........vwww.", "...........wVww.", "..........wvVwV.", ".........wvVww..", "........w.vVww..", ".......w.vVww...", ".......wvVww....", "......wvVww.....", "..V..wvVww......", "....wVww........", "...wVww.........", ".vwww........V..", "................", "................"],
+          "fx_heavy_strike_0": ["................", "...V...V........", "...........vww..", "..V........wVw..", ".V.V......wvVw..", "..V......wvVw...", "........w.vVw...", ".......w.vVw....", ".......wvVw.....", "......wvVw......", ".....wvVw.......", "....wVw......V..", "...wVw......VVV.", ".vww.........V..", ".......V........", "................"],
+          "fx_heavy_strike_1": ["................", ".V.....V........", "...........vwww.", "..V........wVww.", ".V.V......wvVwV.", "..V......wvVww..", "........w.vVww..", ".......w.vVww...", ".......wvVww....", "......wvVww.....", "..V..wvVww......", "....wVww.....V..", "...wVww.....VVV.", ".vwww........V..", ".......V........", "................"],
+          "fx_paladin_0": ["........Y.......", "...y...CYC......", "...y...CYC..y...", "..yyy..CYC.yyy..", "...y...CYC..y...", ".......CYC......", ".......CYC......", ".CCCCCCCYCCCCCCC", "YYYYYYYYYYYYYYYY", ".CCCCCCCYCCCCCCC", ".......CYC......", "...y...CYC..y...", "..yyy..CYC.yyyy.", "...y...CYC..y...", ".......CYC......", ".......CYC......"],
+          "fx_paladin_1": ["........Y.......", ".y.....CYC......", "...y...CYC..y...", "..yyy..CYC.yyy..", "...y...CYC..y.y.", ".......CYC......", ".......CYC......", ".CCCCCCCYCCCCCCC", "YYYYYYYYYYYYYYYY", ".CCCCCCCYCCCCCCC", "..y....CYC......", "...y...CYC..y...", "..yyy..CYC.yyy..", "...y...CYC..yy..", ".......CYC......", ".......CYC......"],
+          "fx_judgment_0": ["........Y.......", "...y...CYC......", "...y...CYC..y...", "..yyy..CYC.yyy..", ".Y.y...CYC..y...", "..Y....CYC......", ".......CYC......", ".CCCCCCCYCCCCCCC", "YYYYYYYYYYYYYYYY", ".CCCCCCCYCCCCCCC", ".......CYC......", "...y...CYC..yY..", "..yyy..CYC.yyyy.", "...y...CYC..yY..", ".......CYC......", ".......CYC......"],
+          "fx_judgment_1": ["........Y.......", ".y.....CYC......", "...y...CYC..y...", "..yyy..CYC.yyy..", ".Y.y...CYC..y.y.", "..Y....CYC......", ".......CYC......", ".CCCCCCCYCCCCCCC", "YYYYYYYYYYYYYYYY", ".CCCCCCCYCCCCCCC", "..y....CYC......", "...y...CYC..yY..", "..yyy..CYC.yyyY.", "...y...CYC..yy..", ".......CYC......", ".......CYC......"],
+          "fx_berserker_0": ["................", "...s..rrrr......", "....rrssssrr....", "...rssYYYYsYY...", "..rsYY....YYYr..", "..rsY....YYYsr..", ".........YY.Ysr.", "........YYY.Ysr.", ".......YYY..Ysr.", "......YYY...Ysr.", "......YY...Ysr..", ".....YYY..YYsr..", "....YYYYYYssr.s.", "....YY.sssrr....", ".......rrr......", "................"],
+          "fx_berserker_1": ["................", ".s....rrrr......", "....rrssssrr....", "...rssYYYYsYY...", "..rsYYYYYYYYYrs.", "..rsYY...YYYsr..", ".........YYYYsr.", "........YYYYYsr.", ".......YYY.YYsr.", "......YYY..YYsr.", "..s...YY..YYsr..", ".....YYYYYYYsr..", "....YYYYYYssr...", "....YY.sssrr.s..", ".......rrr......", "................"],
+          "fx_whirlwind_axe_0": ["................", "...s..rrrr......", "....rrssssrr....", "..arssYYYYsYY...", ".arsYY....YYYr..", "..rsY....YYYsr..", ".........YY.Ysr.", "........YYY.Ysr.", ".......YYY..Ysr.", "......YYY...Ysr.", "......YY...Ysr..", ".....YYY..YYsr..", "....YYYYYYssras.", "....YY.sssrr.a..", ".......rrr......", "................"],
+          "fx_whirlwind_axe_1": ["................", ".s....rrrr......", "....rrssssrr....", "..arssYYYYsYY...", ".arsYYYYYYYYYrs.", "..rsYY...YYYsr..", ".........YYYYsr.", "........YYYYYsr.", ".......YYY.YYsr.", "......YYY..YYsr.", "..s...YY..YYsr..", ".....YYYYYYYsr..", "....YYYYYYssraa.", "....YY.sssrr.s..", ".......rrr......", "................"],
+          "fx_rogue_0": ["................", "...q............", "............PQP.", "...........PQPP.", "..........PQPPq.", ".........PQPPq..", "........PQPPq...", ".......PQPPq....", "......PQPPq.....", ".....PQPPq......", "....PQPPq.......", "...PQPPq........", "..PQPPq.......q.", "..PPPq..........", "..PPq...........", "................"],
+          "fx_rogue_1": ["................", ".q..............", "............PQP.", "...........PQPP.", "..........PQPPqq", ".........PQPPqqq", "........PQPPqqq.", ".......PQPPqqq..", "......PQPPqqq...", ".....PQPPqqq....", "..q.PQPPqqq.....", "...PQPPqqq......", "..PQPPqqq.......", "..PPPqqq.....q..", "..PPqqq.........", "....qq.........."],
+          "fx_sneak_attack_0": ["................", "...q...q........", "............PQP.", "..q........PQPP.", ".q.q......PQPPq.", "..q......PQPPq..", "........PQPPq...", ".......PQPPq....", "......PQPPq.....", ".....PQPPq......", "....PQPPq.......", "...PQPPq.....q..", "..PQPPq.....qqq.", "..PPPq.......q..", "..PPq..q........", "................"],
+          "fx_sneak_attack_1": ["................", ".q.....q........", "............PQP.", "..q........PQPP.", ".q.q......PQPPqq", "..q......PQPPqqq", "........PQPPqqq.", ".......PQPPqqq..", "......PQPPqqq...", ".....PQPPqqq....", "..q.PQPPqqq.....", "...PQPPqqq...q..", "..PQPPqqq...qqq.", "..PPPqqq.....q..", "..PPqqqq........", "....qq.........."],
+          "fx_archer_0": ["................", "...j............", "................", "..........jj....", "..........jjj...", ".j.........jjj..", "..j.........jjj.", "..YjYYYYYYYYYjjj", ".GGGjGGGGGGGGjjj", ".GjjGGGGGGGGjjj.", ".j.........jjj..", "..........jjj...", "..........jj..j.", "................", "................", "................"],
+          "fx_archer_1": ["................", ".j..............", "................", "..........jj....", "..........jjj.j.", ".j.........jjj..", "..j.........jjj.", "..YjYYYYYYYYYjjj", ".GGGjGGGGGGGGjjj", ".GjjGGGGGGGGjjj.", ".jj........jjj..", "..........jjj...", "..........jj....", ".............j..", "................", "................"],
+          "fx_precise_shot_0": ["................", "...j...j........", "................", "..j.......jj....", ".j.j......jjj...", ".jj........jjj..", "..j.........jjj.", "..YjYYYYYYYYYjjj", ".GGGjGGGGGGGGjjj", ".GjjGGGGGGGGjjj.", ".j.........jjj..", "..........jjjj..", "..........jjjjj.", ".............j..", ".......j........", "................"],
+          "fx_precise_shot_1": ["................", ".j.....j........", "................", "..j.......jj....", ".j.j......jjj.j.", ".jj........jjj..", "..j.........jjj.", "..YjYYYYYYYYYjjj", ".GGGjGGGGGGGGjjj", ".GjjGGGGGGGGjjj.", ".jj........jjj..", "..........jjjj..", "..........jjjjj.", ".............j..", ".......j........", "................"],
+          "fx_elemental_mage_0": ["................", "...a............", "................", "...a............", ".......AAaAA....", "......AaaaaaA...", ".....AaaaYaaaA..", "..AAAAaaYYYaaA..", ".AAAAaaYYYYYaa..", "..AAAAaaYYYaaA..", ".a...AaaaYaaaA..", "......AaaaaaA...", ".......AAaAA..a.", "................", ".....a..........", "................"],
+          "fx_elemental_mage_1": ["................", ".a..............", "................", "...a..AAAAAAA...", ".....AAAAaAAAAa.", "....AAAaaaaaAAA.", "....AAaaaYaaaAA.", "..AAAAaaYYYaaAA.", ".AAAAaaYYYYYaaA.", "..AAAAaaYYYaaAA.", ".aa.AAaaaYaaaAA.", "....AAAaaaaaAAA.", ".....AAAAaAAAA..", "......AAAAAAAa..", ".....a..........", "................"],
+          "fx_fireball_0": ["................", "...a...a........", "................", "..aa............", ".a.a...AAaAA....", "..a...AaaaaaA...", ".....AaaawaaaA..", "..AAAAaawwwaaA..", ".AAAAaawwwwwaa..", "..AAAAaawwwaaA..", ".a...AaaawaaaA..", "......AaaaaaAa..", ".......AAaAAaaa.", ".............a..", ".....a.a........", "................"],
+          "fx_fireball_1": ["................", ".a.....a........", "................", "..aa..AAAAAAA...", ".a.a.AAAAaAAAAa.", "..a.AAAaaaaaAAA.", "....AAaaawaaaAA.", "..AAAAaawwwaaAA.", ".AAAAaawwwwwaaA.", "..AAAAaawwwaaAA.", ".aa.AAaaawaaaAA.", "....AAAaaaaaAAA.", ".....AAAAaAAAAa.", "......AAAAAAAa..", ".....a.a........", "................"],
+          "fx_cleric_0": ["........Z.......", "...z...uZu......", "...z...uZu..z...", "..zzz..uZu.zzz..", "...z...uZu..z...", ".......uZu......", ".......uZu......", ".uuuuuuuZuuuuuuu", "ZZZZZZZZZZZZZZZZ", ".uuuuuuuZuuuuuuu", ".......uZu......", "...z...uZu..z...", "..zzz..uZu.zzzz.", "...z...uZu..z...", ".......uZu......", ".......uZu......"],
+          "fx_cleric_1": ["........Z.......", ".z.....uZu......", "...z...uZu..z...", "..zzz..uZu.zzz..", "...z...uZu..z.z.", ".......uZu......", ".......uZu......", ".uuuuuuuZuuuuuuu", "ZZZZZZZZZZZZZZZZ", ".uuuuuuuZuuuuuuu", "..z....uZu......", "...z...uZu..z...", "..zzz..uZu.zzz..", "...z...uZu..zz..", ".......uZu......", ".......uZu......"],
+          "fx_heal_0": ["................", "...k...k...K....", "...........K....", "..k.K....kkKkk..", ".k.kK......K....", "..kkKkk....K....", "....K...........", "....K...........", "........K....K..", "........K....K..", "...K..kkKkkkkKkk", "...K....K....K..", ".kkKkk..K...kKk.", "...K.........k..", "...GGGGGGGGGG...", "................"],
+          "fx_heal_1": ["................", ".k.....k...K....", "...........K....", "..k.K....kkKkkk.", ".k.kK....kkKkkk.", "..kkKkkk...K....", "..kkKkkk........", "....K...........", "........K....K..", "........K....K..", "..kK..kkKkkkkKkk", "...K..kkKkkkkKkk", ".kkKkkk.K...kKk.", ".kkGGGGGGGGGGk..", "...K...k........", "................"],
+          "fx_bard_0": ["................", "...m............", "....mm..........", "......m.........", "..QQQQQm........", "..PPQ...m.......", "..PP.Q...m......", "..PP..Q..m......", "..PP..Q..m......", "..PP..Q..m......", "..PP.Q...m......", "QQQQQ...m.......", "QQQQ...m......m.", "......m.........", "....mm..........", "................"],
+          "fx_bard_1": ["................", ".m..m...........", "......mm........", "........m.......", "..QQQQQ..m....m.", "..PP.QQ..m......", "..PP..QQ........", "..PP...Q..m.....", "..PP...Q..m.....", "..PP...Q..m.....", "..mP..QQ........", "QQQQ.QQ..m......", "QQQQQQ...m......", "........m....m..", "......mm........", "....m..........."],
+          "fx_lament_0": ["................", "...m...m........", "....mm..........", "..m...m.........", ".mQQQQQm........", "..PPQ...m.......", "..PP.Q...m......", "..PP..Q..m......", "..PP..Q..m......", "..PP..Q..m......", "..PP.Q...m......", "QQQQQ...m....m..", "QQQQ...m....mmm.", "......m......m..", "....mm.m........", "................"],
+          "fx_lament_1": ["................", ".m..m..m........", "......mm........", "..m.....m.......", ".mQQQQQ..m....m.", "..PP.QQ..m......", "..PP..QQ........", "..PP...Q..m.....", "..PP...Q..m.....", "..PP...Q..m.....", "..mP..QQ........", "QQQQ.QQ..m...m..", "QQQQQQ...m..mmm.", "........m....m..", "......mm........", "....m..........."],
+          "fx_enemy_slime_0": ["................", "...h............", "................", "...h............", ".......GGhGG....", "......GhhhhhG...", ".....GhhhjhhhG..", "..GGGGhhjjjhhG..", ".GGGGhhjjjjjhh..", "..GGGGhhjjjhhG..", ".h...GhhhjhhhG..", "......GhhhhhG...", ".......GGhGG..h.", "................", ".....h..........", "................"],
+          "fx_enemy_slime_1": ["................", ".h..............", "................", "...h..GGGGGGG...", ".....GGGGhGGGGh.", "....GGGhhhhhGGG.", "....GGhhhjhhhGG.", "..GGGGhhjjjhhGG.", ".GGGGhhjjjjjhhG.", "..GGGGhhjjjhhGG.", ".hh.GGhhhjhhhGG.", "....GGGhhhhhGGG.", ".....GGGGhGGGG..", "......GGGGGGGh..", ".....h..........", "................"],
+          "fx_enemy_wolf_0": ["................", "...s............", "............rwr.", "...........rwrr.", "..........rwrrs.", ".........rwrrs..", "........rwrrs...", ".......rwrrs....", "......rwrrs.....", ".....rwrrs......", "....rwrrs.......", "...rwrrs........", "..rwrrs.......s.", "..rrrs..........", "..rrs...........", "................"],
+          "fx_enemy_wolf_1": ["................", ".s..............", "............rwr.", "...........rwrr.", "..........rwrrss", ".........rwrrsss", "........rwrrsss.", ".......rwrrsss..", "......rwrrsss...", ".....rwrrsss....", "..s.rwrrsss.....", "...rwrrsss......", "..rwrrsss.......", "..rrrsss.....s..", "..rrsss.........", "....ss.........."],
+          "fx_enemy_beetle_0": ["................", "...3..2222......", "....22333322....", "...2335555355...", "..2355....5552..", "..235....55532..", ".........55.532.", "........555.532.", ".......555..532.", "......555...532.", "......55...532..", ".....555..5532..", "....555555332.3.", "....55.33322....", ".......222......", "................"],
+          "fx_enemy_beetle_1": ["................", ".3....2222......", "....22333322....", "...2335555355...", "..2355555555523.", "..2355...55532..", ".........555532.", "........5555532.", ".......555.5532.", "......555..5532.", "..3...55..5532..", ".....555555532..", "....555555332...", "....55.33322.3..", ".......222......", "................"]
         },
         "themes": {
           "village": {
@@ -1303,6 +734,36 @@
                 },
                 {}
               ]
+            },
+            "cast": {
+              "duration_ms": 300,
+              "poses": [
+                {},
+                {
+                  "y": -4,
+                  "tint": "#d8eeff"
+                },
+                {
+                  "y": -8,
+                  "tint": "#ffffff"
+                },
+                {}
+              ]
+            },
+            "heal": {
+              "duration_ms": 320,
+              "poses": [
+                {
+                  "tint": "#aaffcc"
+                },
+                {
+                  "y": -5
+                },
+                {
+                  "tint": "#caffdf"
+                },
+                {}
+              ]
             }
           },
           "walk_frames": {
@@ -1354,6 +815,187 @@
               "bard_step_right",
               "bard"
             ]
+          }
+        },
+        "effects": {
+          "definitions": {
+            "fx_warrior": {
+              "mode": "impact",
+              "frames": [
+                "fx_warrior_0",
+                "fx_warrior_1"
+              ],
+              "size": 40
+            },
+            "fx_heavy_strike": {
+              "mode": "impact",
+              "frames": [
+                "fx_heavy_strike_0",
+                "fx_heavy_strike_1"
+              ],
+              "size": 68
+            },
+            "fx_paladin": {
+              "mode": "impact",
+              "frames": [
+                "fx_paladin_0",
+                "fx_paladin_1"
+              ],
+              "size": 40
+            },
+            "fx_judgment": {
+              "mode": "impact",
+              "frames": [
+                "fx_judgment_0",
+                "fx_judgment_1"
+              ],
+              "size": 68
+            },
+            "fx_berserker": {
+              "mode": "impact",
+              "frames": [
+                "fx_berserker_0",
+                "fx_berserker_1"
+              ],
+              "size": 40
+            },
+            "fx_whirlwind_axe": {
+              "mode": "impact",
+              "frames": [
+                "fx_whirlwind_axe_0",
+                "fx_whirlwind_axe_1"
+              ],
+              "size": 68
+            },
+            "fx_rogue": {
+              "mode": "impact",
+              "frames": [
+                "fx_rogue_0",
+                "fx_rogue_1"
+              ],
+              "size": 40
+            },
+            "fx_sneak_attack": {
+              "mode": "impact",
+              "frames": [
+                "fx_sneak_attack_0",
+                "fx_sneak_attack_1"
+              ],
+              "size": 68
+            },
+            "fx_archer": {
+              "mode": "projectile",
+              "frames": [
+                "fx_archer_0",
+                "fx_archer_1"
+              ],
+              "size": 40
+            },
+            "fx_precise_shot": {
+              "mode": "projectile",
+              "frames": [
+                "fx_precise_shot_0",
+                "fx_precise_shot_1"
+              ],
+              "size": 68
+            },
+            "fx_elemental_mage": {
+              "mode": "projectile",
+              "frames": [
+                "fx_elemental_mage_0",
+                "fx_elemental_mage_1"
+              ],
+              "size": 40
+            },
+            "fx_fireball": {
+              "mode": "projectile",
+              "frames": [
+                "fx_fireball_0",
+                "fx_fireball_1"
+              ],
+              "size": 68
+            },
+            "fx_cleric": {
+              "mode": "projectile",
+              "frames": [
+                "fx_cleric_0",
+                "fx_cleric_1"
+              ],
+              "size": 40
+            },
+            "fx_heal": {
+              "mode": "aura",
+              "frames": [
+                "fx_heal_0",
+                "fx_heal_1"
+              ],
+              "size": 68
+            },
+            "fx_bard": {
+              "mode": "projectile",
+              "frames": [
+                "fx_bard_0",
+                "fx_bard_1"
+              ],
+              "size": 40
+            },
+            "fx_lament": {
+              "mode": "projectile",
+              "frames": [
+                "fx_lament_0",
+                "fx_lament_1"
+              ],
+              "size": 68
+            },
+            "fx_enemy_slime": {
+              "mode": "impact",
+              "frames": [
+                "fx_enemy_slime_0",
+                "fx_enemy_slime_1"
+              ],
+              "size": 42
+            },
+            "fx_enemy_wolf": {
+              "mode": "impact",
+              "frames": [
+                "fx_enemy_wolf_0",
+                "fx_enemy_wolf_1"
+              ],
+              "size": 42
+            },
+            "fx_enemy_beetle": {
+              "mode": "impact",
+              "frames": [
+                "fx_enemy_beetle_0",
+                "fx_enemy_beetle_1"
+              ],
+              "size": 42
+            }
+          },
+          "attacks": {
+            "warrior": "fx_warrior",
+            "paladin": "fx_paladin",
+            "berserker": "fx_berserker",
+            "rogue": "fx_rogue",
+            "archer": "fx_archer",
+            "elemental_mage": "fx_elemental_mage",
+            "cleric": "fx_cleric",
+            "bard": "fx_bard"
+          },
+          "skills": {
+            "heavy_strike": "fx_heavy_strike",
+            "judgment": "fx_judgment",
+            "whirlwind_axe": "fx_whirlwind_axe",
+            "sneak_attack": "fx_sneak_attack",
+            "precise_shot": "fx_precise_shot",
+            "fireball": "fx_fireball",
+            "heal": "fx_heal",
+            "lament": "fx_lament"
+          },
+          "enemies": {
+            "slime": "fx_enemy_slime",
+            "wolf": "fx_enemy_wolf",
+            "beetle": "fx_enemy_beetle"
           }
         }
       }
