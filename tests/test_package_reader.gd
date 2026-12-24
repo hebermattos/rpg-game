@@ -55,7 +55,14 @@ func _initialize() -> void:
 	_check(not reader.read(package_root.path_join("game.json")).ok, "Enforce nesting depth")
 	var demo := Loader.load_manifest("res://games/demo/game.json")
 	_check(demo.ok and demo.data.modules.party.classes.size() == 8, "Split demo loads all classes")
-	_check(demo.ok and demo.data.modules.adventure.maps.size() == 3 and demo.data.modules.adventure.enemies.size() == 3, "Split demo loads areas and enemies")
+	var map_ids: Array = []
+	var enemy_ids: Array = []
+	if demo.ok:
+		for area: Dictionary in demo.data.modules.adventure.maps:
+			map_ids.append(area.id)
+		for enemy: Dictionary in demo.data.modules.adventure.enemies:
+			enemy_ids.append(enemy.id)
+	_check(demo.ok and map_ids.has_all(["village", "clinic", "outskirts", "equipment_shop"]) and enemy_ids.has_all(["mire_slime", "thorn_wolf", "stone_beetle"]), "Split demo loads required areas and enemies")
 	_check(demo.ok and demo.data.modules.adventure.visuals.sprites.has_all(["grass", "door", "warrior", "doctor", "town_icon"]), "Split demo loads sprites")
 	_check(demo.ok and demo.data.modules.adventure.visuals.themes.world_map.portal == "town_icon", "World map uses town sprite")
 	var alternate := Loader.load_manifest("res://tests/fixtures/alternate.json")
