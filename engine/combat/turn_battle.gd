@@ -153,7 +153,7 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 					var damage := power if effect.type == "true_damage" else maxi(1, power - int(enemy.defense))
 					damage = mini(enemy_hp, damage)
 					enemy_hp -= damage
-					last_events.append({"actor": turn, "class_id": member.class_id, "skill_id": skill.id, "kind": "attack", "target": -1, "hp": enemy_hp})
+					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1, "hp": enemy_hp})
 					message += catalog.text("skill_damage", [member.class_name, skill.name, damage])
 				else:
 					var ally := members[target]
@@ -163,7 +163,7 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 					else:
 						var restored := mini(int(ally.max_hp) - int(ally.hp), power)
 						ally.hp = int(ally.hp) + restored
-						last_events.append({"actor": turn, "class_id": member.class_id, "skill_id": skill.id, "kind": "heal", "target": target, "hp": int(ally.hp)})
+						last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "heal", "target": target, "hp": int(ally.hp)})
 						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
 
 func _enemy_turn() -> void:
