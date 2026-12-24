@@ -9,6 +9,14 @@ var checks := 0
 var failures := 0
 
 func _initialize() -> void:
+	var zones = preload("res://engine/adventure/zone_rules.gd")
+	var template := {"hp": 42, "reward_gold": 20, "reward_gold_variance": 5}
+	var scaled: Dictionary = zones.scaled_enemy(template, 10, {"enemy_hp": 0.2, "enemy_gold": 0.2})
+	check(scaled.hp == 118 and scaled.reward_gold == 56 and scaled.reward_gold_variance == 14 and template.hp == 42, "Zone scaling preserves enemy template")
+	var stock: Dictionary = {"rare": {"rarity": "rare", "required_level": 20}, "epic": {"rarity": "epic", "required_level": 35}}
+	var rules := {"allowed_rarities": ["rare"], "restrict_by_zone_level": true}
+	check(zones.stock(stock, 50, rules, [], true) == ["rare"], "Shop rarity cap")
+	check(zones.stock(stock, 10, rules, [], true).is_empty(), "Shop zone level cap")
 	var loaded := Loader.load_manifest("res://games/demo/game.json")
 	if not loaded.ok:
 		printerr(loaded.errors)
