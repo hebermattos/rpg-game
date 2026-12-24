@@ -138,7 +138,7 @@ func _initialize() -> void:
 	state.setup(config, roster.snapshot())
 	var item_id := ""
 	for id: String in state.equipment.catalog:
-		if state.equipment.can_equip(state.members[0], "main_hand", id):
+		if state.equipment.can_equip(state.members[0], "main_hand", id) and id != state.members[0].equipment.get("main_hand", ""):
 			item_id = id
 			break
 	check(not item_id.is_empty(), "Shop has compatible equipment")
@@ -178,6 +178,16 @@ func _initialize() -> void:
 	check(state.equip_inventory(0, "main_hand", starter), "Equip from shared inventory")
 	check(int(state.equipment.inventory.get(starter, 0)) == 0, "Equipping consumes inventory item")
 	check(not state.equip_inventory(0, "main_hand", starter), "Cannot duplicate equipped item")
+	state.shop = {"stock": [starter]}
+	state.select_shop_member(0)
+	var balance := state.gold
+	check(not state.buy_equipment(starter, "main_hand") and state.gold == balance, "Reject redundant purchase")
+	check(not state.sell_equipment(starter) and state.gold == balance, "Cannot sell equipped item")
+	check(not state.equipment.remove(starter), "Cannot remove unavailable inventory")
+	check(not state.equipment.add(starter, -1), "Reject negative inventory quantity")
+	check(state.equipment.add(starter, 2147483647), "Accept maximum inventory quantity")
+	check(not state.equipment.add(starter) and int(state.equipment.inventory[starter]) == 2147483647, "Reject inventory overflow")
+	check(state.equipment.remove(starter, 2147483647) and not state.equipment.inventory.has(starter), "Remove empty inventory entry")
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

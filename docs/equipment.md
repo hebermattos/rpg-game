@@ -12,3 +12,7 @@ Prices and bonuses are provisional.
 ## Exploration equipment menu
 
 Open Equipment during exploration to select a party member, inspect effective attributes, compare compatible inventory items, equip or unequip them. Removed equipment returns to shared inventory. Changes recalculate HP and MP limits. Equipment changes are blocked during battles, shops and clinic interactions.
+
+## Transaction integrity
+
+Inventory additions and removals reject invalid quantities and overflow. Empty stacks are removed. Replacement returns the previous item before consuming the new item, and failed purchases do not debit gold. Redundant purchases and sales of equipped-only items are rejected. Commerce is unavailable during battle, defeat or clinic interactions.

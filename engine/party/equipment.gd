@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared inventory and equipment operations. No game-specific class IDs.
 
 const SLOTS = ["main_hand", "off_hand", "head", "body", "accessory_1", "accessory_2"]
+const MAX_QUANTITY = 2147483647
 var catalog: Dictionary = {}
 var inventory: Dictionary = {}
 
@@ -16,9 +17,20 @@ func setup(items: Array) -> bool:
 	return true
 
 func add(id: String, quantity: int = 1) -> bool:
-	if not catalog.has(id) or quantity <= 0:
+	var current := int(inventory.get(id, 0))
+	if not catalog.has(id) or quantity <= 0 or current < 0 or quantity > MAX_QUANTITY - current:
 		return false
-	inventory[id] = int(inventory.get(id, 0)) + quantity
+	inventory[id] = current + quantity
+	return true
+
+func remove(id: String, quantity: int = 1) -> bool:
+	var current := int(inventory.get(id, 0))
+	if not catalog.has(id) or quantity <= 0 or current < quantity:
+		return false
+	if current == quantity:
+		inventory.erase(id)
+	else:
+		inventory[id] = current - quantity
 	return true
 
 func can_equip(member: Dictionary, slot: String, id: String) -> bool:
@@ -43,16 +55,22 @@ func equip(member: Dictionary, slot: String, id: String) -> bool:
 	if not can_equip(member, slot, id) or int(inventory.get(id, 0)) <= 0:
 		return false
 	var equipped: Dictionary = member.get("equipment", {})
-	inventory[id] = int(inventory[id]) - 1
-	if equipped.has(slot):
-		add(equipped[slot])
+	var previous: String = equipped.get(slot, "")
+	if previous == id:
+		return true
+	if not previous.is_empty() and not add(previous):
+		return false
+	if not remove(id):
+		if not previous.is_empty():
+			remove(previous)
+		return false
 	equipped[slot] = id
 	member.equipment = equipped
 	return true
 
 func unequip(member: Dictionary, slot: String) -> bool:
 	var equipped: Dictionary = member.get("equipment", {})
-	if not equipped.has(slot):
+	if slot not in SLOTS or not equipped.has(slot):
 		return false
 	if not add(equipped[slot]):
 		return false

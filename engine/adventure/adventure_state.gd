@@ -317,18 +317,18 @@ func select_shop_member(index: int) -> bool:
 	return true
 
 func buy_equipment(id: String, slot: String = "") -> bool:
-	if shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
+	if game_over or battle != null or not healer.is_empty() or shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
 		return false
 	var item: Dictionary = equipment.catalog[id]
 	if shop_member < 0 or shop_member >= members.size():
 		return false
 	var member: Dictionary = members[shop_member]
-	if gold < int(item.price) or not equipment.can_equip(member, slot, id):
+	if int(item.price) < 0 or gold < int(item.price) or member.get("equipment", {}).get(slot, "") == id or not equipment.can_equip(member, slot, id):
 		return false
 	if not equipment.add(id):
 		return false
 	if not equipment.equip(member, slot, id):
-		equipment.inventory[id] = int(equipment.inventory[id]) - 1
+		equipment.remove(id)
 		return false
 	_refresh_equipment_resources(member)
 	gold -= int(item.price)
@@ -336,10 +336,12 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 	return true
 
 func sell_equipment(id: String) -> bool:
-	if shop.is_empty() or int(equipment.inventory.get(id, 0)) <= 0 or not equipment.catalog.has(id):
+	if game_over or battle != null or not healer.is_empty() or shop.is_empty() or not equipment.catalog.has(id):
 		return false
-	equipment.inventory[id] = int(equipment.inventory[id]) - 1
-	gold += int(equipment.catalog[id].sell_price)
+	var price := int(equipment.catalog[id].sell_price)
+	if price < 0 or gold > 9223372036854775807 - price or not equipment.remove(id):
+		return false
+	gold += price
 	message = "Sold %s" % equipment.catalog[id].name
 	return true
 

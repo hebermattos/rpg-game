@@ -72,7 +72,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 					list.add_child(label)
 					var button := Button.new()
 					button.text = "Buy and equip - %d G" % int(item.price) if preview.compatible else "Incompatible (class, level or slot)"
-					button.disabled = not preview.compatible or state.gold < int(item.price)
+					button.disabled = not preview.compatible or state.gold < int(item.price) or current.get("id", "") == id
 					button.custom_minimum_size.y = 42
 					button.pressed.connect(shop_action.bind("buy", id + ":" + slot))
 					list.add_child(button)
