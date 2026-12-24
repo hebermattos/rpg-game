@@ -138,7 +138,7 @@ func move(direction: Vector2i) -> bool:
 				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
 				return true
 	var rows: Array = current_map().rows
-	if current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
+	if symbol in [".", "P"] and current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
 		var exit: Dictionary = current_map().edge_exit
 		map_id = exit.target_map
 		player = Vector2i(int(exit.target_x), int(exit.target_y))
