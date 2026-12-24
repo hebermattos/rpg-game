@@ -1,0 +1,685 @@
+[
+  {
+    "id": "iron_sword",
+    "name": "Iron Sword",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "strength": 3
+    }
+  },
+  {
+    "id": "steel_sword",
+    "name": "Steel Sword",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "strength": 8,
+      "defense": 2
+    }
+  },
+  {
+    "id": "knight_blade",
+    "name": "Knight Blade",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "strength": 15,
+      "defense": 4
+    }
+  },
+  {
+    "id": "royal_sword",
+    "name": "Royal Sword",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "strength": 25,
+      "defense": 6
+    }
+  },
+  {
+    "id": "dawnbringer",
+    "name": "Dawnbringer",
+    "type": "weapon",
+    "subtype": "sword",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "warrior",
+      "paladin"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "strength": 40,
+      "defense": 10
+    }
+  },
+  {
+    "id": "iron_axe",
+    "name": "Iron Axe",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "warrior",
+      "berserker"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 120,
+    "sell_price": 60,
+    "modifiers": {
+      "strength": 5
+    }
+  },
+  {
+    "id": "steel_axe",
+    "name": "Steel Axe",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "warrior",
+      "berserker"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 600,
+    "sell_price": 300,
+    "modifiers": {
+      "strength": 11,
+      "vitality": 2
+    }
+  },
+  {
+    "id": "war_axe",
+    "name": "War Axe",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "warrior",
+      "berserker"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1800,
+    "sell_price": 900,
+    "modifiers": {
+      "strength": 20,
+      "vitality": 4
+    }
+  },
+  {
+    "id": "bloodreaver",
+    "name": "Bloodreaver",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "warrior",
+      "berserker"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 6000,
+    "sell_price": 3000,
+    "modifiers": {
+      "strength": 32,
+      "vitality": 6
+    }
+  },
+  {
+    "id": "titan_cleaver",
+    "name": "Titan Cleaver",
+    "type": "weapon",
+    "subtype": "axe",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "warrior",
+      "berserker"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 18000,
+    "sell_price": 9000,
+    "modifiers": {
+      "strength": 50,
+      "vitality": 10
+    }
+  },
+  {
+    "id": "iron_dagger",
+    "name": "Iron Dagger",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 80,
+    "sell_price": 40,
+    "modifiers": {
+      "strength": 2,
+      "agility": 3
+    }
+  },
+  {
+    "id": "steel_dagger",
+    "name": "Steel Dagger",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 400,
+    "sell_price": 200,
+    "modifiers": {
+      "strength": 5,
+      "agility": 7
+    }
+  },
+  {
+    "id": "shadow_fang",
+    "name": "Shadow Fang",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1200,
+    "sell_price": 600,
+    "modifiers": {
+      "strength": 10,
+      "agility": 14
+    }
+  },
+  {
+    "id": "phantom_blade",
+    "name": "Phantom Blade",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 4000,
+    "sell_price": 2000,
+    "modifiers": {
+      "strength": 17,
+      "agility": 23
+    }
+  },
+  {
+    "id": "night_whisper",
+    "name": "Night Whisper",
+    "type": "weapon",
+    "subtype": "dagger",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "rogue"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 12000,
+    "sell_price": 6000,
+    "modifiers": {
+      "strength": 28,
+      "agility": 35
+    }
+  },
+  {
+    "id": "shortbow",
+    "name": "Shortbow",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "strength": 3,
+      "agility": 2
+    }
+  },
+  {
+    "id": "longbow",
+    "name": "Longbow",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "strength": 8,
+      "agility": 4
+    }
+  },
+  {
+    "id": "hunter_bow",
+    "name": "Hunter Bow",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "strength": 15,
+      "agility": 8
+    }
+  },
+  {
+    "id": "windpiercer",
+    "name": "Windpiercer",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "strength": 25,
+      "agility": 13
+    }
+  },
+  {
+    "id": "starfall_bow",
+    "name": "Starfall Bow",
+    "type": "weapon",
+    "subtype": "bow",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "archer"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "strength": 40,
+      "agility": 20
+    }
+  },
+  {
+    "id": "wooden_staff",
+    "name": "Wooden Staff",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "magic": 4,
+      "spirit": 1
+    }
+  },
+  {
+    "id": "crystal_staff",
+    "name": "Crystal Staff",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "magic": 9,
+      "spirit": 3
+    }
+  },
+  {
+    "id": "runic_staff",
+    "name": "Runic Staff",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "magic": 17,
+      "spirit": 6
+    }
+  },
+  {
+    "id": "astral_staff",
+    "name": "Astral Staff",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "magic": 28,
+      "spirit": 10
+    }
+  },
+  {
+    "id": "worldshaper",
+    "name": "Worldshaper",
+    "type": "weapon",
+    "subtype": "staff",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "elemental_mage"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "magic": 45,
+      "spirit": 15
+    }
+  },
+  {
+    "id": "iron_mace",
+    "name": "Iron Mace",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric",
+      "paladin"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "strength": 2,
+      "spirit": 3
+    }
+  },
+  {
+    "id": "blessed_mace",
+    "name": "Blessed Mace",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric",
+      "paladin"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "strength": 4,
+      "spirit": 8
+    }
+  },
+  {
+    "id": "sacred_hammer",
+    "name": "Sacred Hammer",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric",
+      "paladin"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "strength": 8,
+      "spirit": 15
+    }
+  },
+  {
+    "id": "divine_scepter",
+    "name": "Divine Scepter",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric",
+      "paladin"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "strength": 13,
+      "spirit": 25
+    }
+  },
+  {
+    "id": "eternal_light",
+    "name": "Eternal Light",
+    "type": "weapon",
+    "subtype": "mace",
+    "slot": "main_hand",
+    "hands": 1,
+    "allowed_classes": [
+      "cleric",
+      "paladin"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "strength": 20,
+      "spirit": 40
+    }
+  },
+  {
+    "id": "wooden_lute",
+    "name": "Wooden Lute",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 100,
+    "sell_price": 50,
+    "modifiers": {
+      "spirit": 3,
+      "magic": 1,
+      "agility": 1
+    }
+  },
+  {
+    "id": "silver_mandolin",
+    "name": "Silver Mandolin",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 500,
+    "sell_price": 250,
+    "modifiers": {
+      "spirit": 7,
+      "magic": 3,
+      "agility": 3
+    }
+  },
+  {
+    "id": "runic_harp",
+    "name": "Runic Harp",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 1500,
+    "sell_price": 750,
+    "modifiers": {
+      "spirit": 13,
+      "magic": 6,
+      "agility": 5
+    }
+  },
+  {
+    "id": "celestial_lyre",
+    "name": "Celestial Lyre",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 5000,
+    "sell_price": 2500,
+    "modifiers": {
+      "spirit": 22,
+      "magic": 10,
+      "agility": 8
+    }
+  },
+  {
+    "id": "song_of_eternity",
+    "name": "Song of Eternity",
+    "type": "weapon",
+    "subtype": "instrument",
+    "slot": "main_hand",
+    "hands": 2,
+    "allowed_classes": [
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 15000,
+    "sell_price": 7500,
+    "modifiers": {
+      "spirit": 35,
+      "magic": 16,
+      "agility": 12
+    }
+  }
+]

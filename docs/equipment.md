@@ -1,0 +1,10 @@
+# Equipment foundation
+
+The demo catalog contains 70 items in four JSON files under games/demo/equipment.
+The equipment module accepts a combined array of definitions and owns shared inventory counts.
+Equipment is stored per member as slot-to-item IDs. Natural attributes are never mutated.
+Two-handed weapons require an empty off hand; remove the shield before equipping one.
+The two accessory slots accept the same item category. Duplicate accessories require separate inventory copies.
+Effective attributes are calculated on demand. Direct maximum MP modifiers are exposed separately through modifiers().
+This foundation does not yet wire the catalog into adventure loading, combat, HP/MP recalculation, shops, or the user interface.
+Prices and bonuses are provisional.
