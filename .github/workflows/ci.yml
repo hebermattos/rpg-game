@@ -39,21 +39,32 @@ jobs:
         run: godot --headless --path . --editor --import --quit
       - name: Run engine tests
         run: |
-          godot --headless --path . --script tests/test_manifest.gd
-          godot --headless --path . --script tests/test_package_reader.gd
-          godot --headless --path . --script tests/test_world.gd
-          godot --headless --path . --script tests/test_world_view.gd
-          godot --headless --path . --script tests/test_party.gd
-          godot --headless --path . --script tests/test_party_view.gd
-          godot --headless --path . --script tests/test_adventure.gd
-          godot --headless --path . --script tests/test_adventure_view.gd
-          godot --headless --path . --script tests/test_random_encounters.gd
-          godot --headless --path . --script tests/test_pixel_atlas.gd
-          godot --headless --path . --script tests/test_animation.gd
-          godot --headless --path . --script tests/test_skill_effects.gd
-          godot --headless --path . --script tests/test_polish.gd
-          godot --headless --path . --script tests/test_reuse.gd
-          godot --headless --path . --script tests/test_hardening.gd
+          failed=0
+          for script in \
+            tests/test_manifest.gd \
+            tests/test_package_reader.gd \
+            tests/test_world.gd \
+            tests/test_world_view.gd \
+            tests/test_party.gd \
+            tests/test_party_view.gd \
+            tests/test_adventure.gd \
+            tests/test_adventure_view.gd \
+            tests/test_random_encounters.gd \
+            tests/test_pixel_atlas.gd \
+            tests/test_animation.gd \
+            tests/test_skill_effects.gd \
+            tests/test_polish.gd \
+            tests/test_reuse.gd \
+            tests/test_hardening.gd \
+          ; do
+            echo "::group::$script"
+            if ! godot --headless --path . --script "$script"; then
+              echo "::error::Failed: $script"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - name: Smoke test demo
         run: |
           set -o pipefail
