@@ -112,6 +112,7 @@ func _initialize() -> void:
 	check(not skill_battle.act("skill:warrior_mastery_5"), "Insufficient mana rejects skill")
 	hero.mp = 10
 	check(skill_battle.act("skill:warrior_mastery_5") and hero.mp == 5, "Skill consumes mana")
+	check(skill_battle.shields.has(0), "Composite skill creates shield")
 	hero.hp = 0
 	check(Progression.award(hero, 1000, config.progression, "vitality", 5) == 0 and hero.xp == 1600, "Defeated hero receives no XP")
 	print("%d adventure checks, %d failures" % [checks, failures])
