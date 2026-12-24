@@ -13,6 +13,8 @@ var player: Vector2i
 var members: Array[Dictionary] = []
 var gold := 0
 var healer: Dictionary = {}
+var shop: Dictionary = {}
+var equipment = preload("res://engine/party/equipment.gd").new()
 var battle: RefCounted
 var encounter_key := ""
 var random_encounters := EncounterTable.new()
@@ -72,9 +74,9 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 			spawns += row.count("P")
 		if spawns != 1:
 			errors.append("Adventure: expected one spawn in '%s'" % map.id)
-		for collection: String in ["portals", "healers", "encounters"]:
-			var symbol: String = {"portals":"D", "healers":"H", "encounters":"M"}[collection]
-			for event: Dictionary in map[collection]:
+		for collection: String in ["portals", "healers", "encounters", "shops"]:
+			var symbol: String = {"portals":"D", "healers":"H", "encounters":"M", "shops":"S"}[collection]
+			for event: Dictionary in map.get(collection, []):
 				var at := Vector2i(int(event.x), int(event.y))
 				if tile_in(rows, at) != symbol or used.has(at):
 					errors.append("Adventure: invalid or duplicate %s tile in '%s'" % [symbol, map.id])
@@ -88,7 +90,7 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 					errors.append("Adventure: unknown encounter enemy")
 		for y in rows.size():
 			for x in rows[y].length():
-				if rows[y][x] in ["D", "H", "M"] and not used.has(Vector2i(x, y)):
+				if rows[y][x] in ["D", "H", "M", "S"] and not used.has(Vector2i(x, y)):
 					errors.append("Adventure: event tile without definition in '%s'" % map.id)
 	return errors
 
@@ -102,6 +104,11 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	enemies.clear()
 	defeated.clear()
 	healer.clear()
+	shop.clear()
+	var items: Array = []
+	for group: Array in config.get("equipment_catalogs", []):
+		items.append_array(group)
+	equipment.setup(items)
 	battle = null
 	encounter_key = ""
 	random_encounters.initialize(random_seed)
@@ -135,11 +142,18 @@ func current_map() -> Dictionary:
 	return maps[map_id]
 
 func move(direction: Vector2i) -> bool:
-	if not maps.has(map_id) or game_over or battle != null or not healer.is_empty() or abs(direction.x) + abs(direction.y) != 1:
+	if not maps.has(map_id) or game_over or battle != null or not healer.is_empty() or not shop.is_empty() or abs(direction.x) + abs(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
 	if symbol == "#":
+		return false
+	if symbol == "S":
+		for event: Dictionary in current_map().get("shops", []):
+			if Vector2i(int(event.x), int(event.y)) == destination:
+				shop = event.duplicate(true)
+				message = shop.name
+				return true
 		return false
 	if symbol == "H":
 		for event: Dictionary in current_map().healers:
@@ -243,3 +257,25 @@ func combat_action(command: String) -> bool:
 		game_over = true
 		battle = null
 	return true
+
+func buy_equipment(id: String) -> bool:
+	if shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
+		return false
+	var item: Dictionary = equipment.catalog[id]
+	if gold < int(item.price) or not equipment.add(id):
+		return false
+	gold -= int(item.price)
+	message = "Purchased %s" % item.name
+	return true
+
+func sell_equipment(id: String) -> bool:
+	if shop.is_empty() or int(equipment.inventory.get(id, 0)) <= 0 or not equipment.catalog.has(id):
+		return false
+	equipment.inventory[id] = int(equipment.inventory[id]) - 1
+	gold += int(equipment.catalog[id].sell_price)
+	message = "Sold %s" % equipment.catalog[id].name
+	return true
+
+func close_shop() -> void:
+	shop.clear()
+	message = "Left shop"
