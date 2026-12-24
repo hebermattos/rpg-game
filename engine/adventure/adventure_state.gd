@@ -210,13 +210,19 @@ func combat_action(command: String) -> bool:
 		var reward := int(battle.enemy.reward_gold)
 		gold += reward
 		var xp := int(battle.enemy.get("reward_xp", 0))
+		var progression_message := ""
 		for member: Dictionary in members:
-			Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality))
+			var previous_xp := int(member.get("xp", 0))
+			var levels := Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality))
+			if int(member.get("xp", 0)) > previous_xp:
+				progression_message += catalog.text("xp_reward", [member.class_name, int(member.xp) - previous_xp])
+			if levels > 0:
+				progression_message += catalog.text("level_up", [member.class_name, member.level])
 		if not encounter_key.is_empty():
 			defeated[encounter_key] = true
 		encounter_key = ""
 		random_encounters.reset(current_map().get("random_encounters", {}))
-		message += catalog.text("reward", [reward])
+		message += catalog.text("reward", [reward]) + progression_message
 		battle = null
 	elif battle.outcome == "defeat":
 		game_over = true
