@@ -4,7 +4,7 @@ extends RefCounted
 static func threshold(level: int, rules: Dictionary) -> int:
 	return int(rules.xp_factor) * (level - 1) * (level - 1)
 
-static func award(member: Dictionary, amount: int, rules: Dictionary, vitality: String, hp_factor: int) -> int:
+static func award(member: Dictionary, amount: int, rules: Dictionary, vitality: String, hp_factor: int, vitality_bonus: int = 0) -> int:
 	if rules.is_empty() or int(member.hp) <= 0 or amount <= 0:
 		return 0
 	var maximum := int(rules.max_level)
@@ -22,6 +22,6 @@ static func award(member: Dictionary, amount: int, rules: Dictionary, vitality: 
 				var cap := int(member.get("attribute_caps", {}).get(id, 999))
 				member.attributes[id] = mini(cap, int(member.attributes[id]) + int(rule.amount))
 		var old_hp := int(member.max_hp)
-		member.max_hp = maxi(1, int(member.attributes[vitality]) * hp_factor)
-		member.hp = mini(int(member.max_hp), int(member.hp) + int(member.max_hp) - old_hp)
+		member.max_hp = maxi(1, maxi(0, int(member.attributes[vitality]) + vitality_bonus) * hp_factor)
+		member.hp = clampi(int(member.hp) + int(member.max_hp) - old_hp, 1, int(member.max_hp))
 	return gained
