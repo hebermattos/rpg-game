@@ -1,0 +1,32 @@
+{
+  "id": "clinic",
+  "name": "Village Clinic",
+  "rows": [
+    "#######",
+    "#.....#",
+    "#..H..#",
+    "#.....#",
+    "#.....#",
+    "#..P..#",
+    "###D###"
+  ],
+  "portals": [
+    {
+      "x": 3,
+      "y": 6,
+      "target_map": "village",
+      "target_x": 3,
+      "target_y": 4
+    }
+  ],
+  "healers": [
+    {
+      "x": 3,
+      "y": 2,
+      "name": "Doctor Rowan",
+      "cost": 10
+    }
+  ],
+  "encounters": [],
+  "theme": "clinic"
+}

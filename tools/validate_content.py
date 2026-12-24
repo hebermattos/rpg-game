@@ -1,5 +1,6 @@
 """Validate every bundled game manifest using JSON Schema Draft 2020-12."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,56 @@ def read_json(path):
     if path.stat().st_size > 65536:
         raise ValueError("File exceeds 65536 bytes")
     return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
+
+
+MAX_PACKAGE_BYTES = 524288
+MAX_PACKAGE_FILES = 64
+MAX_PACKAGE_DEPTH = 64
+REFERENCE_PATTERN = re.compile(r"[a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)*[.]json")
+
+
+def read_package(path):
+    """Resolve explicit, package-relative JSON references before schema validation."""
+    root = path.parent.resolve()
+    seen = set()
+    total_bytes = 0
+
+    def load(file, depth):
+        nonlocal total_bytes
+        if file in seen:
+            raise ValueError(f"Repeated or circular content reference: {file}")
+        if len(seen) >= MAX_PACKAGE_FILES:
+            raise ValueError(f"Package exceeds {MAX_PACKAGE_FILES} JSON files")
+        seen.add(file)
+        size = file.stat().st_size
+        if size > 65536:
+            raise ValueError(f"File exceeds 65536 bytes: {file}")
+        total_bytes += size
+        if total_bytes > MAX_PACKAGE_BYTES:
+            raise ValueError(f"Package exceeds {MAX_PACKAGE_BYTES} bytes")
+        return expand(read_json(file), depth, file)
+
+    def expand(value, depth, origin):
+        if depth > MAX_PACKAGE_DEPTH:
+            raise ValueError(f"Package exceeds nesting depth {MAX_PACKAGE_DEPTH}: {origin}")
+        if isinstance(value, dict):
+            if "$file" in value:
+                reference = value["$file"]
+                if (len(value) != 1 or not isinstance(reference, str)
+                        or len(reference) > 160 or not REFERENCE_PATTERN.fullmatch(reference)):
+                    raise ValueError(f"Invalid content reference in {origin}")
+                target = root
+                for component in reference.split("/"):
+                    target = target / component
+                    if target.is_symlink():
+                        raise ValueError(f"Symlink content reference is not allowed: {reference}")
+                return load(target, depth + 1)
+            return {key: expand(item, depth + 1, origin) for key, item in value.items()}
+        if isinstance(value, list):
+            return [expand(item, depth + 1, origin) for item in value]
+        return value
+
+    return load(root / path.name, 0)
 
 
 def world_errors(manifest):
@@ -192,7 +243,7 @@ def main():
     for path in paths:
         relative = path.relative_to(ROOT)
         try:
-            manifest = read_json(path)
+            manifest = read_package(path)
         except (OSError, ValueError) as error:
             print(f"{relative}: {error}", file=sys.stderr)
             failed = True

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sacred_shield",
+    "name": "Sacred Shield"
+  },
+  {
+    "id": "minor_heal",
+    "name": "Minor Heal"
+  },
+  {
+    "id": "judgment",
+    "name": "Judgment",
+    "combat": {
+      "kind": "damage",
+      "attribute": "spirit",
+      "bonus": 5,
+      "uses": 2
+    }
+  }
+]

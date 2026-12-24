@@ -1,0 +1,43 @@
+{
+  "id": "outskirts",
+  "name": "Willowbrook Outskirts",
+  "rows": [
+    "######D######",
+    "#.....P.....#",
+    "#..##.......#",
+    "#.....##....#",
+    "#...........#",
+    "#..##.......#",
+    "#############"
+  ],
+  "portals": [
+    {
+      "x": 6,
+      "y": 0,
+      "target_map": "village",
+      "target_x": 6,
+      "target_y": 6
+    }
+  ],
+  "healers": [],
+  "encounters": [],
+  "random_encounters": {
+    "chance_percent": 15,
+    "safe_steps": 5,
+    "pool": [
+      {
+        "enemy": "mire_slime",
+        "weight": 50
+      },
+      {
+        "enemy": "thorn_wolf",
+        "weight": 30
+      },
+      {
+        "enemy": "stone_beetle",
+        "weight": 20
+      }
+    ]
+  },
+  "theme": "forest"
+}

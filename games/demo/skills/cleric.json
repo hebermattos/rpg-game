@@ -1,0 +1,20 @@
+[
+  {
+    "id": "heal",
+    "name": "Heal",
+    "combat": {
+      "kind": "heal",
+      "attribute": "spirit",
+      "bonus": 8,
+      "uses": 2
+    }
+  },
+  {
+    "id": "purify",
+    "name": "Purify"
+  },
+  {
+    "id": "blessing",
+    "name": "Blessing"
+  }
+]

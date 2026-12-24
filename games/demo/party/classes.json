@@ -1,0 +1,130 @@
+[
+  {
+    "id": "warrior",
+    "name": "Warrior",
+    "role": "Physical tank",
+    "attributes": {
+      "strength": 8,
+      "defense": 9,
+      "agility": 4,
+      "magic": 1,
+      "spirit": 3,
+      "vitality": 9
+    },
+    "skills": {
+      "$file": "skills/warrior.json"
+    }
+  },
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "role": "Hybrid tank",
+    "attributes": {
+      "strength": 7,
+      "defense": 8,
+      "agility": 3,
+      "magic": 5,
+      "spirit": 7,
+      "vitality": 8
+    },
+    "skills": {
+      "$file": "skills/paladin.json"
+    }
+  },
+  {
+    "id": "berserker",
+    "name": "Berserker",
+    "role": "Physical damage",
+    "attributes": {
+      "strength": 10,
+      "defense": 4,
+      "agility": 6,
+      "magic": 1,
+      "spirit": 2,
+      "vitality": 9
+    },
+    "skills": {
+      "$file": "skills/berserker.json"
+    }
+  },
+  {
+    "id": "rogue",
+    "name": "Rogue",
+    "role": "Damage and agility",
+    "attributes": {
+      "strength": 7,
+      "defense": 3,
+      "agility": 10,
+      "magic": 2,
+      "spirit": 3,
+      "vitality": 5
+    },
+    "skills": {
+      "$file": "skills/rogue.json"
+    }
+  },
+  {
+    "id": "archer",
+    "name": "Archer",
+    "role": "Ranged damage",
+    "attributes": {
+      "strength": 7,
+      "defense": 4,
+      "agility": 9,
+      "magic": 2,
+      "spirit": 4,
+      "vitality": 5
+    },
+    "skills": {
+      "$file": "skills/archer.json"
+    }
+  },
+  {
+    "id": "elemental_mage",
+    "name": "Elemental Mage",
+    "role": "Magic damage",
+    "attributes": {
+      "strength": 1,
+      "defense": 2,
+      "agility": 5,
+      "magic": 10,
+      "spirit": 7,
+      "vitality": 4
+    },
+    "skills": {
+      "$file": "skills/elemental_mage.json"
+    }
+  },
+  {
+    "id": "cleric",
+    "name": "Cleric",
+    "role": "Healing and support",
+    "attributes": {
+      "strength": 3,
+      "defense": 4,
+      "agility": 4,
+      "magic": 7,
+      "spirit": 10,
+      "vitality": 6
+    },
+    "skills": {
+      "$file": "skills/cleric.json"
+    }
+  },
+  {
+    "id": "bard",
+    "name": "Bard",
+    "role": "Support and control",
+    "attributes": {
+      "strength": 4,
+      "defense": 4,
+      "agility": 8,
+      "magic": 6,
+      "spirit": 8,
+      "vitality": 5
+    },
+    "skills": {
+      "$file": "skills/bard.json"
+    }
+  }
+]

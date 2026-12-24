@@ -1,0 +1,181 @@
+{
+  "definitions": {
+    "fx_warrior": {
+      "mode": "impact",
+      "frames": [
+        "fx_warrior_0",
+        "fx_warrior_1"
+      ],
+      "size": 40
+    },
+    "fx_heavy_strike": {
+      "mode": "impact",
+      "frames": [
+        "fx_heavy_strike_0",
+        "fx_heavy_strike_1"
+      ],
+      "size": 68
+    },
+    "fx_paladin": {
+      "mode": "impact",
+      "frames": [
+        "fx_paladin_0",
+        "fx_paladin_1"
+      ],
+      "size": 40
+    },
+    "fx_judgment": {
+      "mode": "impact",
+      "frames": [
+        "fx_judgment_0",
+        "fx_judgment_1"
+      ],
+      "size": 68
+    },
+    "fx_berserker": {
+      "mode": "impact",
+      "frames": [
+        "fx_berserker_0",
+        "fx_berserker_1"
+      ],
+      "size": 40
+    },
+    "fx_whirlwind_axe": {
+      "mode": "impact",
+      "frames": [
+        "fx_whirlwind_axe_0",
+        "fx_whirlwind_axe_1"
+      ],
+      "size": 68
+    },
+    "fx_rogue": {
+      "mode": "impact",
+      "frames": [
+        "fx_rogue_0",
+        "fx_rogue_1"
+      ],
+      "size": 40
+    },
+    "fx_sneak_attack": {
+      "mode": "impact",
+      "frames": [
+        "fx_sneak_attack_0",
+        "fx_sneak_attack_1"
+      ],
+      "size": 68
+    },
+    "fx_archer": {
+      "mode": "projectile",
+      "frames": [
+        "fx_archer_0",
+        "fx_archer_1"
+      ],
+      "size": 40
+    },
+    "fx_precise_shot": {
+      "mode": "projectile",
+      "frames": [
+        "fx_precise_shot_0",
+        "fx_precise_shot_1"
+      ],
+      "size": 68
+    },
+    "fx_elemental_mage": {
+      "mode": "projectile",
+      "frames": [
+        "fx_elemental_mage_0",
+        "fx_elemental_mage_1"
+      ],
+      "size": 40
+    },
+    "fx_fireball": {
+      "mode": "projectile",
+      "frames": [
+        "fx_fireball_0",
+        "fx_fireball_1"
+      ],
+      "size": 68
+    },
+    "fx_cleric": {
+      "mode": "projectile",
+      "frames": [
+        "fx_cleric_0",
+        "fx_cleric_1"
+      ],
+      "size": 40
+    },
+    "fx_heal": {
+      "mode": "aura",
+      "frames": [
+        "fx_heal_0",
+        "fx_heal_1"
+      ],
+      "size": 68
+    },
+    "fx_bard": {
+      "mode": "projectile",
+      "frames": [
+        "fx_bard_0",
+        "fx_bard_1"
+      ],
+      "size": 40
+    },
+    "fx_lament": {
+      "mode": "projectile",
+      "frames": [
+        "fx_lament_0",
+        "fx_lament_1"
+      ],
+      "size": 68
+    },
+    "fx_enemy_slime": {
+      "mode": "impact",
+      "frames": [
+        "fx_enemy_slime_0",
+        "fx_enemy_slime_1"
+      ],
+      "size": 42
+    },
+    "fx_enemy_wolf": {
+      "mode": "impact",
+      "frames": [
+        "fx_enemy_wolf_0",
+        "fx_enemy_wolf_1"
+      ],
+      "size": 42
+    },
+    "fx_enemy_beetle": {
+      "mode": "impact",
+      "frames": [
+        "fx_enemy_beetle_0",
+        "fx_enemy_beetle_1"
+      ],
+      "size": 42
+    }
+  },
+  "attacks": {
+    "warrior": "fx_warrior",
+    "paladin": "fx_paladin",
+    "berserker": "fx_berserker",
+    "rogue": "fx_rogue",
+    "archer": "fx_archer",
+    "elemental_mage": "fx_elemental_mage",
+    "cleric": "fx_cleric",
+    "bard": "fx_bard"
+  },
+  "skills": {
+    "heavy_strike": "fx_heavy_strike",
+    "judgment": "fx_judgment",
+    "whirlwind_axe": "fx_whirlwind_axe",
+    "sneak_attack": "fx_sneak_attack",
+    "precise_shot": "fx_precise_shot",
+    "fireball": "fx_fireball",
+    "heal": "fx_heal",
+    "lament": "fx_lament"
+  },
+  "enemies": {
+    "slime": "fx_enemy_slime",
+    "wolf": "fx_enemy_wolf",
+    "beetle": "fx_enemy_beetle"
+  }
+}

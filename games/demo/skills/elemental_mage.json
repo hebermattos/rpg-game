@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fireball",
+    "name": "Fireball",
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 5,
+      "uses": 2
+    }
+  },
+  {
+    "id": "lightning",
+    "name": "Lightning"
+  },
+  {
+    "id": "ice_lance",
+    "name": "Ice Lance"
+  }
+]

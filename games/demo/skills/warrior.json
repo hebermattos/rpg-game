@@ -1,0 +1,20 @@
+[
+  {
+    "id": "taunt",
+    "name": "Taunt"
+  },
+  {
+    "id": "heavy_strike",
+    "name": "Heavy Strike",
+    "combat": {
+      "kind": "damage",
+      "attribute": "strength",
+      "bonus": 4,
+      "uses": 2
+    }
+  },
+  {
+    "id": "guard",
+    "name": "Guard"
+  }
+]
