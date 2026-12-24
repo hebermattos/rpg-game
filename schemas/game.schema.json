@@ -2,17 +2,54 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Game manifest v1",
   "type": "object",
-  "required": ["schema_version", "id", "title"],
+  "required": [
+    "schema_version",
+    "id",
+    "title"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"type": "integer", "enum": [1]},
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
-    "title": {"type": "string", "minLength": 1, "maxLength": 100},
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
     "modules": {
       "type": "object",
       "default": {},
       "additionalProperties": false,
-      "properties": {}
+      "properties": {
+        "world": {
+          "type": "object",
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 9,
+              "items": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 16,
+                "pattern": "^[.#PTE]+$"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
