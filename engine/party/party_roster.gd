@@ -92,6 +92,7 @@ func snapshot() -> Array[Dictionary]:
 			"skills": job.skills.duplicate(true),
 			"level": 1,
 			"xp": 0,
+			"starting_equipment": job.get("starting_equipment", {}).duplicate(true),
 			"growth": job.get("growth", {}).duplicate(true),
 			"periodic_growth": job.get("periodic_growth", {}).duplicate(true),
 			"attribute_caps": caps.duplicate(true),
