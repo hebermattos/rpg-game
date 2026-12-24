@@ -1,64 +1,122 @@
 [
   {
-    "id": "song_of_courage",
-    "name": "Song of Courage"
-  },
-  {
     "id": "lament",
     "name": "Lament",
+    "required_level": 1,
     "combat": {
       "kind": "damage",
       "attribute": "spirit",
       "bonus": 4,
-      "uses": 2
+      "uses": 20,
+      "mp_cost": 3
     }
-  },
-  {
-    "id": "restoring_melody",
-    "name": "Restoring Melody"
   },
   {
     "id": "bard_mastery_5",
-    "name": "Restoration I",
+    "name": "Sonic Note",
     "required_level": 5,
     "combat": {
-      "kind": "heal",
-      "attribute": "spirit",
-      "bonus": 6,
-      "uses": 2
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 10,
+      "uses": 20,
+      "mp_cost": 5
     }
   },
   {
-    "id": "bard_mastery_10",
-    "name": "Restoration II",
+    "id": "bard_skill_3",
+    "name": "Ballad",
     "required_level": 10,
     "combat": {
       "kind": "heal",
       "attribute": "spirit",
-      "bonus": 10,
-      "uses": 2
+      "bonus": 14,
+      "uses": 20,
+      "mp_cost": 8
     }
   },
   {
-    "id": "bard_mastery_15",
-    "name": "Restoration III",
+    "id": "bard_skill_4",
+    "name": "Resonance",
     "required_level": 15,
     "combat": {
-      "kind": "heal",
-      "attribute": "spirit",
-      "bonus": 14,
-      "uses": 2
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 18,
+      "uses": 20,
+      "mp_cost": 11
     }
   },
   {
-    "id": "bard_mastery_20",
-    "name": "Restoration IV",
+    "id": "bard_skill_5",
+    "name": "Hymn",
     "required_level": 20,
     "combat": {
       "kind": "heal",
       "attribute": "spirit",
-      "bonus": 18,
-      "uses": 2
+      "bonus": 22,
+      "uses": 20,
+      "mp_cost": 15
+    }
+  },
+  {
+    "id": "bard_skill_6",
+    "name": "Crescendo",
+    "required_level": 25,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 26,
+      "uses": 20,
+      "mp_cost": 20
+    }
+  },
+  {
+    "id": "bard_skill_7",
+    "name": "Anthem",
+    "required_level": 30,
+    "combat": {
+      "kind": "heal",
+      "attribute": "spirit",
+      "bonus": 30,
+      "uses": 20,
+      "mp_cost": 26
+    }
+  },
+  {
+    "id": "bard_skill_8",
+    "name": "Echo",
+    "required_level": 35,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 34,
+      "uses": 20,
+      "mp_cost": 33
+    }
+  },
+  {
+    "id": "bard_skill_9",
+    "name": "Grand Chorus",
+    "required_level": 40,
+    "combat": {
+      "kind": "heal",
+      "attribute": "spirit",
+      "bonus": 38,
+      "uses": 20,
+      "mp_cost": 41
+    }
+  },
+  {
+    "id": "bard_skill_10",
+    "name": "Finale",
+    "required_level": 50,
+    "combat": {
+      "kind": "damage",
+      "attribute": "magic",
+      "bonus": 42,
+      "uses": 20,
+      "mp_cost": 50
     }
   }
 ]
