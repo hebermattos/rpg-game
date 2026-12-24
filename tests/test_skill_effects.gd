@@ -55,8 +55,10 @@ func _run() -> void:
 		var initial_hp: Array[int] = []
 		for member in state.members:
 			initial_hp.append(int(member.hp))
+		var initial_mp := int(state.members[0].mp)
+		var cost := int(skill.combat.mp_cost)
 		check(battle.act("skill:" + skill.id), skill.id + " usable")
-		check(battle.remaining_uses(0, skill) == 1 and battle.turn == 1, skill.id + " consumes use and turn")
+		check(int(state.members[0].mp) == initial_mp - cost and battle.turn == 1, skill.id + " consumes MP and turn")
 		var event: Dictionary = battle.last_events[0]
 		check(event.skill_id == skill.id and event.class_id == job.id, "Skill identity in presentation event")
 		if skill.combat.kind == "heal":
@@ -77,9 +79,10 @@ func _run() -> void:
 			state.members[1].hp = 1
 		check(battle.act("skill:" + skill.id), skill.id + " second use")
 		battle.turn = 0
-		check(not battle.act("skill:" + skill.id) and battle.remaining_uses(0, skill) == 0 and battle.turn == 0, skill.id + " exhausted, no turn consumed")
+		state.members[0].mp = cost - 1
+		check(not battle.act("skill:" + skill.id) and battle.turn == 0, skill.id + " insufficient MP, no turn consumed")
 		battle.setup(state.members, config.enemies[0], config)
-		check(battle.remaining_uses(0, skill) == 2, skill.id + " uses reset next encounter")
+		check(int(state.members[0].mp) == cost - 1, skill.id + " MP persists next encounter")
 	for enemy: Dictionary in config.enemies:
 		var effect := motion.effect_for({"actor":-1,"appearance":enemy.appearance})
 		check(not effect.is_empty() and atlas.texture(effect.frames[0]) != null, "Enemy effect " + enemy.id)
