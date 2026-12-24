@@ -299,7 +299,26 @@
           "hp": 42,
           "attack": 14,
           "defense": 2,
-          "reward_gold": 20
+          "reward_gold": 20,
+          "appearance": "slime"
+        },
+        {
+          "id": "thorn_wolf",
+          "name": "Thorn Wolf",
+          "hp": 34,
+          "attack": 16,
+          "defense": 1,
+          "reward_gold": 18,
+          "appearance": "wolf"
+        },
+        {
+          "id": "stone_beetle",
+          "name": "Stone Beetle",
+          "hp": 36,
+          "attack": 12,
+          "defense": 4,
+          "reward_gold": 24,
+          "appearance": "beetle"
         }
       ],
       "maps": [
@@ -374,7 +393,7 @@
             "#.....P.....#",
             "#..##.......#",
             "#.....##....#",
-            "#........M..#",
+            "#...........#",
             "#..##.......#",
             "#############"
           ],
@@ -388,13 +407,25 @@
             }
           ],
           "healers": [],
-          "encounters": [
-            {
-              "x": 9,
-              "y": 4,
-              "enemy": "mire_slime"
-            }
-          ]
+          "encounters": [],
+          "random_encounters": {
+            "chance_percent": 15,
+            "safe_steps": 5,
+            "pool": [
+              {
+                "enemy": "mire_slime",
+                "weight": 50
+              },
+              {
+                "enemy": "thorn_wolf",
+                "weight": 30
+              },
+              {
+                "enemy": "stone_beetle",
+                "weight": 20
+              }
+            ]
+          }
         }
       ]
     }

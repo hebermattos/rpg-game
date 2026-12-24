@@ -2,6 +2,7 @@ extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
+const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
 var config: Dictionary
 var maps: Dictionary = {}
 var enemies: Dictionary = {}
@@ -12,6 +13,7 @@ var gold := 0
 var healer: Dictionary = {}
 var battle: RefCounted
 var encounter_key := ""
+var random_encounters := EncounterTable.new()
 var defeated: Dictionary = {}
 var message := ""
 var game_over := false
@@ -42,6 +44,13 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 	if not map_index.has(data.start_map):
 		errors.append("Adventure: unknown starting map")
 	for map: Dictionary in data.maps:
+		var pool_ids: Dictionary = {}
+		for entry: Dictionary in map.get("random_encounters", {}).get("pool", []):
+			if not enemy_index.has(entry.enemy):
+				errors.append("Adventure: unknown random encounter enemy '%s'" % entry.enemy)
+			if pool_ids.has(entry.enemy):
+				errors.append("Adventure: duplicate random encounter enemy '%s'" % entry.enemy)
+			pool_ids[entry.enemy] = true
 		var rows: Array = map.rows
 		var width: int = rows[0].length()
 		var spawns := 0
@@ -72,13 +81,15 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 					errors.append("Adventure: event tile without definition in '%s'" % map.id)
 	return errors
 
-func setup(data: Dictionary, party: Array[Dictionary]) -> void:
+func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1) -> void:
 	config = data.duplicate(true)
 	maps.clear()
 	enemies.clear()
 	defeated.clear()
 	healer.clear()
 	battle = null
+	encounter_key = ""
+	random_encounters.initialize(random_seed)
 	game_over = false
 	gold = int(config.starting_gold)
 	members = party.duplicate(true)
@@ -90,6 +101,7 @@ func setup(data: Dictionary, party: Array[Dictionary]) -> void:
 	for enemy: Dictionary in config.enemies:
 		enemies[enemy.id] = enemy
 	map_id = config.start_map
+	random_encounters.reset(current_map().get("random_encounters", {}))
 	for y in current_map().rows.size():
 		var x: int = current_map().rows[y].find("P")
 		if x >= 0:
@@ -119,6 +131,7 @@ func move(direction: Vector2i) -> bool:
 			if Vector2i(int(event.x), int(event.y)) == destination:
 				map_id = event.target_map
 				player = Vector2i(int(event.target_x), int(event.target_y))
+				random_encounters.reset(current_map().get("random_encounters", {}))
 				message = "Entered %s." % current_map().name
 				break
 	elif symbol == "M":
@@ -126,12 +139,19 @@ func move(direction: Vector2i) -> bool:
 		if not defeated.has(key):
 			for event: Dictionary in current_map().encounters:
 				if Vector2i(int(event.x), int(event.y)) == destination:
-					battle = TurnBattle.new()
-					battle.setup(members, enemies[event.enemy], config)
-					encounter_key = key
-					message = battle.message
+					_start_battle(event.enemy, key)
 					break
+	elif symbol in [".", "P"]:
+		var enemy_id := random_encounters.on_step(current_map().get("random_encounters", {}))
+		if not enemy_id.is_empty():
+			_start_battle(enemy_id)
 	return true
+
+func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
+	battle = TurnBattle.new()
+	battle.setup(members, enemies[enemy_id], config)
+	encounter_key = fixed_key
+	message = battle.message
 
 func heal(slot: int) -> bool:
 	if healer.is_empty() or slot < 0 or slot >= members.size():
@@ -160,7 +180,10 @@ func combat_action(command: String) -> bool:
 	if battle.outcome == "victory":
 		var reward := int(battle.enemy.reward_gold)
 		gold += reward
-		defeated[encounter_key] = true
+		if not encounter_key.is_empty():
+			defeated[encounter_key] = true
+		encounter_key = ""
+		random_encounters.reset(current_map().get("random_encounters", {}))
 		message += " Gained %d gold." % reward
 		battle = null
 	elif battle.outcome == "defeat":

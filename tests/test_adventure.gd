@@ -13,7 +13,9 @@ func _initialize() -> void:
 		printerr(loaded.errors)
 		quit(1)
 		return
-	var config: Dictionary = loaded.data.modules.adventure
+	var config: Dictionary = loaded.data.modules.adventure.duplicate(true)
+	config.maps[2].random_encounters.chance_percent = 100
+	config.maps[2].random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
 	var roster := Roster.new()
 	roster.setup(loaded.data.modules.party)
 	var state := Adventure.new()
@@ -46,7 +48,8 @@ func _initialize() -> void:
 		state.combat_action("attack")
 		actions += 1
 	check(not state.game_over and state.battle == null and state.gold == 50, "victory and reward")
-	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "defeated enemy stays gone")
+	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "safe steps after victory")
+	state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
 		check(state.move(direction), "return to village")
 	check(state.map_id == "village", "village return")

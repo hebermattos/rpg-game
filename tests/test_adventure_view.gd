@@ -16,7 +16,10 @@ func _run() -> void:
 	roster.setup(data.data.modules.party)
 	var view := View.new()
 	root.add_child(view)
-	view.setup(data.data.modules.adventure, roster.snapshot())
+	var config: Dictionary = data.data.modules.adventure.duplicate(true)
+	config.maps[2].random_encounters.chance_percent = 100
+	config.maps[2].random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
+	view.setup(config, roster.snapshot())
 	var right := _find_button(view.controls, "→")
 	if right == null:
 		quit(1)
@@ -47,6 +50,7 @@ func _run() -> void:
 		printerr("Battle did not return to exploration")
 		quit(1)
 		return
+	view.state.current_map().random_encounters.chance_percent = 0
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
 		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		view._move(direction)
