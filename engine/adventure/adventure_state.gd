@@ -86,7 +86,9 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, localization: RefCounted = null) -> void:
 	if localization != null:
 		catalog = localization
-	config = data.duplicate(true)
+	config = data.duplicate()
+	config.erase("visuals")
+	config = config.duplicate(true)
 	maps.clear()
 	enemies.clear()
 	defeated.clear()
@@ -117,7 +119,7 @@ func current_map() -> Dictionary:
 	return maps[map_id]
 
 func move(direction: Vector2i) -> bool:
-	if game_over or battle != null or not healer.is_empty() or abs(direction.x) + abs(direction.y) != 1:
+	if not maps.has(map_id) or game_over or battle != null or not healer.is_empty() or abs(direction.x) + abs(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
@@ -152,10 +154,16 @@ func move(direction: Vector2i) -> bool:
 	return true
 
 func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
+	if not enemies.has(enemy_id):
+		return
 	battle = TurnBattle.new()
 	battle.setup(members, enemies[enemy_id], config, catalog)
 	encounter_key = fixed_key
 	message = battle.message
+	if battle.outcome == "defeat":
+		game_over = true
+		battle = null
+		encounter_key = ""
 
 func heal(slot: int) -> bool:
 	if healer.is_empty() or slot < 0 or slot >= members.size():
@@ -174,6 +182,8 @@ func heal(slot: int) -> bool:
 	return true
 
 func close_healer() -> void:
+	if healer.is_empty():
+		return
 	healer.clear()
 	message = catalog.text("treatment_finished")
 

@@ -16,7 +16,7 @@
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       },
       "name": {
         "type": "string",
@@ -31,7 +31,7 @@
           "type": "string",
           "minLength": 3,
           "maxLength": 16,
-          "pattern": "^[.#PDHM]+$"
+          "pattern": "^[.#PDHM]+$(?![\\s\\S])"
         }
       },
       "portals": {
@@ -61,7 +61,7 @@
             },
             "target_map": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             },
             "target_x": {
               "type": "integer",
@@ -138,7 +138,7 @@
             },
             "enemy": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             }
           }
         }
@@ -176,7 +176,7 @@
               "properties": {
                 "enemy": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
                 },
                 "weight": {
                   "type": "integer",
@@ -190,7 +190,7 @@
       },
       "theme": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
       }
     }
   }

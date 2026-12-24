@@ -15,12 +15,15 @@ var details: RichTextLabel
 var feedback: Label
 var suspended := false
 
-func setup(config: Dictionary, title: String, visuals: Dictionary = {}, settings: UiSettings = null) -> void:
+func setup(config: Dictionary, title: String, visuals: Dictionary = {}, settings: UiSettings = null, shared_atlas: PixelAtlas = null) -> void:
 	if settings != null:
 		ui = settings
 	ui.apply_theme(self)
 	roster.setup(config)
-	atlas.setup(visuals)
+	if shared_atlas != null:
+		atlas = shared_atlas
+	else:
+		atlas.setup(visuals)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var bg := ColorRect.new()
 	bg.color = ui.color("background")

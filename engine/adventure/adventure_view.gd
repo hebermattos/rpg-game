@@ -37,14 +37,19 @@ var roster: Label
 var controls: Control
 var panel: Control
 
-func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null) -> void:
+func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null) -> void:
 	if settings != null:
 		ui = settings
 	ui.apply_theme(self)
-	initial_config = config.duplicate(true)
+	initial_config = config.duplicate()
+	initial_config.erase("visuals")
+	initial_config = initial_config.duplicate(true)
 	initial_party = party.duplicate(true)
 	state.setup(config, party, -1, ui.catalog)
-	atlas.setup(config.get("visuals", {}))
+	if shared_atlas != null:
+		atlas = shared_atlas
+	else:
+		atlas.setup(config.get("visuals", {}))
 	motion.setup(config.get("visuals", {}))
 	_reset_walk()
 	set_process(false)

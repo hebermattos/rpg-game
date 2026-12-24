@@ -141,3 +141,16 @@ godot --headless --path . --export-debug Android build/ember-vale-debug.apk
 ```
 
 The Android export preset includes all nested game JSON configuration files, engine presentation defaults, text catalogs and schemas, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.
+
+### Content safety and resource limits
+
+Content must be strict UTF-8 JSON: duplicate object keys, trailing commas,
+unescaped control characters, NUL, unpaired surrogates and non-finite or
+out-of-range numbers are rejected. Numbers must have magnitude no greater than
+9,007,199,254,740,991. Files are limited to 64 KiB, expanded packages to
+512 KiB and 64 files, and nesting to 64 levels. Dynamic dictionaries have
+schema-defined entry and key limits (see `schemas/`); IDs must match the
+entire identifier pattern. Runtime structural validation reports up to 64
+errors per pass. The packaged schema is cached until process restart.
+See [ADR 0007](docs/adr/0007-content-hardening-and-resource-reuse.md) for
+the rationale, resource sharing and remaining audit items.

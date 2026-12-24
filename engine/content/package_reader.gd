@@ -2,6 +2,7 @@ extends RefCounted
 ## Expands explicit JSON references relative to a trusted package manifest.
 ## References cannot escape the package or recursively load unbounded content.
 
+const StrictJson = preload("res://engine/content/strict_json.gd")
 const MAX_BYTES := 65536
 const MAX_TOTAL_BYTES := 524288
 const MAX_FILES := 64
@@ -35,8 +36,17 @@ static func read_json(path: String) -> Dictionary:
 	var bytes := file.get_length()
 	if bytes > MAX_BYTES:
 		return {"ok": false, "data": {}, "errors": ["File exceeds %d bytes: %s" % [MAX_BYTES, path]]}
+	var raw := file.get_buffer(bytes)
+	if raw.size() != bytes:
+		return {"ok": false, "data": {}, "errors": ["Incomplete JSON read: %s" % path]}
+	var source := raw.get_string_from_utf8()
+	if source.to_utf8_buffer() != raw:
+		return {"ok": false, "data": {}, "errors": ["Invalid UTF-8: %s" % path]}
+	var strict_error := StrictJson.new().check(source)
+	if not strict_error.is_empty():
+		return {"ok": false, "data": {}, "errors": ["%s: %s" % [path, strict_error]]}
 	var parser := JSON.new()
-	if parser.parse(file.get_as_text()) != OK:
+	if parser.parse(source) != OK:
 		return {"ok": false, "data": {}, "errors": ["%s:%d: %s" % [path, parser.get_error_line(), parser.get_error_message()]]}
 	return {"ok": true, "data": parser.data, "errors": [], "bytes": bytes}
 
@@ -82,10 +92,14 @@ func _expand(value: Variant, depth: int, origin: String) -> Variant:
 		var node: Dictionary = {}
 		for key: Variant in value:
 			node[key] = _expand(value[key], depth + 1, origin)
+			if not errors.is_empty():
+				return null
 		return node
 	if value is Array:
 		var node: Array = []
 		for item: Variant in value:
 			node.append(_expand(item, depth + 1, origin))
+			if not errors.is_empty():
+				return null
 		return node
 	return value

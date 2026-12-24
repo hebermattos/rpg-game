@@ -27,6 +27,8 @@ func on_step(table: Dictionary) -> String:
 	var total := 0
 	for entry: Dictionary in table.pool:
 		total += int(entry.weight)
+	if total <= 0:
+		return ""
 	var selection := rng.randi_range(1, total)
 	for entry: Dictionary in table.pool:
 		selection -= int(entry.weight)
