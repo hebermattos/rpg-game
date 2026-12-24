@@ -1,0 +1,257 @@
+[
+  {
+    "id": "copper_ring",
+    "name": "Copper Ring",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 150,
+    "sell_price": 75,
+    "modifiers": {
+      "strength": 2
+    }
+  },
+  {
+    "id": "silver_pendant",
+    "name": "Silver Pendant",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 1,
+    "rarity": "common",
+    "price": 150,
+    "sell_price": 75,
+    "modifiers": {
+      "spirit": 2
+    }
+  },
+  {
+    "id": "vitality_ring",
+    "name": "Vitality Ring",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 750,
+    "sell_price": 375,
+    "modifiers": {
+      "vitality": 5
+    }
+  },
+  {
+    "id": "swift_boots",
+    "name": "Swift Boots",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 10,
+    "rarity": "uncommon",
+    "price": 750,
+    "sell_price": 375,
+    "modifiers": {
+      "agility": 5
+    }
+  },
+  {
+    "id": "ruby_ring",
+    "name": "Ruby Ring",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 2000,
+    "sell_price": 1000,
+    "modifiers": {
+      "strength": 10
+    }
+  },
+  {
+    "id": "sapphire_ring",
+    "name": "Sapphire Ring",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 20,
+    "rarity": "rare",
+    "price": 2000,
+    "sell_price": 1000,
+    "modifiers": {
+      "magic": 10
+    }
+  },
+  {
+    "id": "guardian_amulet",
+    "name": "Guardian Amulet",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 7000,
+    "sell_price": 3500,
+    "modifiers": {
+      "defense": 15
+    }
+  },
+  {
+    "id": "spirit_amulet",
+    "name": "Spirit Amulet",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 35,
+    "rarity": "epic",
+    "price": 7000,
+    "sell_price": 3500,
+    "modifiers": {
+      "spirit": 15
+    }
+  },
+  {
+    "id": "ring_of_eternity",
+    "name": "Ring of Eternity",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 25000,
+    "sell_price": 12500,
+    "modifiers": {
+      "strength": 8,
+      "defense": 8,
+      "vitality": 8,
+      "agility": 8,
+      "magic": 8,
+      "spirit": 8
+    }
+  },
+  {
+    "id": "mana_crystal",
+    "name": "Mana Crystal",
+    "type": "accessory",
+    "subtype": "accessory",
+    "slot": "accessory",
+    "hands": 0,
+    "allowed_classes": [
+      "warrior",
+      "paladin",
+      "berserker",
+      "rogue",
+      "archer",
+      "elemental_mage",
+      "cleric",
+      "bard"
+    ],
+    "required_level": 50,
+    "rarity": "legendary",
+    "price": 25000,
+    "sell_price": 12500,
+    "modifiers": {
+      "max_mp": 100
+    }
+  }
+]
