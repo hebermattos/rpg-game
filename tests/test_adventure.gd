@@ -61,7 +61,7 @@ func _initialize() -> void:
 	while state.battle != null and actions < 20:
 		state.combat_action("attack")
 		actions += 1
-	check(not state.game_over and state.battle == null and state.gold == 50, "victory and reward")
+	check(not state.game_over and state.battle == null and state.gold >= 45 and state.gold <= 55, "victory and random reward")
 	check(state.members[0].xp == 20 and state.members[0].level == 1, "Victory grants experience")
 	check(state.message.contains("+20 XP"), "Victory reports XP")
 	check(state.move(Vector2i.LEFT) and state.move(Vector2i.RIGHT) and state.battle == null, "safe steps after victory")
@@ -74,7 +74,8 @@ func _initialize() -> void:
 	check(state.map_id == "clinic", "clinic re-entry")
 	for i in 3:
 		check(state.move(Vector2i.UP), "approach doctor again")
-	check(state.heal(0) and state.gold == 40 and state.members[0].hp == state.members[0].max_hp, "paid healing")
+	var gold_before_healing := state.gold
+	check(state.heal(0) and state.gold == gold_before_healing - 10 and state.members[0].hp == state.members[0].max_hp, "paid healing")
 	state.members[1].hp = 1
 	state.gold = 9
 	check(not state.heal(1) and state.members[1].hp == 1 and state.gold == 9, "insufficient gold")
