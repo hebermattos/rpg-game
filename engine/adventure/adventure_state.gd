@@ -4,6 +4,7 @@ extends RefCounted
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Progression = preload("res://engine/party/progression.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
+const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
 var config: Dictionary
 var maps: Dictionary = {}
@@ -49,6 +50,20 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 		if map_index.has(map.id):
 			errors.append("Adventure: duplicate map '%s'" % map.id)
 		map_index[map.id] = map
+	var assigned: Dictionary = {}
+	var zone_ids: Dictionary = {}
+	for zone: Dictionary in data.get("zones", []):
+		if zone_ids.has(zone.id):
+			errors.append("Adventure: duplicate zone ID")
+		zone_ids[zone.id] = true
+		if int(zone.level) > int(data.get("progression", {}).get("max_level", 999)):
+			errors.append("Adventure: zone exceeds maximum level")
+		for id: String in zone.maps:
+			if not map_index.has(id) or assigned.has(id):
+				errors.append("Adventure: unknown or duplicate zone map %s" % id)
+			assigned[id] = true
+	if data.has("zones") and assigned.size() != map_index.size():
+		errors.append("Adventure: all maps must belong to a zone")
 	if not map_index.has(data.start_map):
 		errors.append("Adventure: unknown starting map")
 	for map: Dictionary in data.maps:
@@ -157,6 +172,7 @@ func move(direction: Vector2i) -> bool:
 		for event: Dictionary in current_map().get("shops", []):
 			if Vector2i(int(event.x), int(event.y)) == destination:
 				shop = event.duplicate(true)
+				shop.stock = ZoneRules.stock(equipment.catalog, zone_level(), config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
 				message = shop.name
 				return true
 		return false
@@ -200,7 +216,7 @@ func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
 	if not enemies.has(enemy_id):
 		return
 	battle = TurnBattle.new()
-	battle.setup(members, enemies[enemy_id], config, catalog)
+	battle.setup(members, ZoneRules.scaled_enemy(enemies[enemy_id], zone_level(), config.get("zone_scaling", {})), config, catalog)
 	encounter_key = fixed_key
 	message = battle.message
 	if battle.outcome == "defeat":
@@ -289,3 +305,6 @@ func sell_equipment(id: String) -> bool:
 func close_shop() -> void:
 	shop.clear()
 	message = "Left shop"
+
+func zone_level() -> int:
+	return ZoneRules.level_for(config, map_id)
