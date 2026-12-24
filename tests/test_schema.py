@@ -31,9 +31,12 @@ class ManifestSchemaTest(unittest.TestCase):
         demo = read_package(ROOT / "games/demo/game.json")
         self.assertEqual([], party_errors(demo))
         party = demo["modules"]["party"]
-        party["classes"][0]["attributes"]["strength"] = 11
+        strength = next(attribute for attribute in party["attributes"] if attribute["id"] == "strength")
+        party["classes"][0]["attributes"]["strength"] = strength["maximum"]
+        self.assertEqual([], party_errors(demo))
+        party["classes"][0]["attributes"]["strength"] = strength["maximum"] + 1
         self.assertTrue(self.validator.is_valid(demo))
-        self.assertTrue(party_errors(demo))
+        self.assertTrue(any("out of bounds" in error and "strength" in error for error in party_errors(demo)))
         party["size"] = 0
         self.assertFalse(self.validator.is_valid(demo))
 
