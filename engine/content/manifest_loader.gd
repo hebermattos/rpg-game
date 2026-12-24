@@ -41,6 +41,7 @@ static func load_manifest(path: String) -> Dictionary:
 		if data.modules.adventure.has("visuals"):
 			var visual_data: Dictionary = data.modules.adventure.visuals
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
+			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
 			for map: Dictionary in data.modules.adventure.maps:
 				if map.has("theme") and not visual_data.themes.has(map.theme):
 					adventure_errors.append("Visuals: unknown theme '%s'" % map.theme)

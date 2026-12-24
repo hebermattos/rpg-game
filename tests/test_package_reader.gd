@@ -56,7 +56,7 @@ func _initialize() -> void:
 	var demo := Loader.load_manifest("res://games/demo/game.json")
 	_check(demo.ok and demo.data.modules.party.classes.size() == 8, "Split demo loads all classes")
 	_check(demo.ok and demo.data.modules.adventure.maps.size() == 3 and demo.data.modules.adventure.enemies.size() == 3, "Split demo loads areas and enemies")
-	_check(demo.ok and demo.data.modules.adventure.visuals.sprites.size() == 77, "Split demo loads sprites")
+	_check(demo.ok and demo.data.modules.adventure.visuals.sprites.size() == 125, "Split demo loads sprites")
 	var alternate := Loader.load_manifest("res://tests/fixtures/alternate.json")
 	_check(alternate.ok, "Inline legacy manifests stay compatible")
 	for file in files:

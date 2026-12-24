@@ -26,6 +26,9 @@ static func validate(data: Dictionary) -> Array[String]:
 	for base: String in data.get("animation", {}).get("walk_frames", {}):
 		references.append(base)
 		references.append_array(data.animation.walk_frames[base])
+	for base: String in data.get("animation", {}).get("directional_sprites", {}):
+		references.append(base)
+		references.append_array(data.animation.directional_sprites[base].values())
 	var effects: Dictionary = data.get("effects", {})
 	var definitions: Dictionary = effects.get("definitions", {})
 	for effect: Dictionary in definitions.values():
@@ -37,6 +40,24 @@ static func validate(data: Dictionary) -> Array[String]:
 	for id: String in references:
 		if not data.sprites.has(id):
 			errors.append("Visuals: missing sprite '%s'" % id)
+	return errors
+
+static func validate_bindings(data: Dictionary, party: Dictionary, enemies: Array) -> Array[String]:
+	var errors: Array[String] = []
+	var classes: Dictionary = {}
+	var skills: Dictionary = {}
+	var appearances: Dictionary = {}
+	for job: Dictionary in party.classes:
+		classes[job.id] = true
+		for skill: Dictionary in job.skills:
+			skills[skill.id] = true
+	for enemy: Dictionary in enemies:
+		appearances[enemy.get("appearance", "slime")] = true
+	var effects: Dictionary = data.get("effects", {})
+	for pair: Array in [[data.hero_sprites, classes], [data.enemy_sprites, appearances], [effects.get("attacks", {}), classes], [effects.get("skills", {}), skills], [effects.get("enemies", {}), appearances]]:
+		for key: String in pair[0]:
+			if not pair[1].has(key):
+				errors.append("Visuals: unknown binding '%s'" % key)
 	return errors
 
 func setup(data: Dictionary) -> void:

@@ -38,6 +38,7 @@ godot --headless --path . --script tests/test_random_encounters.gd
 godot --headless --path . --script tests/test_pixel_atlas.gd
 godot --headless --path . --script tests/test_animation.gd
 godot --headless --path . --script tests/test_skill_effects.gd
+godot --headless --path . --script tests/test_polish.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -99,7 +100,7 @@ The optional adventure module requires a party module and defines maps, portal d
 
 ### Original pixel-art themes
 
-The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. The optional `visuals.animation` object defines bounded animation clips with duration in milliseconds and evenly timed poses (offsets and vertical scale in percent of sprite dimensions, tint, opacity), plus per-sprite walk frame lists. The demo has alternating footsteps for all eight heroes, smooth grid movement, attack lunges, damage flashes, defense poses, and defeat animations for heroes and monsters. The battle renderer consumes ordered combat events, keeps a presentation-only HP snapshot, and blocks commands until playback finishes, including terminal victory/defeat. The battle rules still resolve immediately. Missing or disabled animation definitions preserve instant gameplay. Textures are cached and redraw processing stops when playback finishes. Enemies do not roam on the map.
+The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. The optional `visuals.animation` object defines bounded animation clips with duration in milliseconds and evenly timed poses (offsets and vertical scale in percent of sprite dimensions, tint, opacity), plus per-sprite walk frame lists. The demo has alternating footsteps for all eight heroes, smooth grid movement, attack lunges, damage flashes, defense poses, and defeat animations for heroes and monsters. The battle renderer consumes ordered combat events, keeps a presentation-only HP snapshot, and blocks commands until playback finishes, including terminal victory/defeat. The battle rules still resolve immediately. Missing or disabled animation definitions preserve instant gameplay. Textures are cached and redraw processing stops when playback finishes. Enemies do not roam on the map. Directional sprite mappings optionally supply upward and right-facing art; the left view mirrors the right and downward uses the base art. The demo uses four directions and alternating steps, an idle clip, a clipped camera following interpolated grid positions, and configurable fade-in transitions between existing scenes. The D-pad supports press-and-hold repeat with a bounded interval. The landscape logical 640×360 view stays centered in expanded aspect-ratio space; the 56×56 logical D-pad targets are larger. Damage/healing amounts are shown at the impact point. Idle redraws run at a low eight ticks per second while active, and movement frame processing stops when idle.
 
 ### Class-specific combat effects and starting skills
 
@@ -107,9 +108,13 @@ The optional `combat` object on a class skill defines its kind (`damage` or `hea
 
 The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearances to named effects in `definitions`. Each effect references cached original pixel frames, a size and a playback mode (impact, projectile or aura). The renderer samples the ordered combat events to animate projectiles from the source to the target, impact sprites and healing auras. Skill effects override basic class effects; configurations without effects remain playable. The demo contains distinct effects for all eight classes and all three enemies.
 
+### Lifecycle and reliability
+
+The bootstrap pauses its scene tree on application backgrounding or focus loss, resumes only when both conditions clear, and cancels held movement. Party, combat, encounter and healing state are preserved in memory during suspension; process termination does not restore progress. Invalid packages show scrollable configuration errors instead of opening the game. The full integration test starts from party creation, exercises pause/focus transitions, camera bounds, touch repeat, random combat and paid clinic treatment, without changing gameplay content.
+
 ## Next milestone
 
-Continue P1 with richer tiles, touchscreen device verification, NPCs and map transitions; add combat later. See [AGENTS.md](AGENTS.md) for the roadmap.
+Prioritize stability and real-device touchscreen verification without expanding the demo content. See [AGENTS.md](AGENTS.md) for the roadmap.
 
 ## Android APK
 

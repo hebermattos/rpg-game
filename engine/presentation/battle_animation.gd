@@ -38,6 +38,7 @@ func _enter_phase() -> void:
 		return
 	var phase := phases[0]
 	if phase.has("hp"):
+		phase["delta"] = int(phase.hp) - (enemy_hp if phase.actor == -1 else hp[phase.actor])
 		if phase.actor == -1:
 			enemy_hp = phase.hp
 		else:
@@ -76,3 +77,11 @@ func effect_sample() -> Dictionary:
 	return {"source": phase.source, "target": phase.target, "stage": phase.stage,
 		"mode": effect.mode, "size": int(effect.size), "progress": progress,
 		"frame": frames[mini(int(progress * frames.size()), frames.size() - 1)]}
+
+
+func feedback_sample() -> Dictionary:
+	if not active() or not phases[0].has("delta"):
+		return {}
+	var phase := phases[0]
+	return {"actor": phase.actor, "delta": phase.delta,
+		"progress": clampf(elapsed / maxf(motion.duration(phase.clip), 0.001), 0.0, 1.0)}

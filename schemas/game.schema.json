@@ -964,6 +964,56 @@
                             "poses"
                           ],
                           "additionalProperties": false
+                        },
+                        "idle": {
+                          "type": "object",
+                          "properties": {
+                            "duration_ms": {
+                              "type": "integer",
+                              "minimum": 40,
+                              "maximum": 1500
+                            },
+                            "poses": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 12,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100,
+                                    "maximum": 100
+                                  },
+                                  "scale_y": {
+                                    "type": "integer",
+                                    "minimum": 10,
+                                    "maximum": 200
+                                  },
+                                  "alpha": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "tint": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "duration_ms",
+                            "poses"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -979,6 +1029,32 @@
                           "pattern": "^[a-z][a-z0-9_-]{0,63}$"
                         }
                       }
+                    },
+                    "directional_sprites": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "up": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                          },
+                          "right": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "up",
+                          "right"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "transition_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
                     }
                   },
                   "required": [

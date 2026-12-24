@@ -11,6 +11,7 @@ var portrait: TextureRect
 var selectors: Array[OptionButton] = []
 var details: RichTextLabel
 var feedback: Label
+var suspended := false
 
 func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
 	roster.setup(config)
@@ -92,6 +93,8 @@ func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
 	_show_slot(0)
 
 func _select(index: int, slot: int) -> void:
+	if suspended:
+		return
 	var selector := selectors[slot]
 	var id: String = selector.get_item_metadata(index)
 	if not roster.select_class(slot, id):
@@ -123,4 +126,13 @@ func _show_slot(slot: int) -> void:
 	details.add_text(", ".join(skill_names))
 
 func _confirm() -> void:
-	confirmed.emit(roster.snapshot())
+	if not suspended:
+		confirmed.emit(roster.snapshot())
+
+func set_suspended(value: bool) -> void:
+	suspended = value
+	if value:
+		for selector in selectors:
+			selector.get_popup().hide()
+			selector.release_focus()
+

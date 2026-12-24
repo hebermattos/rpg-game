@@ -209,6 +209,8 @@ def visual_errors(manifest):
             refs.append(theme["interior_wall"])
     for base, frames in visuals.get("animation", {}).get("walk_frames", {}).items():
         refs.extend([base, *frames])
+    for base, directions in visuals.get("animation", {}).get("directional_sprites", {}).items():
+        refs.extend([base, *directions.values()])
     effects = visuals.get("effects", {})
     definitions = effects.get("definitions", {})
     for effect in definitions.values():
@@ -217,6 +219,14 @@ def visual_errors(manifest):
         for ref in effects.get(mapping, {}).values():
             if ref not in definitions:
                 errors.append(f"Visuals: missing effect '{ref}'")
+    classes = {job["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", [])}
+    skills = {skill["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", []) for skill in job["skills"]}
+    appearances = {enemy.get("appearance", "slime") for enemy in adventure["enemies"]}
+    for mapping, known in ((visuals["hero_sprites"], classes), (visuals["enemy_sprites"], appearances),
+                           (effects.get("attacks", {}), classes), (effects.get("skills", {}), skills),
+                           (effects.get("enemies", {}), appearances)):
+        for key in mapping.keys() - known:
+            errors.append(f"Visuals: unknown binding '{key}'")
     for ref in refs:
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")
