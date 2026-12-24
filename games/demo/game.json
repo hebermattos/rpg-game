@@ -11,6 +11,9 @@
     },
     "adventure": {
       "$file": "adventure/rules.json"
+    },
+    "presentation": {
+      "$file": "interface/settings.json"
     }
   }
 }

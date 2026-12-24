@@ -1,69 +1,66 @@
 extends Control
 ## Minimal reusable tile renderer and input adapter.
 
+const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const GridWorld = preload("res://engine/world/grid_world.gd")
-const BACKGROUND := Color("#142124")
-const FLOOR := Color("#415b48")
-const WALL := Color("#697d67")
-const GOLD := Color("#ffc963")
-const PLAYER := Color("#d7e9ff")
 
+var ui: UiSettings = UiSettings.new()
 var world := GridWorld.new()
 var status: Label
 var objective: Label
 
-func setup(rows: Array, title: String, members: Array = []) -> void:
+func setup(rows: Array, title: String, members: Array = [], settings: UiSettings = null) -> void:
+	if settings != null:
+		ui = settings
+	ui.apply_theme(self)
 	world.setup(rows)
 	var heading := Label.new()
 	heading.text = title
-	heading.position = Vector2(20, 8)
-	heading.add_theme_font_size_override("font_size", 21)
+	ui.place(heading, "world_heading")
+	heading.add_theme_font_size_override("font_size", ui.font("legacy_heading"))
 	add_child(heading)
 	objective = Label.new()
-	objective.position = Vector2(20, 38)
-	objective.add_theme_font_size_override("font_size", 13)
+	ui.place(objective, "world_objective")
+	objective.add_theme_font_size_override("font_size", ui.font("body"))
 	add_child(objective)
 	status = Label.new()
-	status.position = Vector2(20, 325)
-	status.add_theme_font_size_override("font_size", 13)
+	ui.place(status, "world_status")
+	status.add_theme_font_size_override("font_size", ui.font("body"))
 	add_child(status)
 
-	_add_button("↑", Vector2(521, 110), Vector2i.UP)
-	_add_button("←", Vector2(469, 162), Vector2i.LEFT)
-	_add_button("↓", Vector2(521, 162), Vector2i.DOWN)
-	_add_button("→", Vector2(573, 162), Vector2i.RIGHT)
+	_add_button("↑", "world_up", Vector2i.UP)
+	_add_button("←", "world_left", Vector2i.LEFT)
+	_add_button("↓", "world_down", Vector2i.DOWN)
+	_add_button("→", "world_right", Vector2i.RIGHT)
 	var restart := Button.new()
-	restart.text = "Restart"
-	restart.position = Vector2(481, 230)
-	restart.size = Vector2(132, 40)
+	restart.text = ui.text("restart")
+	ui.place(restart, "world_restart")
 	restart.focus_mode = Control.FOCUS_NONE
 	restart.pressed.connect(_restart)
 	add_child(restart)
 	if not members.is_empty():
 		var party_label := Label.new()
-		party_label.text = "Party (%d)" % members.size()
-		party_label.position = Vector2(469, 70)
-		party_label.add_theme_font_size_override("font_size", 14)
+		party_label.text = ui.text("party_count", [members.size()])
+		ui.place(party_label, "world_party")
+		party_label.add_theme_font_size_override("font_size", ui.font("details"))
 		add_child(party_label)
 		var roster_label := Label.new()
 		var names: Array[String] = []
 		for member: Dictionary in members:
 			names.append(member.class_name)
 		roster_label.text = " • ".join(names)
-		roster_label.position = Vector2(469, 274)
-		roster_label.size = Vector2(151, 72)
+		ui.place(roster_label, "world_roster")
 		roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		roster_label.add_theme_font_size_override("font_size", 12)
+		roster_label.add_theme_font_size_override("font_size", ui.font("portal"))
 		add_child(roster_label)
 	_refresh()
 
-func _add_button(label: String, at: Vector2, direction: Vector2i) -> void:
+func _add_button(label: String, region: String, direction: Vector2i) -> void:
 	var button := Button.new()
 	button.text = label
-	button.position = at
-	button.size = Vector2(48, 48)
+	ui.place(button, region)
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", ui.font("legacy_direction"))
 	button.pressed.connect(_move.bind(direction))
 	add_child(button)
 
@@ -89,30 +86,30 @@ func _restart() -> void:
 
 func _refresh() -> void:
 	if world.completed:
-		objective.text = "Quest complete!"
-		status.text = "You escaped with the relic. Restart to play again."
+		objective.text = ui.text("quest_complete")
+		status.text = ui.text("quest_escaped")
 	elif world.collected:
-		objective.text = "Relic recovered — reach the glowing exit."
-		status.text = "Arrow keys / WASD or on-screen controls"
+		objective.text = ui.text("relic_recovered")
+		status.text = ui.text("controls_hint")
 	else:
-		objective.text = "Find the golden relic, then reach the exit."
-		status.text = "Arrow keys / WASD or on-screen controls"
+		objective.text = ui.text("quest_objective")
+		status.text = ui.text("controls_hint")
 	queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), ui.color("background"))
 	if world.rows.is_empty():
 		return
 	var width: int = world.rows[0].length()
 	var height: int = world.rows.size()
-	var step: float = floor(min(420.0 / width, 245.0 / height))
-	var origin := Vector2(20, 68)
+	var step: float = floor(min(ui.rect("world_map").size.x / width, ui.rect("world_map").size.y / height))
+	var origin := ui.rect("world_map").position
 	for y in height:
 		for x in width:
 			var cell := Vector2i(x, y)
 			var pos := origin + Vector2(cell) * step
 			var tile := Rect2(pos, Vector2.ONE * (step - 1))
-			draw_rect(tile, WALL if world.tile_at(cell) == "#" else FLOOR)
+			draw_rect(tile, ui.color("legacy_wall") if world.tile_at(cell) == "#" else ui.color("legacy_floor"))
 			if world.tile_at(cell) == "#":
 				draw_rect(Rect2(pos + Vector2(2, 2), Vector2(step - 5, 3)), Color("#879481"))
 			if cell == world.exit:
@@ -121,10 +118,10 @@ func _draw() -> void:
 				var center := pos + Vector2.ONE * step / 2
 				draw_colored_polygon(PackedVector2Array([center + Vector2(0, -step * 0.34),
 					center + Vector2(step * 0.28, 0), center + Vector2(0, step * 0.34),
-					center + Vector2(-step * 0.28, 0)]), GOLD)
+					center + Vector2(-step * 0.28, 0)]), ui.color("accent"))
 			if cell == world.player:
 				var center := pos + Vector2.ONE * step / 2
 				draw_rect(Rect2(center + Vector2(-step * 0.25, -step * 0.33),
-					Vector2(step * 0.5, step * 0.65)), PLAYER)
+					Vector2(step * 0.5, step * 0.65)), ui.color("legacy_player"))
 				draw_rect(Rect2(center + Vector2(-step * 0.18, -step * 0.25),
 					Vector2(step * 0.36, step * 0.2)), Color("#283a50"))

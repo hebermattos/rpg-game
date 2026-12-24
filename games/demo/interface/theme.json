@@ -1,0 +1,20 @@
+{
+  "background": "#142124",
+  "sidebar": "#203238",
+  "floor": "#526f48",
+  "wall": "#374c3b",
+  "accent": "#ffc963",
+  "button": "#344e50",
+  "button_hover": "#456560",
+  "button_pressed": "#20383b",
+  "button_border": "#8aab92",
+  "text": "#e9e6d5",
+  "hp_background": "#152526",
+  "hp_healthy": "#7fc781",
+  "hp_low": "#d16a55",
+  "feedback_heal": "#8ff1aa",
+  "feedback_damage": "#fff0bb",
+  "feedback_outline": "#19212b",
+  "active_turn": "#ffd76c",
+  "fade": "#050a0d"
+}

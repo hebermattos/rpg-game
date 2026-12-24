@@ -3,8 +3,10 @@ extends Control
 
 signal confirmed(members: Array[Dictionary])
 
+const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
+var ui: UiSettings = UiSettings.new()
 var roster := PartyRoster.new()
 var atlas := PixelAtlas.new()
 var portrait: TextureRect
@@ -13,30 +15,32 @@ var details: RichTextLabel
 var feedback: Label
 var suspended := false
 
-func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
+func setup(config: Dictionary, title: String, visuals: Dictionary = {}, settings: UiSettings = null) -> void:
+	if settings != null:
+		ui = settings
+	ui.apply_theme(self)
 	roster.setup(config)
 	atlas.setup(visuals)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var bg := ColorRect.new()
-	bg.color = Color("#142124")
+	bg.color = ui.color("background")
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var heading := Label.new()
-	heading.text = title + "  |  Form your party"
-	heading.position = Vector2(20, 10)
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.text = ui.text("party_heading", [title])
+	ui.place(heading, "party_heading")
+	heading.add_theme_font_size_override("font_size", ui.font("heading"))
 	add_child(heading)
 	var hint := Label.new()
-	hint.text = "Choose %d heroes for your adventure." % int(config.size)
-	hint.position = Vector2(20, 40)
-	hint.add_theme_font_size_override("font_size", 13)
+	hint.text = ui.text("party_hint", [int(config.size)])
+	ui.place(hint, "party_hint")
+	hint.add_theme_font_size_override("font_size", ui.font("body"))
 	add_child(hint)
 
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(20, 66)
-	scroll.size = Vector2(302, 222)
+	ui.place(scroll, "party_list")
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	var list := VBoxContainer.new()
@@ -47,9 +51,9 @@ func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
 		var line := HBoxContainer.new()
 		list.add_child(line)
 		var label := Label.new()
-		label.text = "%d  %s" % [slot + 1, "Front" if slot < int(config.front_row_size) else "Back"]
+		label.text = "%d  %s" % [slot + 1, ui.text("front") if slot < int(config.front_row_size) else ui.text("back")]
 		label.custom_minimum_size.x = 64
-		label.add_theme_font_size_override("font_size", 13)
+		label.add_theme_font_size_override("font_size", ui.font("body"))
 		line.add_child(label)
 		var selector := OptionButton.new()
 		selector.custom_minimum_size = Vector2(218, 43)
@@ -65,29 +69,26 @@ func setup(config: Dictionary, title: String, visuals: Dictionary = {}) -> void:
 		selectors.append(selector)
 
 	details = RichTextLabel.new()
-	details.position = Vector2(346, 70)
-	details.size = Vector2(202 if not visuals.is_empty() else 274, 219)
-	details.add_theme_font_size_override("normal_font_size", 14)
+	ui.place(details, "party_details" if not visuals.is_empty() else "party_details_no_art")
+	details.add_theme_font_size_override("normal_font_size", ui.font("details"))
 	details.bbcode_enabled = false
 	add_child(details)
 	if not visuals.is_empty():
 		portrait = TextureRect.new()
-		portrait.position = Vector2(550, 72)
-		portrait.size = Vector2(64, 64)
+		ui.place(portrait, "party_portrait")
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		add_child(portrait)
 
 	feedback = Label.new()
-	feedback.position = Vector2(20, 300)
-	feedback.size = Vector2(400, 40)
+	ui.place(feedback, "party_feedback")
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback.add_theme_font_size_override("font_size", 12)
+	feedback.add_theme_font_size_override("font_size", ui.font("portal"))
 	add_child(feedback)
 	var start := Button.new()
-	start.text = "Begin adventure"
-	start.position = Vector2(440, 301)
-	start.size = Vector2(180, 45)
+	start.text = ui.text("begin")
+	ui.place(start, "party_start")
+	ui.style_button(start)
 	start.pressed.connect(_confirm)
 	add_child(start)
 	_show_slot(0)
@@ -101,7 +102,7 @@ func _select(index: int, slot: int) -> void:
 		for item in selector.item_count:
 			if selector.get_item_metadata(item) == roster.choices[slot]:
 				selector.select(item)
-		feedback.text = "That class is already in your party."
+		feedback.text = ui.text("duplicate_class")
 	else:
 		feedback.text = ""
 	_show_slot(slot)
@@ -113,13 +114,13 @@ func _show_slot(slot: int) -> void:
 	if portrait != null:
 		portrait.texture = atlas.hero(job.id)
 	details.clear()
-	details.push_color(Color("#ffc963"))
+	details.push_color(ui.color("accent"))
 	details.add_text(job.name + "\n")
 	details.pop()
 	details.add_text(job.role + "\n\n")
 	for attribute: Dictionary in roster.config.attributes:
 		details.add_text("%s: %d / %d\n" % [attribute.label, int(job.attributes[attribute.id]), int(attribute.maximum)])
-	details.add_text("\nStarting skills\n")
+	details.add_text("\n" + ui.text("starting_skills") + "\n")
 	var skill_names: Array[String] = []
 	for skill: Dictionary in job.skills:
 		skill_names.append(skill.name)

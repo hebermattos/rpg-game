@@ -3,6 +3,7 @@ extends Control
 const WorldView = preload("res://engine/world/world_view.gd")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const PartyView = preload("res://engine/party/party_view.gd")
+const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const ManifestLoader = preload("res://engine/content/manifest_loader.gd")
 
 @export_file("*.json") var manifest_path: String
@@ -10,6 +11,7 @@ var game_data: Dictionary
 var party: Array[Dictionary] = []
 var party_view: Control
 var active_view: Control
+var ui := UiSettings.new()
 var app_backgrounded := false
 var focus_lost := false
 
@@ -57,7 +59,7 @@ func _show_configuration_error(errors: Array) -> void:
 	scroll.offset_bottom = -24
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var label := Label.new()
-	label.text = "Configuration error\n\n" + "\n".join(errors)
+	label.text = ui.text("configuration_error") + "\n\n" + "\n".join(errors)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(label)
@@ -72,13 +74,14 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	game_data = result.data
-	%Status.text = "%s\nEngine foundation ready" % game_data.title
+	ui = UiSettings.new(game_data.modules.get("presentation", {}))
+	%Status.text = ui.text("foundation_ready", [game_data.title])
 	if game_data.modules.has("party"):
 		%Status.hide()
 		var view := PartyView.new()
 		party_view = view
 		_mount(view)
-		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}))
+		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui)
 		view.confirmed.connect(_party_confirmed)
 		_apply_lifecycle()
 	else:
@@ -99,13 +102,13 @@ func _open_world() -> void:
 		%Status.hide()
 		var adventure := AdventureView.new()
 		_mount(adventure)
-		adventure.setup(game_data.modules.adventure, party)
+		adventure.setup(game_data.modules.adventure, party, ui)
 		_apply_lifecycle()
 	elif game_data.modules.has("world"):
 		%Status.hide()
 		var view := WorldView.new()
 		_mount(view)
-		view.setup(game_data.modules.world.rows, game_data.title, party)
+		view.setup(game_data.modules.world.rows, game_data.title, party, ui)
 		_apply_lifecycle()
 	else:
 		%Status.show()

@@ -13,8 +13,10 @@ var total_bytes := 0
 var seen: Dictionary = {}
 var errors: Array[String] = []
 var path_pattern := RegEx.new()
+var reference_key := "$file"
 
-func read(path: String) -> Dictionary:
+func read(path: String, key: String = "$file") -> Dictionary:
+	reference_key = key
 	root = path.get_base_dir()
 	total_bytes = 0
 	seen.clear()
@@ -63,8 +65,8 @@ func _expand(value: Variant, depth: int, origin: String) -> Variant:
 		errors.append("Package exceeds nesting depth %d: %s" % [MAX_DEPTH, origin])
 		return null
 	if value is Dictionary:
-		if value.has("$file"):
-			var reference: Variant = value["$file"]
+		if value.has(reference_key):
+			var reference: Variant = value[reference_key]
 			if value.size() != 1 or not reference is String or reference.length() > 160 or path_pattern.search(reference) == null or "\n" in reference or "\r" in reference:
 				errors.append("Invalid content reference in %s" % origin)
 				return null

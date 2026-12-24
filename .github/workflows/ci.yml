@@ -48,6 +48,7 @@ jobs:
           godot --headless --path . --script tests/test_animation.gd
           godot --headless --path . --script tests/test_skill_effects.gd
           godot --headless --path . --script tests/test_polish.gd
+          godot --headless --path . --script tests/test_reuse.gd
       - name: Smoke test demo
         run: |
           set -o pipefail

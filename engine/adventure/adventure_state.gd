@@ -1,6 +1,7 @@
 extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
+const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
 var config: Dictionary
@@ -16,6 +17,7 @@ var encounter_key := ""
 var random_encounters := EncounterTable.new()
 var defeated: Dictionary = {}
 var message := ""
+var catalog: RefCounted = TextCatalog.new()
 var game_over := false
 
 static func tile_in(rows: Array, at: Vector2i) -> String:
@@ -81,7 +83,9 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 					errors.append("Adventure: event tile without definition in '%s'" % map.id)
 	return errors
 
-func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1) -> void:
+func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, localization: RefCounted = null) -> void:
+	if localization != null:
+		catalog = localization
 	config = data.duplicate(true)
 	maps.clear()
 	enemies.clear()
@@ -107,7 +111,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1) ->
 		if x >= 0:
 			player = Vector2i(x, y)
 			break
-	message = "Explore the village."
+	message = catalog.text("explore")
 
 func current_map() -> Dictionary:
 	return maps[map_id]
@@ -123,7 +127,7 @@ func move(direction: Vector2i) -> bool:
 		for event: Dictionary in current_map().healers:
 			if Vector2i(int(event.x), int(event.y)) == destination:
 				healer = event.duplicate(true)
-				message = "%s: Treatment costs %d gold per hero." % [healer.name, int(healer.cost)]
+				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
 				return true
 	player = destination
 	if symbol == "D":
@@ -132,7 +136,7 @@ func move(direction: Vector2i) -> bool:
 				map_id = event.target_map
 				player = Vector2i(int(event.target_x), int(event.target_y))
 				random_encounters.reset(current_map().get("random_encounters", {}))
-				message = "Entered %s." % current_map().name
+				message = catalog.text("entered", [current_map().name])
 				break
 	elif symbol == "M":
 		var key := "%s:%d:%d" % [map_id, player.x, player.y]
@@ -149,7 +153,7 @@ func move(direction: Vector2i) -> bool:
 
 func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
 	battle = TurnBattle.new()
-	battle.setup(members, enemies[enemy_id], config)
+	battle.setup(members, enemies[enemy_id], config, catalog)
 	encounter_key = fixed_key
 	message = battle.message
 
@@ -159,19 +163,19 @@ func heal(slot: int) -> bool:
 	var member := members[slot]
 	var cost := int(healer.cost)
 	if int(member.hp) >= int(member.max_hp):
-		message = "This hero is already healthy."
+		message = catalog.text("healthy")
 		return false
 	if gold < cost:
-		message = "Not enough gold."
+		message = catalog.text("insufficient_gold")
 		return false
 	gold -= cost
 	member.hp = member.max_hp
-	message = "%s restored for %d gold." % [member.class_name, cost]
+	message = catalog.text("restored", [member.class_name, cost])
 	return true
 
 func close_healer() -> void:
 	healer.clear()
-	message = "Treatment finished."
+	message = catalog.text("treatment_finished")
 
 func combat_action(command: String) -> bool:
 	if battle == null or not battle.act(command):
@@ -184,7 +188,7 @@ func combat_action(command: String) -> bool:
 			defeated[encounter_key] = true
 		encounter_key = ""
 		random_encounters.reset(current_map().get("random_encounters", {}))
-		message += " Gained %d gold." % reward
+		message += catalog.text("reward", [reward])
 		battle = null
 	elif battle.outcome == "defeat":
 		game_over = true

@@ -39,6 +39,7 @@ godot --headless --path . --script tests/test_pixel_atlas.gd
 godot --headless --path . --script tests/test_animation.gd
 godot --headless --path . --script tests/test_skill_effects.gd
 godot --headless --path . --script tests/test_polish.gd
+godot --headless --path . --script tests/test_reuse.gd
 godot --headless --path . --quit-after 5
 ```
 
@@ -60,7 +61,7 @@ godot --headless --path . --quit-after 5
 
 Create `games/<id>/game.json` using `schemas/game.schema.json`. Set a unique lowercase identifier, display title and supported schema version (currently 1). The optional modules object defaults to an empty object. Add a world module with a rows array to enable exploration. Rows must be rectangular (3–9 rows, 3–16 columns), with exactly one P (spawn), T (relic), and E (exit). Use # for walls and . for floor. Enter the relic tile to collect it, and the exit tile afterward to complete the quest. Copy or create an entry scene using the engine bootstrap script and point its manifest_path to the new package. Select that scene as the Godot project main scene to run the new game. No changes to the reusable bootstrap or loader are needed.
 
-A game package may use inline values or explicit JSON references of the form `{"$file": "party/classes.json"}`. This exact single-key object may replace any value, including an array entry. References are always relative to the directory containing the root `game.json`, even from nested files. The package reader resolves references before validating the complete configuration against the existing game schema. Inline v1 manifests remain compatible. Paths must use lowercase letters, digits, underscores or hyphens, directory separators and the `.json` suffix; absolute paths, traversal, symlinks, repeated references and cycles are rejected. Each file is limited to 64 KiB, and a package is limited to 64 JSON files, 512 KiB total and 64 levels of nesting. The runtime supports a documented subset of JSON Schema; the authoring validator checks all resolved bundled manifests against the complete schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
+A game package may use inline values or explicit JSON references of the form `{"$file": "party/classes.json"}`. This exact single-key object may replace any value, including an array entry. References are always relative to the directory containing the root `game.json`, even from nested files. The package reader resolves references before validating the complete configuration against the resolved modular game schema. Inline v1 manifests remain compatible. Paths must use lowercase letters, digits, underscores or hyphens, directory separators and the `.json` suffix; absolute paths, traversal, symlinks, repeated references and cycles are rejected. Each file is limited to 64 KiB, and a package is limited to 64 JSON files, 512 KiB total and 64 levels of nesting. The runtime supports a documented subset of JSON Schema; the authoring validator checks all resolved bundled manifests against the complete resolved schema and rejects duplicate game IDs. Only trusted bundled schemas are loaded.
 
 The demo package is organized by domain:
 
@@ -84,6 +85,8 @@ games/demo/
     themes.json             # Map themes
     animations.json         # Animation clips and walk frames
     effects.json            # Combat visual effects
+  interface/                # Theme, font sizes, layout and settings
+  locales/                  # English and Brazilian Portuguese UI/message catalogs
   world/
     legacy.json             # Legacy relic quest map
 ```
@@ -112,6 +115,12 @@ The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearan
 
 The bootstrap pauses its scene tree on application backgrounding or focus loss, resumes only when both conditions clear, and cancels held movement. Party, combat, encounter and healing state are preserved in memory during suspension; process termination does not restore progress. Invalid packages show scrollable configuration errors instead of opening the game. The full integration test starts from party creation, exercises pause/focus transitions, camera bounds, touch repeat, random combat and paid clinic treatment, without changing gameplay content.
 
+### Reusable presentation and localization
+
+The optional `modules.presentation` configuration contains color tokens, font sizes, bounded logical layout rectangles, tile/button metrics, a locale and locale dictionaries. An optional `font_family` selects a platform font with Godot fallback. The demo uses `interface/` and `locales/`; set `locale` to `pt_br` to display Portuguese UI and gameplay messages. English remains the default, missing strings fall back to the engine's English catalog, and content names/roles remain in the game data. Placeholder indexes are validated; positions must fit the 640×360 canvas. Sprite internals and fallback geometry retain intrinsic dimensions rather than exposing every drawing constant.
+
+The exploration, battle and contextual action views are separate components. Static map terrain and battle floor draw commands are cached; only the actor, camera transforms, combat effects and feedback update during movement or idle. The root `schemas/game.schema.json` now uses standard local `$ref` links to separate domain schemas. Both runtime and authoring validation resolve these trusted local files with the existing bounded reference reader before validation. No remote schema loading is allowed. The test-only reuse fixture has different IDs, attributes, party size, enemy appearance, locale and visual settings, and no pixel-art pack.
+
 ## Next milestone
 
 Prioritize stability and real-device touchscreen verification without expanding the demo content. See [AGENTS.md](AGENTS.md) for the roadmap.
@@ -131,4 +140,4 @@ mkdir -p build
 godot --headless --path . --export-debug Android build/ember-vale-debug.apk
 ```
 
-The Android export preset includes all nested game JSON configuration files and schemas, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.
+The Android export preset includes all nested game JSON configuration files, engine presentation defaults, text catalogs and schemas, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.

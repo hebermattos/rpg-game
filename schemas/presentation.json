@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+    },
+    "locales": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      }
+    },
+    "font_sizes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 8,
+        "maximum": 32
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 640
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "tile_size": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 64
+        },
+        "button_radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "button_border": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "additionalProperties": false
+    },
+    "font_family": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  }
+}

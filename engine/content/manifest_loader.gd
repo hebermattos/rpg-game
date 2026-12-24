@@ -1,6 +1,7 @@
 extends RefCounted
 
 const PackageReader = preload("res://engine/content/package_reader.gd")
+const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const Validator = preload("res://engine/content/schema_validator.gd")
 const GridWorld = preload("res://engine/world/grid_world.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
@@ -11,7 +12,7 @@ const SCHEMA_PATH := "res://schemas/game.schema.json"
 ## Returns {"ok": bool, "data": Dictionary, "errors": Array[String]}.
 ## The caller selects a trusted package manifest path; manifests cannot load arbitrary files.
 static func load_manifest(path: String) -> Dictionary:
-	var schema_result := PackageReader.read_json(SCHEMA_PATH)
+	var schema_result := PackageReader.new().read(SCHEMA_PATH, "$ref")
 	if not schema_result.ok:
 		return schema_result
 	var result := PackageReader.new().read(path)
@@ -26,6 +27,10 @@ static func load_manifest(path: String) -> Dictionary:
 	# JSON Schema defaults are annotations; normalize after successful validation.
 	if not data.has("modules"):
 		data["modules"] = schema_result.data.properties.modules.default.duplicate(true)
+	if data.modules.has("presentation"):
+		var presentation_errors := UiSettings.validate(data.modules.presentation)
+		if not presentation_errors.is_empty():
+			return {"ok": false, "data": {}, "errors": presentation_errors}
 	if data.modules.has("world"):
 		var world_errors := GridWorld.validate_rows(data.modules.world.rows)
 		if not world_errors.is_empty():
