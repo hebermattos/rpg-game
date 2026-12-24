@@ -36,6 +36,9 @@ func _initialize() -> void:
 	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN]:
 		check(state.move(direction), "outskirts route")
 	check(state.map_id == "outskirts", "leave village")
+	check(state.player == Vector2i(6, 2), "Spawn next to town icon")
+	check(state.move(Vector2i.UP) and state.map_id == "village", "Enter town from world map")
+	check(state.move(Vector2i.DOWN) and state.map_id == "outskirts", "Return to world map")
 	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN]:
 		check(state.move(direction), "monster route")
 	check(state.battle != null, "monster battle begins")
