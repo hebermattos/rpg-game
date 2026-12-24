@@ -12,6 +12,7 @@ var message := ""
 var defended: Dictionary = {}
 var enemy_target := 0
 var last_events: Array[Dictionary] = []
+var skill_uses: Dictionary = {}
 
 func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) -> void:
 	members = party
@@ -24,6 +25,7 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary) 
 	defended.clear()
 	enemy_target = 0
 	last_events.clear()
+	skill_uses.clear()
 	_select_living()
 	message = "%s appears!" % enemy.name
 
@@ -31,23 +33,80 @@ func _select_living() -> void:
 	while turn < members.size() and int(members[turn].hp) <= 0:
 		turn += 1
 
+## Remaining uses are tracked per member and reset each encounter.
+func remaining_uses(slot: int, skill: Dictionary) -> int:
+	return int(skill.combat.uses) - int(skill_uses.get("%d:%s" % [slot, skill.id], 0))
+
+func _heal_target() -> int:
+	var target := -1
+	var lowest := 1.0
+	for i in members.size():
+		var member := members[i]
+		var ratio := float(member.hp) / maxf(1.0, float(member.max_hp))
+		if ratio > 0.0 and ratio < lowest:
+			target = i
+			lowest = ratio
+	return target
+
+func available_skills() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if turn >= members.size() or not outcome.is_empty():
+		return result
+	for skill: Dictionary in members[turn].get("skills", []):
+		if skill.has("combat"):
+			result.append(skill)
+	return result
+
+func can_use(skill: Dictionary) -> bool:
+	return remaining_uses(turn, skill) > 0 and (skill.combat.kind != "heal" or _heal_target() >= 0)
+
 func act(command: String) -> bool:
-	if not outcome.is_empty() or turn >= members.size() or command not in ["attack", "defend"]:
+	if not outcome.is_empty() or turn >= members.size():
+		return false
+	var chosen: Dictionary = {}
+	if command.begins_with("skill:"):
+		for skill in available_skills():
+			if command == "skill:" + skill.id and can_use(skill):
+				chosen = skill
+				break
+		if chosen.is_empty():
+			return false
+	elif command not in ["attack", "defend"]:
 		return false
 	last_events.clear()
 	var member := members[turn]
-	if command == "attack":
+	var event := {"actor": turn, "class_id": member.get("class_id", "")}
+	if not chosen.is_empty():
+		var key := "%d:%s" % [turn, chosen.id]
+		skill_uses[key] = int(skill_uses.get(key, 0)) + 1
+		var rules: Dictionary = chosen.combat
+		var power := int(member.attributes[rules.attribute]) + int(rules.bonus)
+		event["skill_id"] = chosen.id
+		if rules.kind == "heal":
+			var target := _heal_target()
+			var ally := members[target]
+			var restored := mini(int(ally.max_hp) - int(ally.hp), maxi(1, power))
+			ally.hp = int(ally.hp) + restored
+			event.merge({"kind": "heal", "target": target, "hp": int(ally.hp)})
+			message = "%s uses %s: %s recovers %d HP." % [member.class_name, chosen.name, ally.class_name, restored]
+		else:
+			var damage := maxi(1, power - int(enemy.defense))
+			enemy_hp = maxi(0, enemy_hp - damage)
+			event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
+			message = "%s uses %s for %d damage." % [member.class_name, chosen.name, damage]
+	elif command == "attack":
 		var power := 0
 		for attribute: String in attack_attributes:
 			power = maxi(power, int(member.attributes[attribute]))
 		var damage := maxi(1, power - int(enemy.defense))
 		enemy_hp = maxi(0, enemy_hp - damage)
-		last_events.append({"kind": "attack", "actor": turn, "target": -1, "hp": enemy_hp})
+		event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
 		message = "%s hits for %d." % [member.class_name, damage]
 	else:
 		defended[turn] = true
-		last_events.append({"kind": "defend", "actor": turn})
+		event["kind"] = "defend"
 		message = "%s defends." % member.class_name
+	last_events.append(event)
 	if enemy_hp <= 0:
 		outcome = "victory"
 		message += " Victory!"
@@ -69,7 +128,7 @@ func _enemy_turn() -> void:
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		target.hp = maxi(0, int(target.hp) - damage)
-		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp)})
+		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp), "appearance": enemy.get("appearance", "")})
 		message += " %s hits %s for %d." % [enemy.name, target.class_name, damage]
 		break
 	defended.clear()

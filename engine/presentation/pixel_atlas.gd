@@ -26,6 +26,14 @@ static func validate(data: Dictionary) -> Array[String]:
 	for base: String in data.get("animation", {}).get("walk_frames", {}):
 		references.append(base)
 		references.append_array(data.animation.walk_frames[base])
+	var effects: Dictionary = data.get("effects", {})
+	var definitions: Dictionary = effects.get("definitions", {})
+	for effect: Dictionary in definitions.values():
+		references.append_array(effect.frames)
+	for mapping: String in ["attacks", "skills", "enemies"]:
+		for id: String in effects.get(mapping, {}).values():
+			if not definitions.has(id):
+				errors.append("Visuals: missing effect '%s'" % id)
 	for id: String in references:
 		if not data.sprites.has(id):
 			errors.append("Visuals: missing sprite '%s'" % id)

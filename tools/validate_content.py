@@ -60,6 +60,9 @@ def party_errors(manifest):
                 errors.append(f"Party: class '{key}' attribute '{attribute_id}' is out of bounds")
         for attribute_id in job["attributes"].keys() - attributes.keys():
             errors.append(f"Party: class '{key}' has unknown attribute '{attribute_id}'")
+        for skill in job["skills"]:
+            if "combat" in skill and skill["combat"]["attribute"] not in attributes:
+                errors.append(f"Party: skill '{skill['id']}' has unknown combat attribute")
         skill_ids = [skill["id"] for skill in job["skills"]]
         if len(skill_ids) != len(set(skill_ids)):
             errors.append(f"Party: class '{key}' has duplicate skills")
@@ -155,6 +158,14 @@ def visual_errors(manifest):
             refs.append(theme["interior_wall"])
     for base, frames in visuals.get("animation", {}).get("walk_frames", {}).items():
         refs.extend([base, *frames])
+    effects = visuals.get("effects", {})
+    definitions = effects.get("definitions", {})
+    for effect in definitions.values():
+        refs.extend(effect["frames"])
+    for mapping in ("attacks", "skills", "enemies"):
+        for ref in effects.get(mapping, {}).values():
+            if ref not in definitions:
+                errors.append(f"Visuals: missing effect '{ref}'")
     for ref in refs:
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")

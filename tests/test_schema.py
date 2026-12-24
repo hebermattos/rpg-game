@@ -81,6 +81,22 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertTrue(self.validator.is_valid(demo))
         self.assertEqual([], visual_errors(demo))
 
+    def test_skill_and_effect_validation(self):
+        demo = json.loads((ROOT / "games/demo/game.json").read_text())
+        job = demo["modules"]["party"]["classes"][0]
+        combat = next(skill["combat"] for skill in job["skills"] if "combat" in skill)
+        combat["uses"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+        combat["uses"] = 2
+        combat["attribute"] = "unknown"
+        self.assertTrue(party_errors(demo))
+        visuals = demo["modules"]["adventure"]["visuals"]
+        visuals["effects"]["skills"]["heal"] = "missing"
+        self.assertTrue(visual_errors(demo))
+        visuals["effects"]["skills"]["heal"] = "fx_heal"
+        visuals["effects"]["definitions"]["fx_heal"]["frames"][0] = "missing"
+        self.assertTrue(visual_errors(demo))
+
     def test_unknown_module(self):
         self.assertFalse(self.validator.is_valid({
             "schema_version": 1, "id": "demo", "title": "Demo", "modules": {"combat": True}

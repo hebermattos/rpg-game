@@ -16,10 +16,14 @@ func start(player_hp: Array[int], initial_enemy_hp: int, events: Array[Dictionar
 	elapsed = 0.0
 	for event in events:
 		match event.kind:
-			"attack":
-				phases.append({"clip": "attack", "actor": event.actor})
-				phases.append({"clip": "hit", "actor": event.target, "hp": event.hp})
-				if event.hp == 0:
+			"attack", "heal":
+				var effect: Dictionary = motion.effect_for(event)
+				var casting: bool = event.kind == "heal" or effect.get("mode", "impact") != "impact"
+				var launch := "cast" if casting and motion.duration("cast") > 0.0 else "attack"
+				phases.append({"clip": launch, "actor": event.actor, "source": event.actor, "target": event.target, "effect": effect, "stage": "launch"})
+				var impact := "heal" if event.kind == "heal" else "hit"
+				phases.append({"clip": impact, "actor": event.target, "hp": event.hp, "source": event.actor, "target": event.target, "effect": effect, "stage": "impact"})
+				if event.hp == 0 and event.kind == "attack":
 					phases.append({"clip": "defeat", "actor": event.target})
 			"defend":
 				phases.append({"clip": "defend", "actor": event.actor})
@@ -57,3 +61,18 @@ func actor_pose(actor: int) -> Dictionary:
 
 func actor_is_animating(actor: int) -> bool:
 	return active() and phases[0].actor == actor
+
+
+## Returns a render-only effect sample; no effect or a melee launch draws nothing.
+func effect_sample() -> Dictionary:
+	if not active():
+		return {}
+	var phase := phases[0]
+	var effect: Dictionary = phase.get("effect", {})
+	if effect.is_empty() or (phase.stage == "launch" and effect.mode == "impact"):
+		return {}
+	var progress := clampf(elapsed / maxf(motion.duration(phase.clip), 0.001), 0.0, 1.0)
+	var frames: Array = effect.frames
+	return {"source": phase.source, "target": phase.target, "stage": phase.stage,
+		"mode": effect.mode, "size": int(effect.size), "progress": progress,
+		"frame": frames[mini(int(progress * frames.size()), frames.size() - 1)]}

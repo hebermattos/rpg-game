@@ -36,6 +36,8 @@ static func validate_config(data: Dictionary) -> Array[String]:
 			if skills.has(skill.id):
 				errors.append("Party: class '%s' has duplicate skill '%s'" % [job.id, skill.id])
 			skills[skill.id] = true
+			if skill.has("combat") and not attributes.has(skill.combat.attribute):
+				errors.append("Party: skill '%s' has unknown combat attribute" % skill.id)
 	if data.default_classes.size() != int(data.size):
 		errors.append("Party: default selection does not match party size")
 	var seen: Dictionary = {}
