@@ -32,7 +32,17 @@
       "attribute": "magic",
       "bonus": 14,
       "uses": 20,
-      "mp_cost": 8
+      "mp_cost": 8,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "magic",
+          "bonus": 14,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 0.8
+        }
+      ]
     }
   },
   {
@@ -44,19 +54,39 @@
       "attribute": "magic",
       "bonus": 18,
       "uses": 20,
-      "mp_cost": 11
+      "mp_cost": 11,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "magic",
+          "bonus": 18,
+          "target": "enemy",
+          "hits": 2,
+          "multiplier": 0.6
+        }
+      ]
     }
   },
   {
     "id": "elemental_mage_skill_5",
-    "name": "Frost Lance",
+    "name": "Frost Barrier",
     "required_level": 20,
     "combat": {
-      "kind": "damage",
+      "kind": "heal",
       "attribute": "magic",
       "bonus": 22,
       "uses": 20,
-      "mp_cost": 15
+      "mp_cost": 15,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "magic",
+          "bonus": 22,
+          "target": "self",
+          "hits": 1,
+          "multiplier": 0.85
+        }
+      ]
     }
   },
   {
@@ -68,7 +98,17 @@
       "attribute": "magic",
       "bonus": 26,
       "uses": 20,
-      "mp_cost": 20
+      "mp_cost": 20,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "magic",
+          "bonus": 26,
+          "target": "enemy",
+          "hits": 3,
+          "multiplier": 0.5
+        }
+      ]
     }
   },
   {
@@ -85,14 +125,24 @@
   },
   {
     "id": "elemental_mage_skill_8",
-    "name": "Blizzard",
+    "name": "Ice Ward",
     "required_level": 35,
     "combat": {
-      "kind": "damage",
+      "kind": "heal",
       "attribute": "magic",
       "bonus": 34,
       "uses": 20,
-      "mp_cost": 33
+      "mp_cost": 33,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "magic",
+          "bonus": 34,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.65
+        }
+      ]
     }
   },
   {
@@ -104,7 +154,17 @@
       "attribute": "magic",
       "bonus": 38,
       "uses": 20,
-      "mp_cost": 41
+      "mp_cost": 41,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "magic",
+          "bonus": 38,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 1
+        }
+      ]
     }
   },
   {
@@ -116,7 +176,17 @@
       "attribute": "magic",
       "bonus": 42,
       "uses": 20,
-      "mp_cost": 50
+      "mp_cost": 50,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "magic",
+          "bonus": 42,
+          "target": "enemy",
+          "hits": 4,
+          "multiplier": 0.45
+        }
+      ]
     }
   }
 ]
