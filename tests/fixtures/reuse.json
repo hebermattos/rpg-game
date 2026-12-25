@@ -114,6 +114,7 @@
       ]
     },
     "presentation": {
+      "fullscreen_exploration": false,
       "locale": "test",
       "locales": {
         "test": {

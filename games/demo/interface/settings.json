@@ -20,7 +20,10 @@
   "metrics": {
     "tile_size": 40,
     "button_radius": 5,
-    "button_border": 1
+    "button_border": 1,
+    "control_opacity": 32,
+    "fullscreen_zoom_limit": 200
   },
-  "title_background": "visuals/title.webp"
+  "title_background": "visuals/title.webp",
+  "fullscreen_exploration": true
 }

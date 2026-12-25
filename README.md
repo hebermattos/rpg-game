@@ -35,6 +35,7 @@ godot --headless --path . --script tests/test_party_view.gd
 godot --headless --path . --script tests/test_save_game.gd
 godot --headless --path . --script tests/test_adventure.gd
 godot --headless --path . --script tests/test_adventure_view.gd
+godot --headless --path . --script tests/test_exploration_menu.gd
 godot --headless --path . --script tests/test_random_encounters.gd
 godot --headless --path . --script tests/test_pixel_atlas.gd
 godot --headless --path . --script tests/test_animation.gd
@@ -100,11 +101,11 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Use Save during exploration to persist the current adventure and Title to return to the start screen.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
 ### Original pixel-art themes
 
-The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. The optional `visuals.animation` object defines bounded animation clips with duration in milliseconds and evenly timed poses (offsets and vertical scale in percent of sprite dimensions, tint, opacity), plus per-sprite walk frame lists. The demo has alternating footsteps for all eight heroes, smooth grid movement, attack lunges, damage flashes, defense poses, and defeat animations for heroes and monsters. The battle renderer consumes ordered combat events, keeps a presentation-only HP snapshot, and blocks commands until playback finishes, including terminal victory/defeat. The battle rules still resolve immediately. Missing or disabled animation definitions preserve instant gameplay. Textures are cached and redraw processing stops when playback finishes. Enemies do not roam on the map. Directional sprite mappings optionally supply upward and right-facing art; the left view mirrors the right and downward uses the base art. The demo uses four directions and alternating steps, an idle clip, a clipped camera following interpolated grid positions, and configurable fade-in transitions between existing scenes. The D-pad supports press-and-hold repeat with a bounded interval. The landscape logical 640×360 view stays centered in expanded aspect-ratio space; the 56×56 logical D-pad targets are larger. Damage/healing amounts are shown at the impact point. Idle redraws run at a low eight ticks per second while active, and movement frame processing stops when idle.
+The optional adventure visuals pack contains a palette and original 16×16 pixel patterns, assembled into cached textures by the engine. Each map chooses its own theme, with floor variants, wall/roof, portal, healer and battle-floor sprites. Class and enemy sprite mappings are data-driven, with defaults for unknown classes and appearances. The party selection and HUD use these sprites, and combat displays each hero with active-turn highlighting. Pixel art uses nearest-neighbor sampling. All art was authored for this repository; no third-party assets are used. The optional `visuals.animation` object defines bounded animation clips with duration in milliseconds and evenly timed poses (offsets and vertical scale in percent of sprite dimensions, tint, opacity), plus per-sprite walk frame lists. The demo has alternating footsteps for all eight heroes, smooth grid movement, attack lunges, damage flashes, defense poses, and defeat animations for heroes and monsters. The battle renderer consumes ordered combat events, keeps a presentation-only HP snapshot, and blocks commands until playback finishes, including terminal victory/defeat. The battle rules still resolve immediately. Missing or disabled animation definitions preserve instant gameplay. Textures are cached and redraw processing stops when playback finishes. Enemies do not roam on the map. Directional sprite mappings optionally supply upward and right-facing art; the left view mirrors the right and downward uses the base art. The demo uses four directions and alternating steps, an idle clip, a clipped camera following interpolated grid positions, and configurable fade-in transitions between existing scenes. The D-pad supports press-and-hold repeat with a bounded interval. The title, party and contextual screens retain the centered 640×360 canvas. Fullscreen exploration expands the map to the actual viewport, with edge-aligned translucent 56×56 D-pad targets. Damage/healing amounts are shown at the impact point. Idle redraws run at a low eight ticks per second while active, and movement frame processing stops when idle.
 
 ### Class-specific combat effects and starting skills
 
@@ -212,7 +213,7 @@ is enabled when a local save exists. The optional presentation setting
 `title_background` is a package-relative PNG, WebP or JPEG file; without artwork the
 theme background is used. The title and menu positions come from presentation settings.
 
-During normal exploration, **Save** replaces a single local save slot scoped to the
+During normal exploration, open **Menu → Save** to replace a single local save slot scoped to the
 package ID (`user://save_<game-id>.json`). The snapshot includes party class selections,
 formation, attributes, HP/MP, levels, XP, equipment, inventory, gold, map and grid cell,
 defeated fixed encounters and random encounter/reward RNG state. New game does not
@@ -224,3 +225,25 @@ is blocked. The slot is local to the installation: no cloud sync or autosave.
 The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork
 generated for this project using OpenAI ImageGen, encoded to a 960×540 WebP for mobile
 distribution. It contains no third-party game assets or logos.
+
+### Fullscreen exploration and party menu
+
+Adventure exploration defaults to a full-viewport map with transparent directional
+buttons and a Menu button at the upper right. The camera uses the configured base
+tile size and increases it on smaller maps to cover the viewport where practical.
+The `fullscreen_zoom_limit` metric caps this automatic zoom (200 percent by default),
+so tiny rooms may remain centered with margins. Movement, collisions and map data
+are unchanged. The `control_opacity` metric sets the normal overlay background
+opacity as a percentage; icons retain their contrast.
+
+The menu opens a scrollable two-column party overview with each member's portrait,
+level, XP (when enabled), formation and current/max HP and MP. Select a member's
+Details & equipment button to inspect attributes, change equipment, browse shared
+inventory or swap formation; Back returns to the overview. Save and Title are menu
+actions, and Resume closes the menu. Opening the menu cancels held touch movement,
+and combat, clinics and shops retain their contextual interfaces.
+
+Packages can set presentation `fullscreen_exploration` to false to retain their
+configured inset map and sidebar. All overlay and party menu rectangles are
+configurable in the same presentation layout dictionary; exploration controls are
+anchored to viewport edges relative to their logical rectangles.

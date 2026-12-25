@@ -4,7 +4,7 @@ const ItemDetails = preload("res://engine/presentation/item_details.gd")
 
 func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> void:
 	var scroll := ScrollContainer.new()
-	ui.place(scroll, "clinic_list")
+	ui.place(scroll, "equipment_list")
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	var list := VBoxContainer.new()
@@ -49,8 +49,9 @@ func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> v
 			_label(list, "%s x%d" % [state.equipment.catalog[id].name, int(state.equipment.inventory[id])])
 			_label(list, ItemDetails.describe(state.equipment.catalog[id], ui, formation))
 	var close := Button.new()
-	close.text = "Close"
-	ui.place(close, "clinic_leave")
+	close.text = ui.text("menu_back")
+	ui.place(close, "equipment_back")
+	ui.style_button(close)
 	close.pressed.connect(action.bind("close", "", ""))
 	add_child(close)
 

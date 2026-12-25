@@ -318,11 +318,103 @@
       243,
       235,
       45
+    ],
+    "explore_header": [
+      12,
+      6,
+      420,
+      28
+    ],
+    "explore_status": [
+      12,
+      34,
+      500,
+      42
+    ],
+    "explore_menu": [
+      540,
+      10,
+      88,
+      44
+    ],
+    "explore_up": [
+      512,
+      234,
+      56,
+      56
+    ],
+    "explore_left": [
+      453,
+      293,
+      56,
+      56
+    ],
+    "explore_down": [
+      512,
+      293,
+      56,
+      56
+    ],
+    "explore_right": [
+      571,
+      293,
+      56,
+      56
+    ],
+    "party_menu_gold": [
+      455,
+      6,
+      170,
+      28
+    ],
+    "party_menu_list": [
+      16,
+      40,
+      608,
+      236
+    ],
+    "party_menu_feedback": [
+      16,
+      278,
+      608,
+      28
+    ],
+    "party_menu_save": [
+      16,
+      310,
+      150,
+      42
+    ],
+    "party_menu_title": [
+      177,
+      310,
+      150,
+      42
+    ],
+    "party_menu_close": [
+      474,
+      310,
+      150,
+      42
+    ],
+    "equipment_list": [
+      16,
+      40,
+      608,
+      258
+    ],
+    "equipment_back": [
+      474,
+      310,
+      150,
+      42
     ]
   },
   "metrics": {
     "tile_size": 40,
     "button_radius": 5,
-    "button_border": 1
+    "button_border": 1,
+    "control_opacity": 32,
+    "fullscreen_zoom_limit": 200
   }
 }

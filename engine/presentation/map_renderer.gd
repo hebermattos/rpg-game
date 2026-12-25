@@ -15,6 +15,7 @@ var terrain: Control
 var actor_layer: Control
 var foreground: Control
 var tile_size := 40.0
+var base_tile_size := 40.0
 var player_position := Vector2.ZERO
 var progress := 1.0
 var facing := Vector2i.DOWN
@@ -28,8 +29,10 @@ func setup(model: AdventureState, textures: PixelAtlas, animation: PixelMotion, 
 	motion = animation
 	ui = settings
 	ui.place(self, "map")
-	tile_size = float(ui.metric("tile_size"))
+	base_tile_size = float(ui.metric("tile_size"))
+	tile_size = base_tile_size
 	clip_contents = true
+	resized.connect(queue_redraw)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	terrain = Control.new()
 	terrain.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -43,6 +46,10 @@ func setup(model: AdventureState, textures: PixelAtlas, animation: PixelMotion, 
 	foreground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(foreground)
 	foreground.draw.connect(_draw_foreground)
+
+func _draw() -> void:
+	if ui != null:
+		draw_rect(Rect2(Vector2.ZERO, size), ui.color("background"))
 
 func camera_origin(position: Vector2) -> Vector2:
 	var rows: Array = state.current_map().rows
@@ -63,7 +70,17 @@ func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, 
 	facing = direction
 	idle_clock = clock
 	var rows: Array = state.current_map().rows
-	var dimensions := Vector2(rows[0].length(), rows.size()) * tile_size
+	# Cover the viewport on compact maps where practical, but bound zoom in tiny rooms.
+	var grid_size := Vector2(rows[0].length(), rows.size())
+	var desired_tile := base_tile_size
+	if ui.fullscreen_exploration:
+		var cover_tile := ceilf(maxf(size.x / grid_size.x, size.y / grid_size.y))
+		var max_tile := base_tile_size * float(ui.metric("fullscreen_zoom_limit")) / 100.0
+		desired_tile = clampf(cover_tile, base_tile_size, max_tile)
+	if not is_equal_approx(desired_tile, tile_size):
+		tile_size = desired_tile
+		invalidate()
+	var dimensions := grid_size * tile_size
 	terrain.size = dimensions
 	actor_layer.size = dimensions
 	terrain.position = camera_origin(position)

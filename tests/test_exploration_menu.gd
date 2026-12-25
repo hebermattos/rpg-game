@@ -1,0 +1,85 @@
+extends SceneTree
+
+const Main = preload("res://games/demo/main.tscn")
+const PartyMenu = preload("res://engine/presentation/party_menu.gd")
+const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
+
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", description)
+
+func _run() -> void:
+	var main := Main.instantiate()
+	root.add_child(main)
+	main.title_view.start_button.pressed.emit()
+	main._party_confirmed(main.party_view.roster.snapshot())
+	var view = main.active_view
+	root.size = Vector2i(640, 360)
+	await process_frame
+	await process_frame
+	check(view.map_canvas.get_global_rect() == view.get_viewport_rect(), "Map occupies the complete display")
+	check(not view.roster.visible and view.controls.visible, "Party sidebar is hidden during fullscreen exploration")
+	var menu: Button = view.overlay_buttons.menu
+	var down: Button = view.overlay_buttons.down
+	for key: String in view.overlay_buttons:
+		var button: Button = view.overlay_buttons[key]
+		var style := button.get_theme_stylebox("normal") as StyleBoxFlat
+		check(style.bg_color.a < 1.0 and style.bg_color.a >= 0.0 and view.get_viewport_rect().encloses(button.get_global_rect()), "Transparent, accessible touch control: " + key)
+	var initial_menu := menu.get_global_rect()
+	var initial_down := down.get_global_rect()
+	root.size = Vector2i(960, 360)
+	await process_frame
+	await process_frame
+	check(view.map_canvas.get_global_rect() == view.get_viewport_rect(), "Map expands to wide display")
+	check(view.map_canvas.terrain.size.x >= view.map_canvas.size.x and view.map_canvas.terrain.size.y >= view.map_canvas.size.y, "Village terrain covers the wide display")
+	check(view.map_canvas.tile_size <= view.map_canvas.base_tile_size * 2.0, "Fullscreen zoom remains bounded")
+	check(is_equal_approx(menu.get_global_rect().end.x, initial_menu.end.x + 320) and is_equal_approx(down.get_global_rect().end.x, initial_down.end.x + 320), "Controls follow right edge when viewport widens")
+	var old_position: Vector2i = view.state.player
+	view._start_repeat(Vector2i.RIGHT)
+	menu.pressed.emit()
+	check(view.panel is PartyMenu and view.menu_open and not view.controls.visible and not view.map_canvas.visible, "Menu opens party overview and hides exploration controls")
+	check(view.held_direction == Vector2i.ZERO and view.repeat_timer.is_stopped(), "Menu opening cancels held input")
+	if not view.panel is PartyMenu:
+		quit(1)
+		return
+	check(view.panel.member_buttons.size() == view.state.members.size(), "Every party member has a detail action")
+	await process_frame
+	for button: Button in view.panel.member_buttons:
+		check(view.get_viewport_rect().encloses(button.get_global_rect()), "Character action is within display")
+	check(_find_button(view.panel, "Save") != null and _find_button(view.panel, "Title") != null and _find_button(view.controls, "Save") == null, "Save and title moved into the party menu")
+	view._move(Vector2i.RIGHT)
+	check(view.state.player == old_position, "Party menu blocks movement")
+	view.panel.member_buttons[2].pressed.emit()
+	check(view.panel is EquipmentPanel and view.equipment_member == 2, "Selected character opens matching equipment")
+	view._equipment_action("close", "", "")
+	check(view.panel is PartyMenu and view.menu_open, "Back returns to party overview")
+	_find_button(view.panel, "Resume").pressed.emit()
+	check(view.controls.visible and view.map_canvas.visible and not view.menu_open, "Resume returns to fullscreen exploration")
+	down.pressed.emit()
+	check(view.state.player != old_position, "Touch movement works after closing menu")
+	view.state._start_battle("mire_slime")
+	view._refresh()
+	check(not view.controls.visible and not view.map_canvas.visible and view.roster.visible, "Combat retains contextual interface")
+	menu.pressed.emit()
+	check(not view.menu_open, "Menu cannot open during battle")
+	main.queue_free()
+	await process_frame
+	print("%d fullscreen exploration and menu checks, %d failures" % [checks, failures])
+	quit(1 if failures else 0)
+
+func _find_button(node: Node, title: String) -> Button:
+	if node is Button and node.text == title:
+		return node
+	for child in node.get_children():
+		var result := _find_button(child, title)
+		if result != null:
+			return result
+	return null

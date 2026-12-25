@@ -65,5 +65,13 @@
   "save_loaded": "Jogo carregado.",
   "load_failed": "O jogo salvo está danificado ou incompatível.",
   "title_confirm": "Voltar à tela inicial? O progresso não salvo será perdido.",
-  "equipment_menu": "Equipamentos"
+  "equipment_menu": "Equipamentos",
+  "explore_menu": "Menu",
+  "party_menu_heading": "Grupo",
+  "party_menu_member": "{0}. {1}",
+  "party_menu_hp": "PV {0}/{1}",
+  "party_menu_mp": "PM {0}/{1}",
+  "party_menu_details": "Detalhes e equipamentos",
+  "menu_close": "Continuar",
+  "menu_back": "Voltar"
 }

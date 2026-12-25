@@ -10,7 +10,7 @@ Prices and bonuses are provisional.
 
 ## Exploration equipment menu
 
-Open Equipment during exploration to select a party member, inspect effective attributes, compare compatible inventory items, equip or unequip them. Removed equipment returns to shared inventory. Changes recalculate HP and MP limits. Equipment changes are blocked during battles, shops and clinic interactions.
+Open Menu during exploration, then select a character’s Details & equipment button to inspect effective attributes, compare compatible inventory items, and equip or unequip items. Removed equipment returns to shared inventory. Changes recalculate HP and MP limits. Equipment changes are blocked during battles, shops and clinic interactions.
 
 ## Transaction integrity
 

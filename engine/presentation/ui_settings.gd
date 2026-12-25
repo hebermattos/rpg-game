@@ -6,6 +6,7 @@ static var defaults: Dictionary = {}
 var values: Dictionary = {}
 var catalog: RefCounted
 var chosen_font: Font
+var fullscreen_exploration := true
 
 func _init(config: Dictionary = {}) -> void:
 	if defaults.is_empty():
@@ -16,6 +17,7 @@ func _init(config: Dictionary = {}) -> void:
 	for category in ["colors", "font_sizes", "layout", "metrics"]:
 		values[category].merge(config.get(category, {}), true)
 	catalog = TextCatalog.new(config)
+	fullscreen_exploration = config.get("fullscreen_exploration", true)
 	chosen_font = ThemeDB.fallback_font
 	if config.has("font_family"):
 		var system_font := SystemFont.new()
@@ -63,6 +65,20 @@ func style_button(button: Button) -> void:
 		style.set_border_width_all(metric("button_border"))
 		style.set_corner_radius_all(metric("button_radius"))
 		button.add_theme_stylebox_override(key, style)
+
+## Preserve readable glyphs while letting the map show through touch controls.
+func style_overlay_button(button: Button) -> void:
+	style_button(button)
+	var opacity := float(metric("control_opacity")) / 100.0
+	for key: String in ["normal", "hover", "pressed"]:
+		var style := button.get_theme_stylebox(key) as StyleBoxFlat
+		style.bg_color.a = opacity if key == "normal" else minf(1.0, opacity + 0.25)
+		style.border_color.a = minf(1.0, opacity + 0.25)
+	button.add_theme_color_override("font_color", color("text"))
+	button.add_theme_color_override("font_hover_color", color("text"))
+	button.add_theme_color_override("font_pressed_color", color("text"))
+	button.add_theme_color_override("font_outline_color", color("background"))
+	button.add_theme_constant_override("outline_size", 4)
 
 static func validate(config: Dictionary) -> Array[String]:
 	var errors := TextCatalog.validate(config)

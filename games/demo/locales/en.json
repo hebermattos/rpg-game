@@ -65,5 +65,13 @@
   "save_loaded": "Game loaded.",
   "load_failed": "The save is damaged or incompatible.",
   "title_confirm": "Return to the title screen? Unsaved progress will be lost.",
-  "equipment_menu": "Equipment"
+  "equipment_menu": "Equipment",
+  "explore_menu": "Menu",
+  "party_menu_heading": "Party",
+  "party_menu_member": "{0}. {1}",
+  "party_menu_hp": "HP {0}/{1}",
+  "party_menu_mp": "MP {0}/{1}",
+  "party_menu_details": "Details & equipment",
+  "menu_close": "Resume",
+  "menu_back": "Back"
 }

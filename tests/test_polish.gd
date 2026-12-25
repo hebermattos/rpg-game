@@ -45,9 +45,23 @@ func _run() -> void:
 	var view = main.active_view
 	check(view.state.members.size() == 4, "Selected party enters village")
 	check(main.get_node_or_null("DebugVersion") == version_label and version_label.is_visible_in_tree(), "Debug version survives view transition")
-	check(view.map_canvas.clip_contents and view.map_canvas.size == Vector2(420, 258), "Map camera clips to exploration viewport")
-	check(view._camera_origin(Vector2(0, 0)) == Vector2.ZERO, "Camera clamped at upper-left")
-	check(view._camera_origin(Vector2(12, 7)) == Vector2(-100, -62), "Camera clamped at lower-right")
+	check(view.map_canvas.clip_contents and view.map_canvas.get_global_rect() == view.get_viewport_rect(), "Map camera covers the full exploration viewport")
+	var dimensions: Vector2 = Vector2(13, 8) * view.map_canvas.tile_size
+	var area: Vector2 = view.map_canvas.size
+	var upper := Vector2.ZERO
+	var lower := Vector2.ZERO
+	for axis in 2:
+		if dimensions[axis] <= area[axis]:
+			upper[axis] = roundf((area[axis] - dimensions[axis]) / 2.0)
+			lower[axis] = upper[axis]
+		else:
+			lower[axis] = roundf(area[axis] - dimensions[axis])
+	check(view._camera_origin(Vector2(0, 0)) == upper, "Camera clamps or centers at upper-left")
+	check(view._camera_origin(Vector2(12, 7)) == lower, "Camera clamps or centers at lower-right")
+	view.map_canvas.size = Vector2(420, 258)
+	check(view._camera_origin(Vector2(0, 0)) == Vector2.ZERO, "Oversized map clamps to upper-left")
+	check(view._camera_origin(Vector2(12, 7)) == (Vector2(420, 258) - dimensions).round(), "Oversized map clamps to lower-right")
+	view._resize_exploration()
 	check(view.map_canvas.foreground.get_index() > view.map_canvas.actor_layer.get_index(), "Foreground renders above actor")
 	check(not view.state.current_map().layers.ground.is_empty(), "Village has explicit ground layer")
 	var visuals: Dictionary = main.game_data.modules.adventure.visuals

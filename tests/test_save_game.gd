@@ -61,11 +61,12 @@ func _run() -> void:
 		for event: Dictionary in map.get("encounters", []):
 			state.defeated["%s:%d:%d" % [map.id, int(event.x), int(event.y)]] = true
 	var before := SaveStore.snapshot(main.game_data.id, state)
+	view.overlay_buttons.menu.pressed.emit()
 	var save_button: Button
-	for child in view.controls.get_children():
+	for child in view.panel.get_children():
 		if child is Button and child.text == "Save":
 			save_button = child
-	check(save_button != null, "Save button available in the actual adventure")
+	check(save_button != null, "Save button available in the party menu")
 	if save_button == null:
 		quit(1)
 		return

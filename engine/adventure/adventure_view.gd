@@ -42,6 +42,9 @@ var controls: Control
 var panel: Control
 var equipment_member := -1
 var title_dialog: ConfirmationDialog
+var menu_open := false
+var overlay_buttons: Dictionary = {}
+const PartyMenu = preload("res://engine/presentation/party_menu.gd")
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
 
 func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null, restored_state: RefCounted = null) -> void:
@@ -85,22 +88,25 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	roster = _label("", ui.rect("roster").position, ui.font("body"), ui.rect("roster").size)
 	controls = Control.new()
+	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(controls)
 	_direction_button("↑", "up", Vector2i.UP)
 	_direction_button("←", "left", Vector2i.LEFT)
 	_direction_button("↓", "down", Vector2i.DOWN)
 	_direction_button("→", "right", Vector2i.RIGHT)
-	_button(controls, ui.text("equipment_menu"), ui.rect("equipment_menu").position, ui.rect("equipment_menu").size, _open_equipment)
-	if not save_requested.get_connections().is_empty():
-		_button(controls, ui.text("save_game"), ui.rect("save_game").position, ui.rect("save_game").size, _request_save)
-	if not title_requested.get_connections().is_empty():
-		_button(controls, ui.text("return_title"), ui.rect("return_title").position, ui.rect("return_title").size, _request_title)
+	var menu_region := ui.rect("explore_menu" if ui.fullscreen_exploration else "equipment_menu")
+	var menu_button := _button(controls, ui.text("explore_menu"), menu_region.position, menu_region.size, _open_menu)
+	overlay_buttons["menu"] = menu_button
+	if ui.fullscreen_exploration:
+		ui.style_overlay_button(menu_button)
 	fade_overlay = ColorRect.new()
 	fade_overlay.color = ui.color("fade")
 	fade_overlay.color.a = 0
 	fade_overlay.size = Vector2(640, 360)
 	fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade_overlay)
+	get_viewport().size_changed.connect(_resize_exploration)
+	item_rect_changed.connect(_resize_exploration)
 	_refresh()
 
 func set_suspended(value: bool) -> void:
@@ -117,15 +123,18 @@ func set_suspended(value: bool) -> void:
 					child.get_popup().hide()
 
 func _direction_button(title: String, key: String, direction: Vector2i) -> void:
-	var region := ui.rect(key)
+	var region := ui.rect("explore_" + key if ui.fullscreen_exploration else key)
 	var button := _button(controls, title, region.position, region.size, _move.bind(direction))
+	overlay_buttons[key] = button
+	if ui.fullscreen_exploration:
+		ui.style_overlay_button(button)
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	button.add_theme_font_size_override("font_size", ui.font("direction"))
 	button.button_down.connect(_start_repeat.bind(direction))
 	button.button_up.connect(_release_repeat.bind(direction))
 
 func _start_repeat(direction: Vector2i) -> void:
-	if suspended or not controls.visible:
+	if suspended or menu_open or not controls.visible:
 		return
 	held_direction = direction
 	repeat_timer.start(0.28)
@@ -190,6 +199,7 @@ func _redraw_battle() -> void:
 func _label(value: String, at: Vector2, font_size: int, dimensions: Vector2) -> Label:
 	var label := Label.new()
 	label.text = value
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = at
 	label.size = dimensions
 	label.add_theme_font_size_override("font_size", font_size)
@@ -210,7 +220,7 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if suspended or presentation_battle != null or state.game_over or state.battle != null or (not state.healer.is_empty() or not state.shop.is_empty()):
+	if suspended or menu_open or presentation_battle != null or state.game_over or state.battle != null or (not state.healer.is_empty() or not state.shop.is_empty()):
 		return
 	match event.keycode:
 		KEY_UP, KEY_W: _move(Vector2i.UP)
@@ -221,7 +231,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
-	if suspended or presentation_battle != null or equipment_member >= 0 or is_instance_valid(title_dialog):
+	if suspended or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog):
 		return
 	facing = direction
 	var old_map := state.map_id
@@ -327,15 +337,27 @@ func _refresh() -> void:
 		remove_child(panel)
 		panel.queue_free()
 		panel = null
-	var modal := equipment_member >= 0 or (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
+	var party_modal := menu_open or equipment_member >= 0
+	var modal := party_modal or (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
 	controls.visible = not modal
 	map_canvas.visible = not modal
+	roster.visible = not party_modal and (modal or not ui.fullscreen_exploration)
+	status.visible = not party_modal
+	_resize_exploration()
 	if equipment_member >= 0:
 		_stop_repeat()
-		header.text = "Equipment"
+		header.text = ui.text("equipment_menu")
 		panel = EquipmentPanel.new()
 		add_child(panel)
 		panel.setup(state, ui, equipment_member, _equipment_action)
+	elif menu_open:
+		_stop_repeat()
+		header.text = ui.text("party_menu_heading")
+		panel = PartyMenu.new()
+		add_child(panel)
+		panel.setup(state, ui, atlas, _open_equipment, _close_menu,
+			_request_save if not save_requested.get_connections().is_empty() else Callable(),
+			_request_title if not title_requested.get_connections().is_empty() else Callable())
 	elif modal:
 		_stop_repeat()
 		panel = AdventurePanel.new()
@@ -346,12 +368,11 @@ func _refresh() -> void:
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
 		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable())
 	_update_transition()
-	_redraw_map()
 	_redraw_battle()
 
 func _draw() -> void:
 	draw_rect(ui.rect("canvas"), ui.color("background"))
-	if state.maps.is_empty():
+	if state.maps.is_empty() or menu_open or equipment_member >= 0 or (ui.fullscreen_exploration and controls != null and controls.visible):
 		return
 	draw_rect(ui.rect("sidebar"), ui.color("sidebar"))
 	if not atlas.textures.is_empty():
@@ -408,10 +429,29 @@ func _shop_action(action: String, id: String) -> void:
 		"leave": state.close_shop()
 	_refresh()
 
-func _open_equipment() -> void:
-	if suspended or presentation_battle != null or not state.can_manage_equipment() or state.equipment.catalog.is_empty():
+func _open_menu() -> void:
+	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(title_dialog):
 		return
-	equipment_member = 0
+	_stop_repeat()
+	_reset_walk()
+	menu_open = true
+	equipment_member = -1
+	_refresh()
+
+func _close_menu() -> void:
+	if suspended or is_instance_valid(title_dialog):
+		return
+	menu_open = false
+	equipment_member = -1
+	_refresh()
+
+func _open_equipment(index: int = 0) -> void:
+	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(title_dialog):
+		return
+	if index < 0 or index >= state.members.size():
+		return
+	menu_open = true
+	equipment_member = index
 	_refresh()
 
 func _equipment_action(action: String, slot: String, id: String) -> void:
@@ -449,3 +489,45 @@ func _request_title() -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	add_child(dialog)
 	dialog.popup_centered()
+
+## Expand only exploration; other screens keep their configured logical canvas.
+func exploration_region() -> Rect2:
+	return Rect2(-global_position, get_viewport_rect().size)
+
+func _resize_exploration() -> void:
+	if map_canvas == null or controls == null or fade_overlay == null:
+		return
+	var fullscreen := ui.fullscreen_exploration and controls.visible
+	var region := exploration_region() if fullscreen else ui.rect("canvas")
+	if ui.fullscreen_exploration:
+		var map_region := exploration_region()
+		map_canvas.position = map_region.position
+		map_canvas.size = map_region.size
+		for key: String in overlay_buttons:
+			var button: Button = overlay_buttons[key]
+			var layout := ui.rect("explore_" + key)
+			var offset := layout.position - Vector2(640, 0)
+			if key != "menu":
+				offset.y -= 360
+			button.position = Vector2(map_region.end.x, map_region.position.y if key == "menu" else map_region.end.y) + offset
+			button.size = layout.size
+	else:
+		ui.place(map_canvas, "map")
+	if fullscreen:
+		ui.place(header, "explore_header")
+		ui.place(status, "explore_status")
+		header.position += region.position
+		status.position += region.position
+		for label: Label in [header, status]:
+			label.add_theme_color_override("font_outline_color", ui.color("background"))
+			label.add_theme_constant_override("outline_size", 4)
+	else:
+		ui.place(header, "header")
+		ui.place(status, "status")
+		for label: Label in [header, status]:
+			label.remove_theme_color_override("font_outline_color")
+			label.remove_theme_constant_override("outline_size")
+	fade_overlay.position = region.position
+	fade_overlay.size = region.size
+	_redraw_map()
+	queue_redraw()
