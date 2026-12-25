@@ -18,6 +18,7 @@ func _run() -> void:
 	root.add_child(view)
 	var config: Dictionary = data.data.modules.adventure.duplicate(true)
 	config.start_map = "village" # Exercise the existing district and outskirts route.
+	config.maps[0].edge_exit = {"target_map": "outskirts", "target_x": 6, "target_y": 2}
 	config.maps[2].random_encounters.chance_percent = 100
 	config.maps[2].random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
 	view.setup(config, roster.snapshot())
