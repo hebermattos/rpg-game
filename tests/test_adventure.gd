@@ -4,6 +4,10 @@ const Loader = preload("res://engine/content/manifest_loader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const Adventure = preload("res://engine/adventure/adventure_state.gd")
 const Progression = preload("res://engine/party/progression.gd")
+const Targeting = preload("res://engine/combat/enemy_targeting.gd")
+const Services = preload("res://engine/economy/adventure_services.gd")
+const Equipment = preload("res://engine/party/equipment.gd")
+const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Battle = preload("res://engine/combat/turn_battle.gd")
 var checks := 0
 var failures := 0
@@ -200,8 +204,53 @@ func _initialize() -> void:
 	check(formation_battle._row_damage(20, {"row": "back"}, false, true) == 10, "Back row melee protection")
 	check(formation_battle._row_damage(20, {"row": "back"}, true, false) == 20, "Ranged attack ignores row")
 	check(state.swap_formation(0, 3) and state.members[0].row == "back" and state.members[3].row == "front", "Swap formation rows")
+	_check_module_contracts(config, roster.snapshot())
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+func _check_module_contracts(config: Dictionary, party: Array[Dictionary]) -> void:
+	var policy := Targeting.new()
+	var actors: Array[Dictionary] = [{"hp": 2, "row": "front"}, {"hp": 3, "row": "back"}, {"hp": 0}]
+	var targets := policy.weighted_targets(actors, {"front_target_weight": 2})
+	check(targets == [0, 0, 1], "Independent AI policy weights only living targets")
+	check(policy.next_target(targets) == 0 and policy.next_target(targets) == 0 and policy.next_target(targets) == 1, "Default target policy remains deterministic")
+	policy.reset()
+	check(policy.next_target([]) == -1 and policy.next_target(targets) == 0, "AI reset and empty target handling")
+	var service := Services.new()
+	var heroes: Array[Dictionary] = [{"class_name": "Traveler", "hp": 1, "max_hp": 4}]
+	service.setup(heroes, {"starting_gold": 7}, Equipment.new(), TextCatalog.new())
+	service.open_healer({"name": "Healer", "cost": 7})
+	check(service.heal(0) and service.gold == 0 and heroes[0].hp == 4, "Treatment service runs without world state")
+	check(not service.heal(0) and service.gold == 0, "Independent service rejects redundant payment")
+	var first := Adventure.new()
+	var second := Adventure.new()
+	first.setup(config, party, 13)
+	second.setup(config, party, 13)
+	var observed: Array = []
+	first.events.map_entered.connect(func(previous: String, current: String): observed.append(["map", previous, current]))
+	first.events.battle_started.connect(func(ids: Array): observed.append(["battle", ids]))
+	first.events.battle_finished.connect(func(outcome: String): observed.append(["outcome", outcome]))
+	first.events.balance_changed.connect(func(previous: int, current: int): observed.append(["gold", previous, current]))
+	first.events.interaction_changed.connect(func(kind: String, opened: bool): observed.append(["interaction", kind, opened]))
+	second._enter_map({"target_map": "clinic", "target_x": 2, "target_y": 3})
+	check(observed.is_empty(), "Domain events are scoped to one adventure")
+	first._enter_map({"target_map": "clinic", "target_x": 2, "target_y": 3})
+	check(observed == [["map", "village", "clinic"]], "Map entry emits a single completed transition")
+	first.healer = {"name": "Healer", "cost": 1}
+	first.members[0].hp = 1
+	var gold_before := first.gold
+	check(first.heal(0) and observed[-1] == ["gold", gold_before, gold_before - 1], "Payment emits the changed balance")
+	var event_count := observed.size()
+	check(not first.heal(0) and observed.size() == event_count, "Failed payment emits no balance event")
+	first.close_healer()
+	check(observed[-1] == ["interaction", "healer", false], "Service closure emits an interaction event")
+	first._start_battle("mire_slime")
+	check(observed[-1] == ["battle", ["mire_slime"]], "Encounter announces the enemy IDs")
+	first.battle.enemy_hp = 1
+	first.combat_action("attack")
+	check(first.battle == null and observed[-1] == ["outcome", "victory"] and observed[-2][0] == "gold", "Victory notifies balance and outcome after resolution")
+	first.setup(config, party, 13)
+	check(first.events != second.events and first.shop.is_empty() and first.healer.is_empty() and first.gold == int(config.starting_gold), "Restart resets service state without global events")
 
 func check(condition: bool, description: String) -> void:
 	checks += 1

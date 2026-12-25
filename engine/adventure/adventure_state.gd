@@ -1,6 +1,9 @@
 extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
+const AdventureServices = preload("res://engine/economy/adventure_services.gd")
+const PartyResources = preload("res://engine/party/party_resources.gd")
+const AdventureEvents = preload("res://engine/adventure/adventure_events.gd")
 const AdventureValidator = preload("res://engine/adventure/adventure_validator.gd")
 const MapRules = preload("res://engine/adventure/map_rules.gd")
 const RoamingNpcs = preload("res://engine/adventure/roaming_npcs.gd")
@@ -16,11 +19,24 @@ var enemies: Dictionary = {}
 var map_id: String
 var player: Vector2i
 var members: Array[Dictionary] = []
-var gold := 0
-var healer: Dictionary = {}
-var shop: Dictionary = {}
-var shop_member := -1
-var shop_pending := false
+var services := AdventureServices.new()
+var events := AdventureEvents.new()
+# Compatibility accessors for presentation and save consumers.
+var gold: int:
+	get: return services.gold
+	set(value): services.gold = value
+var healer: Dictionary:
+	get: return services.healer
+	set(value): services.healer = value
+var shop: Dictionary:
+	get: return services.shop
+	set(value): services.shop = value
+var shop_member: int:
+	get: return services.shop_member
+	set(value): services.shop_member = value
+var shop_pending: bool:
+	get: return services.shop_pending
+	set(value): services.shop_pending = value
 var roaming_npcs := RoamingNpcs.new()
 var npc_dialogue_active := false
 var equipment = Equipment.new()
@@ -58,10 +74,6 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	maps.clear()
 	enemies.clear()
 	defeated.clear()
-	healer.clear()
-	shop.clear()
-	shop_member = -1
-	shop_pending = false
 	roaming_npcs = RoamingNpcs.new()
 	roaming_npcs.initialize(random_seed)
 	npc_dialogue_active = false
@@ -77,8 +89,8 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	else:
 		reward_rng.seed = random_seed
 	game_over = false
-	gold = int(config.starting_gold)
 	members = party.duplicate(true)
+	services.setup(members, config, equipment, catalog)
 	for member: Dictionary in members:
 		member.equipment = {}
 		for slot: String in member.get("starting_equipment", {}):
@@ -89,7 +101,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 		member.max_hp = maxi(1, int(equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
 		member.hp = member.max_hp
 		if config.has("mana"):
-			member.max_mp = _mana_max(member)
+			member.max_mp = PartyResources.mana_max(member, config, equipment)
 			member.mp = member.max_mp
 	for map: Dictionary in config.maps:
 		maps[map.id] = map
@@ -105,8 +117,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	message = catalog.text("explore")
 
 func _mana_max(member: Dictionary) -> int:
-	var rule: Dictionary = config.mana
-	return maxi(0, int(rule.base) + int(equipment.effective_attributes(member)[rule.attribute]) * int(rule.per_attribute) + (int(member.get("level", 1)) - 1) * int(rule.per_level) + int(equipment.modifiers(member).get("max_mp", 0)))
+	return PartyResources.mana_max(member, config, equipment)
 
 func current_map() -> Dictionary:
 	return maps[map_id]
@@ -134,22 +145,22 @@ func interact(direction: Vector2i) -> bool:
 	if not npc.is_empty():
 		npc_dialogue_active = true
 		message = catalog.text("npc_speaks", [npc.definition.name, npc.definition.dialogue])
+		events.interaction_changed.emit("npc", true)
 		return true
 	if symbol == "S":
 		for event: Dictionary in current_map().get("shops", []):
 			if Vector2i(int(event.x), int(event.y)) == destination:
-				shop_member = -1
-				shop = event.duplicate(true)
-				shop.stock = ZoneRules.stock(equipment.catalog, zone_level(), config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
-				shop_pending = true
-				message = ""
+				services.open_shop(event, zone_level())
+				message = services.message
+				events.interaction_changed.emit("shop", true)
 				return true
 		return false
 	if symbol == "H":
 		for event: Dictionary in current_map().healers:
 			if Vector2i(int(event.x), int(event.y)) == destination:
-				healer = event.duplicate(true)
-				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
+				services.open_healer(event)
+				message = services.message
+				events.interaction_changed.emit("healer", true)
 				return true
 	return false
 
@@ -188,11 +199,13 @@ func move(direction: Vector2i) -> bool:
 	return true
 
 func _enter_map(destination: Dictionary) -> void:
+	var previous := map_id
 	map_id = destination.target_map
 	roaming_npcs.map_id = ""
 	player = Vector2i(int(destination.target_x), int(destination.target_y))
 	random_encounters.reset(current_map().get("random_encounters", {}))
 	message = catalog.text("entered", [current_map().name])
+	events.map_entered.emit(previous, map_id)
 
 func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
 	_start_group([enemy_id], fixed_key)
@@ -213,37 +226,39 @@ func _start_group(ids: Array, fixed_key: String = "") -> void:
 		game_over = true
 		battle = null
 		encounter_key = ""
+		events.battle_finished.emit("defeat")
+	else:
+		events.battle_started.emit(ids.duplicate())
 
 func dismiss_npc_dialogue() -> bool:
 	if not npc_dialogue_active:
 		return false
 	npc_dialogue_active = false
 	message = catalog.text("explore")
+	events.interaction_changed.emit("npc", false)
 	return true
 
 func heal(slot: int) -> bool:
-	if healer.is_empty() or slot < 0 or slot >= members.size():
+	if game_over or battle != null:
 		return false
-	var member := members[slot]
-	var cost := int(healer.cost)
-	if int(member.hp) >= int(member.max_hp) and int(member.get("mp", 0)) >= int(member.get("max_mp", 0)):
-		message = catalog.text("healthy")
-		return false
-	if gold < cost:
-		message = catalog.text("insufficient_gold")
-		return false
-	gold -= cost
-	member.hp = member.max_hp
-	if member.has("max_mp"):
-		member.mp = member.max_mp
-	message = catalog.text("restored", [member.class_name, cost])
-	return true
+	var before := gold
+	services.message = ""
+	var result := services.heal(slot)
+	if not services.message.is_empty():
+		message = services.message
+	_notify_balance(before)
+	return result
 
 func close_healer() -> void:
 	if healer.is_empty():
 		return
-	healer.clear()
-	message = catalog.text("treatment_finished")
+	services.close_healer()
+	message = services.message
+	events.interaction_changed.emit("healer", false)
+
+func _notify_balance(previous: int) -> void:
+	if previous != gold:
+		events.balance_changed.emit(previous, gold)
 
 func roll_gold(enemy: Dictionary) -> int:
 	var base := int(enemy.reward_gold)
@@ -260,6 +275,7 @@ func combat_action(command: String) -> bool:
 		for defeated_enemy: Dictionary in battle.enemies:
 			reward += roll_gold(defeated_enemy)
 			xp += int(defeated_enemy.get("reward_xp", 0))
+		var before := gold
 		gold += reward
 		var progression_message := ""
 		for member: Dictionary in members:
@@ -270,7 +286,7 @@ func combat_action(command: String) -> bool:
 			if levels > 0:
 				if config.has("mana"):
 					var old_max := int(member.max_mp)
-					member.max_mp = _mana_max(member)
+					member.max_mp = PartyResources.mana_max(member, config, equipment)
 					member.mp = mini(int(member.max_mp), int(member.mp) + int(member.max_mp) - old_max)
 				progression_message += catalog.text("level_up", [member.class_name, member.level])
 		if not encounter_key.is_empty():
@@ -279,76 +295,55 @@ func combat_action(command: String) -> bool:
 		random_encounters.reset(current_map().get("random_encounters", {}))
 		message += catalog.text("reward", [reward]) + progression_message
 		battle = null
+		_notify_balance(before)
+		events.battle_finished.emit("victory")
 	elif battle.outcome == "defeat":
 		game_over = true
 		battle = null
+		events.battle_finished.emit("defeat")
 	return true
 
 func answer_shop(accepted: bool) -> bool:
-	if not shop_pending or shop.is_empty() or game_over or battle != null or not healer.is_empty():
+	if game_over or battle != null or not services.answer_shop(accepted):
 		return false
-	if accepted:
-		shop_pending = false
-		message = ""
-	else:
-		close_shop()
+	message = services.message
+	if not accepted:
+		events.interaction_changed.emit("shop", false)
 	return true
 
 func select_shop_member(index: int) -> bool:
-	if shop_pending or shop.is_empty() or index < 0 or index >= members.size():
-		return false
-	shop_member = index
-	return true
+	return services.select_shop_member(index)
 
 func buy_equipment(id: String, slot: String = "") -> bool:
-	if game_over or battle != null or not healer.is_empty() or shop_pending or shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
+	if game_over or battle != null:
 		return false
-	var item: Dictionary = equipment.catalog[id]
-	if shop_member < 0 or shop_member >= members.size():
+	var before := gold
+	if not services.buy_equipment(id, slot):
 		return false
-	var member: Dictionary = members[shop_member]
-	if int(item.price) < 0 or gold < int(item.price) or member.get("equipment", {}).get(slot, "") == id or not equipment.can_equip(member, slot, id):
-		return false
-	if not equipment.add(id):
-		return false
-	if not equipment.equip(member, slot, id):
-		equipment.remove(id)
-		return false
-	_refresh_equipment_resources(member)
-	gold -= int(item.price)
-	message = catalog.text("shop_purchased", [item.name])
+	message = services.message
+	_notify_balance(before)
 	return true
 
 func sell_equipment(id: String) -> bool:
-	if game_over or battle != null or not healer.is_empty() or shop_pending or shop.is_empty() or not equipment.catalog.has(id):
+	if game_over or battle != null:
 		return false
-	var price := int(equipment.catalog[id].sell_price)
-	if price < 0 or gold > 9223372036854775807 - price or not equipment.remove(id):
+	var before := gold
+	if not services.sell_equipment(id):
 		return false
-	gold += price
-	message = catalog.text("shop_sold", [equipment.catalog[id].name])
+	message = services.message
+	_notify_balance(before)
 	return true
 
 func close_shop() -> void:
-	shop.clear()
-	shop_member = -1
-	shop_pending = false
-	message = catalog.text("shop_left")
+	var was_open := not shop.is_empty()
+	services.close_shop()
+	message = services.message
+	if was_open:
+		events.interaction_changed.emit("shop", false)
 
 func zone_level() -> int:
 	var symbol := tile_in(current_map().rows, player)
 	return ZoneRules.level_for(config, map_id, current_map().get("terrain", {}).get(symbol, {}))
-
-func _refresh_equipment_resources(member: Dictionary) -> void:
-	var old_hp := int(member.max_hp)
-	var new_hp := maxi(1, int(equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
-	member.max_hp = new_hp
-	if int(member.hp) > 0:
-		member.hp = clampi(int(member.hp) + new_hp - old_hp, 1, new_hp)
-	if config.has("mana"):
-		var old_mp := int(member.max_mp)
-		member.max_mp = _mana_max(member)
-		member.mp = clampi(int(member.mp) + int(member.max_mp) - old_mp, 0, int(member.max_mp))
 
 func can_manage_equipment() -> bool:
 	return battle == null and not game_over and not npc_dialogue_active and healer.is_empty() and shop.is_empty()
@@ -359,7 +354,7 @@ func equip_inventory(member_index: int, slot: String, id: String) -> bool:
 	var member: Dictionary = members[member_index]
 	if not equipment.equip(member, slot, id):
 		return false
-	_refresh_equipment_resources(member)
+	PartyResources.refresh_equipment(member, config, equipment)
 	return true
 
 func unequip_inventory(member_index: int, slot: String) -> bool:
@@ -368,7 +363,7 @@ func unequip_inventory(member_index: int, slot: String) -> bool:
 	var member: Dictionary = members[member_index]
 	if not equipment.unequip(member, slot):
 		return false
-	_refresh_equipment_resources(member)
+	PartyResources.refresh_equipment(member, config, equipment)
 	return true
 
 func swap_formation(index: int, other: int) -> bool:

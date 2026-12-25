@@ -1,6 +1,7 @@
 extends RefCounted
 ## Minimal deterministic command-based combat. Party HP is shared with the adventure.
 
+const EnemyTargeting = preload("res://engine/combat/enemy_targeting.gd")
 const SkillEffects = preload("res://engine/combat/skill_effects.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 var catalog: RefCounted = TextCatalog.new()
@@ -39,7 +40,7 @@ var turn := 0
 var outcome := ""
 var message := ""
 var defended: Dictionary = {}
-var enemy_target := 0
+var enemy_ai := EnemyTargeting.new()
 var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
 var shields: Dictionary = {}
@@ -70,7 +71,7 @@ func setup_group(party: Array[Dictionary], definitions: Array, rules: Dictionary
 	turn = 0
 	outcome = ""
 	defended.clear()
-	enemy_target = 0
+	enemy_ai.reset()
 	last_events.clear()
 	skill_uses.clear()
 	shields.clear()
@@ -213,36 +214,26 @@ func _apply_effects(skill: Dictionary, member: Dictionary, attributes: Dictionar
 						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
 
 func _enemy_turn() -> void:
-	var targets := _weighted_targets()
+	var targets := enemy_ai.weighted_targets(members, formation)
 	var defenses: Dictionary = {}
 	for slot in enemies.size():
 		if targets.is_empty():
 			break
 		if enemy_health[slot] <= 0:
 			continue
-		var index := targets[enemy_target % targets.size()]
-		enemy_target += 1
+		var index := enemy_ai.next_target(targets)
 		# Attributes cannot change during an enemy turn; HP and shields can.
 		if not defenses.has(index):
 			defenses[index] = int(_attributes(members[index])[defense_attribute])
 		_enemy_action(slot, index, defenses[index])
 		if int(members[index].hp) <= 0:
-			targets = _weighted_targets()
+			targets = enemy_ai.weighted_targets(members, formation)
 	defended.clear()
 	turn = 0
 	_select_living()
 	if turn >= members.size():
 		outcome = "defeat"
 		message += catalog.text("defeat")
-
-func _weighted_targets() -> Array[int]:
-	var targets: Array[int] = []
-	for i in members.size():
-		if int(members[i].hp) > 0:
-			var weight := int(formation.get("front_target_weight", 1)) if members[i].get("row", "front") == "front" else 1
-			for repeat in weight:
-				targets.append(i)
-	return targets
 
 func _enemy_action(slot: int, index: int, defense: int) -> void:
 	var attacker := enemies[slot]

@@ -4,7 +4,8 @@ extends Control
 signal save_requested
 signal title_requested
 
-const Progression = preload("res://engine/party/progression.gd")
+const ExplorationControls = preload("res://engine/presentation/exploration_controls.gd")
+const AdventureRoster = preload("res://engine/presentation/adventure_roster.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const MapRenderer = preload("res://engine/presentation/map_renderer.gd")
 const AdventurePanel = preload("res://engine/presentation/adventure_panel.gd")
@@ -24,8 +25,10 @@ var walk_from := Vector2.ZERO
 var walk_elapsed := 0.0
 var facing := Vector2i.DOWN
 var suspended := false
-var held_direction := Vector2i.ZERO
-var repeat_timer: Timer
+var held_direction: Vector2i:
+	get: return controls.held_direction if controls != null else Vector2i.ZERO
+var repeat_timer: Timer:
+	get: return controls.repeat_timer if controls != null else null
 var idle_timer: Timer
 var npc_timer: Timer
 var idle_clock := 0.0
@@ -39,13 +42,14 @@ var initial_config: Dictionary
 var header: Label
 var status: Label
 var roster: Label
-var controls: Control
+var controls: ExplorationControls
 var panel: Control
 var equipment_member := -1
 var character_page := "menu"
 var title_dialog: ConfirmationDialog
 var menu_open := false
-var overlay_buttons: Dictionary = {}
+var overlay_buttons: Dictionary:
+	get: return controls.buttons if controls != null else {}
 const PartyMenu = preload("res://engine/presentation/party_menu.gd")
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
 const CharacterPanel = preload("res://engine/presentation/character_panel.gd")
@@ -76,10 +80,6 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	battle_renderer = BattleRenderer.new()
 	add_child(battle_renderer)
 	battle_renderer.setup(state, atlas, motion, battle_animation, ui)
-	repeat_timer = Timer.new()
-	repeat_timer.one_shot = true
-	repeat_timer.timeout.connect(_repeat_move)
-	add_child(repeat_timer)
 	idle_timer = Timer.new()
 	idle_timer.wait_time = 0.125
 	idle_timer.timeout.connect(_idle_tick)
@@ -93,22 +93,15 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	status = _label("", ui.rect("status").position, ui.font("body"), ui.rect("status").size)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	roster = _label("", ui.rect("roster").position, ui.font("body"), ui.rect("roster").size)
-	controls = Control.new()
-	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls = ExplorationControls.new()
 	add_child(controls)
-	_direction_button("↑", "up", Vector2i.UP)
-	_direction_button("←", "left", Vector2i.LEFT)
-	_direction_button("↓", "down", Vector2i.DOWN)
-	_direction_button("→", "right", Vector2i.RIGHT)
-	var menu_region := ui.rect("explore_menu" if ui.fullscreen_exploration else "equipment_menu")
-	var menu_button := _button(controls, ui.text("explore_menu"), menu_region.position, menu_region.size, _open_menu)
-	overlay_buttons["menu"] = menu_button
-	var action_region := ui.rect("explore_action" if ui.fullscreen_exploration else "action")
-	var action_button := _button(controls, ui.text("explore_action"), action_region.position, action_region.size, _interact)
-	overlay_buttons["action"] = action_button
-	if ui.fullscreen_exploration:
-		ui.style_overlay_button(menu_button)
-		ui.style_overlay_button(action_button)
+	controls.setup(ui, motion.duration("walk"))
+	controls.movement_requested.connect(_move)
+	controls.menu_requested.connect(_open_menu)
+	controls.action_requested.connect(_interact)
+	state.events.map_entered.connect(_on_map_entered)
+	state.events.interaction_changed.connect(_on_interaction_changed)
+	state.events.battle_started.connect(_on_battle_started)
 	fade_overlay = ColorRect.new()
 	fade_overlay.color = ui.color("fade")
 	fade_overlay.color.a = 0
@@ -121,6 +114,8 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 
 func set_suspended(value: bool) -> void:
 	suspended = value
+	if controls != null:
+		controls.suspended = value
 	if value:
 		_stop_repeat()
 		# Release keyboard GUI focus and any open skill selection on backgrounding.
@@ -132,39 +127,32 @@ func set_suspended(value: bool) -> void:
 				if child is MenuButton:
 					child.get_popup().hide()
 
-func _direction_button(title: String, key: String, direction: Vector2i) -> void:
-	var region := ui.rect("explore_" + key if ui.fullscreen_exploration else key)
-	var button := _button(controls, title, region.position, region.size, _move.bind(direction))
-	overlay_buttons[key] = button
-	if ui.fullscreen_exploration:
-		ui.style_overlay_button(button)
-	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	button.add_theme_font_size_override("font_size", ui.font("direction"))
-	button.button_down.connect(_start_repeat.bind(direction))
-	button.button_up.connect(_release_repeat.bind(direction))
-
+# Compatibility commands used by desktop controls and integration tests.
 func _start_repeat(direction: Vector2i) -> void:
-	if suspended or menu_open or not controls.visible:
-		return
-	held_direction = direction
-	repeat_timer.start(0.28)
+	if not suspended and not menu_open and controls.visible:
+		controls.start_repeat(direction)
 
 func _release_repeat(direction: Vector2i) -> void:
-	if held_direction == direction:
-		_stop_repeat()
+	controls.release_repeat(direction)
 
 func _stop_repeat() -> void:
-	held_direction = Vector2i.ZERO
-	if repeat_timer != null:
-		repeat_timer.stop()
+	if controls != null:
+		controls.stop_repeat()
 
 func _repeat_move() -> void:
-	if suspended or not controls.visible or held_direction == Vector2i.ZERO:
+	controls.repeat_move()
+
+# Domain events stop held input; presentation refresh remains command-driven
+# so combat playback can finish before the next screen is presented.
+func _on_map_entered(_previous: String, _current: String) -> void:
+	_stop_repeat()
+
+func _on_interaction_changed(_kind: String, opened: bool) -> void:
+	if opened:
 		_stop_repeat()
-		return
-	_move(held_direction)
-	if held_direction != Vector2i.ZERO and controls.visible:
-		repeat_timer.start(maxf(0.16, motion.duration("walk")))
+
+func _on_battle_started(_ids: Array) -> void:
+	_stop_repeat()
 
 func _tick_npcs() -> void:
 	if suspended or not controls.visible or presentation_battle != null:
@@ -234,17 +222,6 @@ func _label(value: String, at: Vector2, font_size: int, dimensions: Vector2) -> 
 	add_child(label)
 	return label
 
-func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = title
-	button.position = at
-	button.size = dimensions
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(action)
-	ui.style_button(button)
-	parent.add_child(button)
-	return button
-
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
@@ -280,8 +257,6 @@ func _move(direction: Vector2i) -> void:
 	var old_map := state.map_id
 	var old_cell := state.player
 	if state.move(direction):
-		if old_map != state.map_id:
-			_stop_repeat()
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty() and state.shop.is_empty():
 			walk_from = Vector2(old_cell)
 			walk_elapsed = 0.0
@@ -455,46 +430,11 @@ func _draw() -> void:
 	draw_rect(ui.rect("sidebar"), ui.color("sidebar"))
 	if not atlas.textures.is_empty():
 		_draw_roster()
-func _draw_sprite(texture: Texture2D, destination: Rect2) -> void:
-	if texture != null:
-		draw_texture_rect(texture, destination, false)
-
 func _display_hp(index: int) -> int:
 	return battle_animation.hp[index] if presentation_battle != null else int(state.members[index].hp)
 
-func _xp_text(member: Dictionary) -> String:
-	var rules: Dictionary = state.config.get("progression", {})
-	if int(member.level) >= int(rules.max_level):
-		return ui.text("max_level")
-	return ui.text("member_xp", [member.xp, Progression.threshold(int(member.level) + 1, rules)])
-
 func _draw_roster() -> void:
-	var font: Font = ui.typeface()
-	var row_height: float = minf(35.0, 156.0 / maxf(1.0, state.members.size()))
-	for i in state.members.size():
-		var member := state.members[i]
-		var y := ui.rect("roster").position.y + 29.0 + i * row_height
-		var icon_size := minf(30.0, row_height - 2.0)
-		_draw_sprite(atlas.hero(member.class_id), Rect2(ui.rect("roster").position.x - 1.0, y, icon_size, icon_size))
-		var left := ui.rect("roster").position.x + 3.0 + icon_size
-		var bar_width := ui.rect("roster").end.x - 5.0 - left
-		var hp := _display_hp(i)
-		var ratio := float(hp) / maxf(1.0, float(member.max_hp))
-		draw_string(font, Vector2(left, y + 10), ("%s %d/%d" % [member.class_name, hp, int(member.max_hp)]) + (" MP:%d" % int(member.mp) if member.has("mp") else ""), HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
-		draw_rect(Rect2(left, y + 13, bar_width, 4), ui.color("hp_background"))
-		draw_rect(Rect2(left, y + 13, bar_width * ratio, 4), ui.color("hp_healthy") if ratio > 0.3 else ui.color("hp_low"))
-		if state.config.has("progression"):
-			var rules: Dictionary = state.config.progression
-			var level := int(member.level)
-			var xp_ratio := 1.0
-			if level < int(rules.max_level):
-				var start := Progression.threshold(level, rules)
-				var end := Progression.threshold(level + 1, rules)
-				xp_ratio = clampf(float(int(member.xp) - start) / float(end - start), 0.0, 1.0)
-			draw_string(font, Vector2(left, y + 27), ui.text("member_level", [level]) + " " + _xp_text(member), HORIZONTAL_ALIGNMENT_LEFT, bar_width, ui.font("small"), ui.color("text"))
-			draw_rect(Rect2(left, y + 30, bar_width, 3), ui.color("hp_background"))
-			draw_rect(Rect2(left, y + 30, bar_width * xp_ratio, 3), ui.color("accent"))
-
+	AdventureRoster.draw(self, state, ui, atlas, battle_animation.hp if presentation_battle != null else [])
 
 func _shop_action(action: String, id: String) -> void:
 	if suspended:
@@ -599,18 +539,7 @@ func _resize_exploration() -> void:
 		var map_region := exploration_region()
 		map_canvas.position = map_region.position
 		map_canvas.size = map_region.size
-		for key: String in overlay_buttons:
-			var button: Button = overlay_buttons[key]
-			var layout := ui.rect("explore_" + key)
-			if key == "action":
-				# Opposite the existing right-hand D-pad, anchored to the bottom-left.
-				button.position = Vector2(map_region.position.x, map_region.end.y) + layout.position - Vector2(0, 360)
-			else:
-				var offset := layout.position - Vector2(640, 0)
-				if key != "menu":
-					offset.y -= 360
-				button.position = Vector2(map_region.end.x, map_region.position.y if key == "menu" else map_region.end.y) + offset
-			button.size = layout.size
+		controls.resize_overlay(map_region)
 	else:
 		ui.place(map_canvas, "map")
 	if fullscreen:

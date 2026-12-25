@@ -52,7 +52,8 @@ godot --headless --path . --quit-after 5
 - `engine/content/`: configuration loading and runtime validation.
 - `engine/party/`: configurable party formation, class selection and roster state.
 - `engine/adventure/`: connected maps, shared terrain rules, semantic validation, encounters, roaming NPCs, services and exploration UI.
-- `engine/combat/`: minimal turn-based battle rules.
+- `engine/combat/`: turn-based battle rules and independent enemy target policy.
+- `engine/economy/`: session-local trade, wallet and treatment services.
 - `engine/presentation/`: cached pixel textures, configurable poses and combat playback.
 - `games/demo/`: original example content and entry scene.
 - `schemas/`: versioned JSON Schema definitions.
@@ -372,3 +373,15 @@ effective attributes within an action and weighted targets within an enemy
 round. These optimizations preserve the content schema and battle ordering.
 See [ADR 0018](docs/adr/0018-exploration-and-combat-hot-paths.md) and the
 [Android profiling guide](docs/android-profiling.md) for measurement boundaries.
+
+### Session module boundaries
+
+The adventure model coordinates movement and encounter lifecycle; session
+services own the wallet and trade/treatment operations, and party resources
+derive equipment-dependent HP and MP limits. Adventure-specific signals
+notify consumers of map entry, interaction, combat and balance changes.
+Touch controls and sidebar rendering are presentation components; enemy
+target selection is independent of damage resolution.
+See [ADR 0019](docs/adr/0019-session-services-input-and-enemy-policy.md).
+A reproducible headless gameplay benchmark is documented in the
+[profiling guide](docs/android-profiling.md).

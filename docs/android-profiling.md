@@ -55,3 +55,16 @@ Compare medians, slow frames and repeated-transition memory on the same
 hardware. Investigate sustained regressions before expanding the demo.
 See [Android memory tools](https://developer.android.com/topic/performance/memory/guide/tools-overview)
 for interpreting PSS. This host tool does not measure FPS directly.
+
+## Headless regression baseline (no device required)
+
+Run `godot --headless --path . --script tools/profile_gameplay.gd` from the
+repository root. This seed-fixed benchmark warms up once, then reports the
+median of five samples of 2,000 NPC ticks and 200 nine-enemy battles. It
+reports the total combat action count to help detect workload changes and
+the Godot static heap observed before and after the run. Use the same
+Godot build and host, run serially with no other profiling or test processes,
+and repeat if the results fluctuate. Preserve the workload script when
+comparing revisions. The heap values are snapshots, not a peak or process
+RSS, and the simulation omits rendering, touch input and Android-specific
+overhead. Do not interpret these numbers as device FPS or PSS.
