@@ -34,5 +34,8 @@
     "pt_br": {
       "$file": "locales/content_pt_br.json"
     }
+  },
+  "title_music": {
+    "$file": "audio/title_music.json"
   }
 }
