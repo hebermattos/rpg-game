@@ -4,6 +4,25 @@ extends RefCounted
 var textures: Dictionary = {}
 var definition: Dictionary = {}
 
+const MAX_SPRITES := 512
+
+## Called after schema validation. All consumers retain the flat sprite catalog.
+## Reject collisions rather than allowing one group to overwrite another.
+static func normalize_catalog(data: Dictionary) -> Array[String]:
+	if not data.has("sprite_groups"):
+		return []
+	var sprites: Dictionary = data.sprites.duplicate()
+	for group: Dictionary in data.sprite_groups:
+		for id: String in group:
+			if sprites.has(id):
+				return ["Visuals: duplicate sprite ID '%s'" % id]
+			if sprites.size() >= MAX_SPRITES:
+				return ["Visuals: combined catalog exceeds %d sprites" % MAX_SPRITES]
+			sprites[id] = group[id]
+	data.sprites = sprites
+	data.erase("sprite_groups")
+	return []
+
 static func validate(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	for key: String in data.palette:

@@ -53,6 +53,9 @@ static func load_manifest(path: String) -> Dictionary:
 		var adventure_errors := AdventureState.validate_config(data.modules.adventure, data.modules.party)
 		if data.modules.adventure.has("visuals"):
 			var visual_data: Dictionary = data.modules.adventure.visuals
+			var catalog_errors := PixelAtlas.normalize_catalog(visual_data)
+			if not catalog_errors.is_empty():
+				return {"ok": false, "data": {}, "errors": catalog_errors}
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
 			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
 			for map: Dictionary in data.modules.adventure.maps:

@@ -20,6 +20,45 @@ class ManifestSchemaTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(self.validator.is_valid(read_package(ROOT / path)))
 
+    def test_grouped_sprite_catalog(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        visuals = demo["modules"]["adventure"]["visuals"]
+        self.assertEqual([], visual_errors(demo))
+        groups = visuals.pop("sprite_groups")
+        self.assertGreater(len(groups), 0)
+        base = visuals["sprites"].copy()
+        for group in groups:
+            visuals["sprites"].update(group)
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))  # Legacy flat representation
+        visuals["sprites"] = base
+        visuals["sprite_groups"] = groups
+        groups.append({"grass": base["grass"]})
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertIn("duplicate sprite ID 'grass'", visual_errors(demo)[0])
+        groups.pop()
+        groups.append({"warrior": groups[0]["warrior"]})
+        self.assertIn("duplicate sprite ID 'warrior'", visual_errors(demo)[0])
+        groups.pop()
+        rows = base["grass"]
+        count = len(base) + sum(len(group) for group in groups)
+        groups.append({f"extra_{i}": rows for i in range(512 - count)})
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))
+        groups[-1]["one_more"] = rows
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertIn("combined catalog exceeds 512", visual_errors(demo)[0])
+        groups.pop()
+        groups.append({"broken": ["short"]})
+        self.assertFalse(self.validator.is_valid(demo))
+        groups.pop()
+        groups.append({"bad_palette": ["?" * 16] * 16})
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertTrue(any("unknown palette symbol" in error for error in visual_errors(demo)))
+        groups.pop()
+        groups.extend({} for _ in range(9 - len(groups)))
+        self.assertFalse(self.validator.is_valid(demo))
+
     def test_game_language_choices_and_content(self):
         demo = read_package(ROOT / "games/demo/game.json")
         config = demo["modules"]["presentation"]

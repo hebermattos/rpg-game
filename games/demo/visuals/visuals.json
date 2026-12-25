@@ -5,6 +5,17 @@
   "sprites": {
     "$file": "visuals/sprites.json"
   },
+  "sprite_groups": [
+    {
+      "$file": "visuals/sprites_heroes.json"
+    },
+    {
+      "$file": "visuals/sprites_enemies.json"
+    },
+    {
+      "$file": "visuals/sprites_effects.json"
+    }
+  ],
   "themes": {
     "$file": "visuals/themes.json"
   },

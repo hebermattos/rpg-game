@@ -63,6 +63,7 @@ def read_json(path):
 MAX_PACKAGE_BYTES = 524288
 MAX_PACKAGE_FILES = 64
 MAX_PACKAGE_DEPTH = 64
+MAX_SPRITES = 512
 REFERENCE_PATTERN = re.compile(r"[a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)*[.]json")
 
 
@@ -357,7 +358,16 @@ def visual_errors(manifest):
         return []
     errors = []
     palette = visuals["palette"]
-    sprites = visuals["sprites"]
+    # The schema validates each group before semantic validation. Enforce the
+    # original total catalog limit independently of the number of groups.
+    sprites = visuals["sprites"].copy()
+    for group in visuals.get("sprite_groups", []):
+        for sprite_id, rows in group.items():
+            if sprite_id in sprites:
+                return [f"Visuals: duplicate sprite ID '{sprite_id}'"]
+            if len(sprites) >= MAX_SPRITES:
+                return [f"Visuals: combined catalog exceeds {MAX_SPRITES} sprites"]
+            sprites[sprite_id] = rows
     for symbol in palette:
         if len(symbol) != 1 or symbol == ".":
             errors.append(f"Visuals: invalid palette symbol '{symbol}'")
@@ -408,6 +418,10 @@ def visual_errors(manifest):
             for sprite in definition.get("sprites", []):
                 if sprite not in sprites:
                     errors.append(f"Visuals: unknown terrain sprite '{sprite}' in '{area['id']}'")
+        for cells in area.get("layers", {}).values():
+            for cell in cells:
+                if cell["sprite"] not in sprites:
+                    errors.append(f"Visuals: unknown layer sprite '{cell['sprite']}' in '{area['id']}'")
         if "theme" in area and area["theme"] not in visuals["themes"]:
             errors.append(f"Visuals: unknown theme '{area['theme']}'")
     return errors
