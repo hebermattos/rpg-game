@@ -43,5 +43,17 @@
   "quest_escaped": "You escaped with the relic. Restart to play again.",
   "relic_recovered": "Relic recovered — reach the glowing exit.",
   "controls_hint": "Arrow keys / WASD or on-screen controls",
-  "quest_objective": "Find the golden relic, then reach the exit."
+  "quest_objective": "Find the golden relic, then reach the exit.",
+  "equipment_empty": "Empty",
+  "equipment_category": "{0} / {1} | Rarity: {2}",
+  "equipment_requirements": "Slot: {0} | Required level: {1}",
+  "equipment_classes": "Classes: {0}",
+  "equipment_weapon_use": "Hands: {0} | Basic attack: {1}",
+  "equipment_ranged": "Ranged",
+  "equipment_melee": "Melee",
+  "equipment_modifiers": "Modifiers: {0}",
+  "equipment_prices": "Buy: {0} G | Sell: {1} G",
+  "equipment_current": "Equipped: {0}",
+  "equipment_candidate": "Available: {0}",
+  "equipment_difference": "{0}: {1} -> {2} ({3})"
 }

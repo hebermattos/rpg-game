@@ -6,7 +6,6 @@ Equipment is stored per member as slot-to-item IDs. Natural attributes are never
 Two-handed weapons require an empty off hand; remove the shield before equipping one.
 The two accessory slots accept the same item category. Duplicate accessories require separate inventory copies.
 Effective attributes are calculated on demand. Direct maximum MP modifiers are exposed separately through modifiers().
-This foundation does not yet wire the catalog into adventure loading, combat, HP/MP recalculation, shops, or the user interface.
 Prices and bonuses are provisional.
 
 ## Exploration equipment menu
@@ -20,3 +19,14 @@ Inventory additions and removals reject invalid quantities and overflow. Empty s
 ## Formation
 
 Optional adventure formation rules control back-row melee damage dealt and received and front-row target weight. Configured weapon subtypes and magic attributes bypass melee penalties; configured enemy IDs bypass back-row protection. Enemy targeting uses deterministic weighted rotation. Swap rows in the exploration equipment menu to preserve row capacity.
+
+## Item inspection
+
+Shops and the exploration equipment menu use a shared read-only item description.
+It shows each item's category, subtype, rarity, slot, required level, allowed classes,
+all modifiers (including zero or negative values), purchase price and resale price.
+Weapons also show the number of hands and basic attack range, derived from the
+game's formation rules. Shop stock can be inspected before selecting a character,
+but purchases and stat comparisons still require selection. Comparisons display
+both the equipped item and the candidate's details. Shared inventory and the
+sale list also show these details, even when the selected member cannot equip an item.

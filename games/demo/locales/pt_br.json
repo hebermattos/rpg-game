@@ -43,5 +43,17 @@
   "quest_escaped": "Você escapou com a relíquia. Reinicie para jogar novamente.",
   "relic_recovered": "Relíquia recuperada — alcance a saída luminosa.",
   "controls_hint": "Setas / WASD ou controles na tela",
-  "quest_objective": "Encontre a relíquia dourada e alcance a saída."
+  "quest_objective": "Encontre a relíquia dourada e alcance a saída.",
+  "equipment_empty": "Vazio",
+  "equipment_category": "{0} / {1} | Raridade: {2}",
+  "equipment_requirements": "Slot: {0} | Nível mínimo: {1}",
+  "equipment_classes": "Classes: {0}",
+  "equipment_weapon_use": "Mãos: {0} | Ataque básico: {1}",
+  "equipment_ranged": "À distância",
+  "equipment_melee": "Corpo a corpo",
+  "equipment_modifiers": "Modificadores: {0}",
+  "equipment_prices": "Compra: {0} G | Venda: {1} G",
+  "equipment_current": "Equipado: {0}",
+  "equipment_candidate": "Disponível: {0}",
+  "equipment_difference": "{0}: {1} -> {2} ({3})"
 }

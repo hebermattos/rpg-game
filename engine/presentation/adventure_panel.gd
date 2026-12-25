@@ -2,6 +2,7 @@ extends Control
 ## Builds the existing battle, clinic and defeat actions independently of exploration.
 
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
+const ItemDetails = preload("res://engine/presentation/item_details.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
 
@@ -39,8 +40,10 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
 	elif not state.shop.is_empty():
+		var formation: Dictionary = state.config.get("formation", {})
 		var scroll := ScrollContainer.new()
 		ui.place(scroll, "clinic_list")
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		add_child(scroll)
 		var list := VBoxContainer.new()
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -54,7 +57,14 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 		selector.select(state.shop_member + 1)
 		selector.item_selected.connect(func(index: int) -> void: shop_action.call("select_member", str(index - 1)))
 		list.add_child(selector)
-		if state.shop_member >= 0:
+		if state.shop_member < 0:
+			for id: String in state.shop.stock:
+				if not state.equipment.catalog.has(id):
+					continue
+				var item: Dictionary = state.equipment.catalog[id]
+				ItemDetails.add_label(list, ui.text("equipment_candidate", [item.name]))
+				ItemDetails.add_label(list, ItemDetails.describe(item, ui, formation))
+		else:
 			var member: Dictionary = state.members[state.shop_member]
 			for id: String in state.shop.stock:
 				if not state.equipment.catalog.has(id):
@@ -63,13 +73,14 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				var slots: Array = ["accessory_1", "accessory_2"] if item.slot == "accessory" else [item.slot]
 				for slot: String in slots:
 					var preview: Dictionary = state.equipment.comparison(member, slot, id)
-					var label := Label.new()
 					var current: Dictionary = preview.current
-					label.text = "%s: %s -> %s" % [slot, current.get("name", "Empty"), item.name]
+					ItemDetails.add_label(list, "%s: %s" % [slot.capitalize(), ui.text("equipment_current", [current.get("name", ui.text("equipment_empty"))])])
+					if not current.is_empty():
+						ItemDetails.add_label(list, ItemDetails.describe(current, ui, formation))
+					ItemDetails.add_label(list, ui.text("equipment_candidate", [item.name]))
+					ItemDetails.add_label(list, ItemDetails.describe(item, ui, formation))
 					for attribute: String in preview.delta:
-						label.text += "\n%s: %d -> %d (%+d)" % [attribute, int(current.get("modifiers", {}).get(attribute, 0)), int(item.modifiers.get(attribute, 0)), int(preview.delta[attribute])]
-					label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					list.add_child(label)
+						ItemDetails.add_label(list, ui.text("equipment_difference", [attribute.capitalize(), int(current.get("modifiers", {}).get(attribute, 0)), int(item.modifiers.get(attribute, 0)), "%+d" % int(preview.delta[attribute])]))
 					var button := Button.new()
 					button.text = "Buy and equip - %d G" % int(item.price) if preview.compatible else "Incompatible (class, level or slot)"
 					button.disabled = not preview.compatible or state.gold < int(item.price) or current.get("id", "") == id
@@ -80,6 +91,8 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			if int(state.equipment.inventory[id]) <= 0:
 				continue
 			var item: Dictionary = state.equipment.catalog[id]
+			ItemDetails.add_label(list, "%s x%d" % [item.name, int(state.equipment.inventory[id])])
+			ItemDetails.add_label(list, ItemDetails.describe(item, ui, formation))
 			var button := Button.new()
 			button.text = "Sell %s - %d G" % [item.name, int(item.sell_price)]
 			button.custom_minimum_size.y = 42

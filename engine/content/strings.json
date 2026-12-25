@@ -49,5 +49,17 @@
   "member_level": "Lv. {0}",
   "member_xp": "{0}/{1} XP",
   "max_level": "MAX LEVEL",
-  "skill_shield": " {0} gains a shield of {1}."
+  "skill_shield": " {0} gains a shield of {1}.",
+  "equipment_empty": "Empty",
+  "equipment_category": "{0} / {1} | Rarity: {2}",
+  "equipment_requirements": "Slot: {0} | Required level: {1}",
+  "equipment_classes": "Classes: {0}",
+  "equipment_weapon_use": "Hands: {0} | Basic attack: {1}",
+  "equipment_ranged": "Ranged",
+  "equipment_melee": "Melee",
+  "equipment_modifiers": "Modifiers: {0}",
+  "equipment_prices": "Buy: {0} G | Sell: {1} G",
+  "equipment_current": "Equipped: {0}",
+  "equipment_candidate": "Available: {0}",
+  "equipment_difference": "{0}: {1} -> {2} ({3})"
 }

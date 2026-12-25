@@ -1,0 +1,31 @@
+extends RefCounted
+## Read-only equipment presentation shared by shops and inventory.
+
+const UiSettings = preload("res://engine/presentation/ui_settings.gd")
+
+static func describe(item: Dictionary, ui: UiSettings, formation: Dictionary) -> String:
+	if item.is_empty():
+		return ui.text("equipment_empty")
+	var lines := PackedStringArray([
+		ui.text("equipment_category", [item.type.capitalize(), item.subtype.capitalize(), item.rarity.capitalize()]),
+		ui.text("equipment_requirements", [item.slot.capitalize(), int(item.required_level)])
+	])
+	var classes := PackedStringArray()
+	for class_id: String in item.allowed_classes:
+		classes.append(class_id.capitalize())
+	lines.append(ui.text("equipment_classes", [", ".join(classes)]))
+	if item.type == "weapon":
+		var ranged: bool = item.subtype in formation.get("ranged_weapon_subtypes", [])
+		lines.append(ui.text("equipment_weapon_use", [int(item.hands), ui.text("equipment_ranged" if ranged else "equipment_melee")]))
+	var modifiers := PackedStringArray()
+	for attribute: String in item.modifiers:
+		modifiers.append("%s %+d" % [attribute.capitalize(), int(item.modifiers[attribute])])
+	lines.append(ui.text("equipment_modifiers", [", ".join(modifiers)]))
+	lines.append(ui.text("equipment_prices", [int(item.price), int(item.sell_price)]))
+	return "\n".join(lines)
+
+static func add_label(parent: Control, value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)

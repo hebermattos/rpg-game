@@ -89,7 +89,10 @@ func _run() -> void:
 		printerr("Treatment did not return to exploration")
 		quit(1)
 		return
-	print("10 adventure UI checks passed")
+	if not _check_equipment_details(view):
+		quit(1)
+		return
+	print("15 adventure UI checks passed")
 	quit(0)
 
 func _find_button(node: Node, title: String, exact: bool = true) -> Button:
@@ -102,3 +105,43 @@ func _find_button(node: Node, title: String, exact: bool = true) -> Button:
 		if found != null:
 			return found
 	return null
+
+func _check_equipment_details(view: Control) -> bool:
+	var state = view.state
+	state.equipment.add("shortbow", 2)
+	state.equipment.add("iron_sword")
+	state.shop = {"name": "Test shop", "stock": ["iron_sword", "shortbow"]}
+	state.shop_member = -1
+	view._refresh()
+	var sword_details := "Weapon / Sword | Rarity: Common\nSlot: Main Hand | Required level: 1\nClasses: Warrior, Paladin\nHands: 1 | Basic attack: Melee\nModifiers: Strength +3\nBuy: 100 G | Sell: 50 G"
+	var bow_details := "Weapon / Bow | Rarity: Common\nSlot: Main Hand | Required level: 1\nClasses: Archer\nHands: 2 | Basic attack: Ranged\nModifiers: Strength +3, Agility +2\nBuy: 100 G | Sell: 50 G"
+	if not _has_label(view.panel, sword_details) or _find_button(view.panel, "Buy and equip", false) != null:
+		printerr("Shop must disclose weapon details but require member selection for buying")
+		return false
+	view._shop_action("select_member", "0")
+	if not _has_label(view.panel, sword_details) or not _has_label(view.panel, "Strength: 0 -> 3 (+3)"):
+		printerr("Shop must disclose weapon modifiers and the comparison")
+		return false
+	if not _has_label(view.panel, bow_details) or not _find_button(view.panel, "Incompatible (class, level or slot)").disabled:
+		printerr("Shop must describe incompatible ranged weapons")
+		return false
+	if not _has_label(view.panel, "Shortbow x2") or _find_button(view.panel, "Sell Shortbow - 50 G") == null:
+		printerr("Shop must disclose inventory quantity and sell value")
+		return false
+	view._shop_action("leave", "")
+	view._open_equipment()
+	if not _has_label(view.panel, sword_details) or not _has_label(view.panel, bow_details) or not _has_label(view.panel, "Shortbow x2") or not _has_label(view.panel, "main_hand: Training Sword"):
+		printerr("Inventory must disclose equipped and unequipped weapon details, including incompatible items")
+		return false
+	view._equipment_action("close", "", "")
+	return true
+
+func _has_label(node: Node, value: String) -> bool:
+	if node == null:
+		return false
+	if node is Label and node.text == value:
+		return true
+	for child in node.get_children():
+		if _has_label(child, value):
+			return true
+	return false
