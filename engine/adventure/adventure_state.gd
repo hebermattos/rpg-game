@@ -9,7 +9,7 @@ const MapRules = preload("res://engine/adventure/map_rules.gd")
 const RoamingNpcs = preload("res://engine/adventure/roaming_npcs.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Equipment = preload("res://engine/party/equipment.gd")
-const Progression = preload("res://engine/party/progression.gd")
+const BattleRewards = preload("res://engine/combat/battle_rewards.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
 const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
@@ -98,7 +98,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 			if equipment.can_equip(member, slot, id):
 				equipment.add(id)
 				equipment.equip(member, slot, id)
-		member.max_hp = maxi(1, int(equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
+		member.max_hp = PartyResources.health_max(member, config, equipment)
 		member.hp = member.max_hp
 		if config.has("mana"):
 			member.max_mp = PartyResources.mana_max(member, config, equipment)
@@ -261,34 +261,22 @@ func _notify_balance(previous: int) -> void:
 		events.balance_changed.emit(previous, gold)
 
 func roll_gold(enemy: Dictionary) -> int:
-	var base := int(enemy.reward_gold)
-	var variance := int(enemy.get("reward_gold_variance", 0))
-	return reward_rng.randi_range(maxi(0, base - variance), mini(99999, base + variance))
+	return BattleRewards.roll_gold(enemy, reward_rng)
 
 func combat_action(command: String) -> bool:
 	if battle == null or not battle.act(command):
 		return false
 	message = battle.message
 	if battle.outcome == "victory":
-		var reward := 0
-		var xp := 0
-		for defeated_enemy: Dictionary in battle.enemies:
-			reward += roll_gold(defeated_enemy)
-			xp += int(defeated_enemy.get("reward_xp", 0))
+		var totals := BattleRewards.collect(battle.enemies, reward_rng)
 		var before := gold
-		gold += reward
+		var reward := services.credit_reward(totals.gold)
 		var progression_message := ""
-		for member: Dictionary in members:
-			var previous_xp := int(member.get("xp", 0))
-			var levels := Progression.award(member, xp, config.get("progression", {}), config.vitality_attribute, int(config.hp_per_vitality), int(equipment.modifiers(member).get(config.vitality_attribute, 0)))
-			if int(member.get("xp", 0)) > previous_xp:
-				progression_message += catalog.text("xp_reward", [member.class_name, int(member.xp) - previous_xp])
-			if levels > 0:
-				if config.has("mana"):
-					var old_max := int(member.max_mp)
-					member.max_mp = PartyResources.mana_max(member, config, equipment)
-					member.mp = mini(int(member.max_mp), int(member.mp) + int(member.max_mp) - old_max)
-				progression_message += catalog.text("level_up", [member.class_name, member.level])
+		for gain: Dictionary in BattleRewards.award_party(members, totals.xp, config, equipment):
+			if gain.xp > 0:
+				progression_message += catalog.text("xp_reward", [gain.name, gain.xp])
+			if gain.levels > 0:
+				progression_message += catalog.text("level_up", [gain.name, gain.level])
 		if not encounter_key.is_empty():
 			defeated[encounter_key] = true
 		encounter_key = ""
@@ -299,6 +287,7 @@ func combat_action(command: String) -> bool:
 		events.battle_finished.emit("victory")
 	elif battle.outcome == "defeat":
 		game_over = true
+		encounter_key = ""
 		battle = null
 		events.battle_finished.emit("defeat")
 	return true

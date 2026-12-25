@@ -29,7 +29,7 @@ func read(path: String, key: String = "$file") -> Dictionary:
 	return {"ok": true, "data": result, "errors": []}
 
 ## Also used to load trusted, bundled schemas without following references.
-static func read_json(path: String) -> Dictionary:
+static func read_json(path: String, preserve_source: bool = false) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {"ok": false, "data": {}, "errors": ["Cannot open '%s': %s" % [path, error_string(FileAccess.get_open_error())]]}
@@ -48,7 +48,10 @@ static func read_json(path: String) -> Dictionary:
 	var parser := JSON.new()
 	if parser.parse(source) != OK:
 		return {"ok": false, "data": {}, "errors": ["%s:%d: %s" % [path, parser.get_error_line(), parser.get_error_message()]]}
-	return {"ok": true, "data": parser.data, "errors": [], "bytes": bytes}
+	var result := {"ok": true, "data": parser.data, "errors": [], "bytes": bytes}
+	if preserve_source:
+		result["source"] = source
+	return result
 
 func _load(path: String, depth: int) -> Variant:
 	if seen.has(path):

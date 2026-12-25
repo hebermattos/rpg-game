@@ -1,6 +1,7 @@
 extends RefCounted
 ## Session-local wallet, treatment and merchant operations. No map or UI dependency.
 
+const Currency = preload("res://engine/economy/currency.gd")
 const PartyResources = preload("res://engine/party/party_resources.gd")
 const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
 
@@ -46,7 +47,7 @@ func heal(slot: int) -> bool:
 	if int(member.hp) >= int(member.max_hp) and int(member.get("mp", 0)) >= int(member.get("max_mp", 0)):
 		message = catalog.text("healthy")
 		return false
-	if gold < cost:
+	if cost < 0 or gold < cost:
 		message = catalog.text("insufficient_gold")
 		return false
 	gold -= cost
@@ -101,11 +102,16 @@ func sell_equipment(id: String) -> bool:
 	if not healer.is_empty() or shop_pending or shop.is_empty() or not equipment.catalog.has(id):
 		return false
 	var price := int(equipment.catalog[id].sell_price)
-	if price < 0 or gold > 9223372036854775807 - price or not equipment.remove(id):
+	if not Currency.can_credit(gold, price) or not equipment.remove(id):
 		return false
 	gold += price
 	message = catalog.text("shop_sold", [equipment.catalog[id].name])
 	return true
+
+func credit_reward(amount: int) -> int:
+	var credited := Currency.reward_amount(gold, amount)
+	gold += credited
+	return credited
 
 func close_shop() -> void:
 	shop.clear()

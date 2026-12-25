@@ -35,6 +35,8 @@ func _run() -> void:
 		check(not Reader.read_json(path).ok, "Package reader rejects malformed JSON")
 	var valid := '{"unicode":"\\uD83D\\uDE00","num":-1.25e2,"list":[true,false,null]}'
 	check(scanner.check(valid).is_empty(), "Valid Unicode and numeric syntax")
+	check(scanner.check("9007199254740991").is_empty() and scanner.check("-9007199254740991").is_empty(), "Strict parser accepts both exact integer boundaries")
+	check(not scanner.check("-9007199254740992").is_empty(), "Strict parser rejects values below the exact integer range")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(valid)
 	file.close()

@@ -4,6 +4,8 @@ const Loader = preload("res://engine/content/manifest_loader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const Adventure = preload("res://engine/adventure/adventure_state.gd")
 const Progression = preload("res://engine/party/progression.gd")
+const Currency = preload("res://engine/economy/currency.gd")
+const Rewards = preload("res://engine/combat/battle_rewards.gd")
 const Targeting = preload("res://engine/combat/enemy_targeting.gd")
 const Services = preload("res://engine/economy/adventure_services.gd")
 const Equipment = preload("res://engine/party/equipment.gd")
@@ -205,6 +207,7 @@ func _initialize() -> void:
 	check(formation_battle._row_damage(20, {"row": "back"}, true, false) == 20, "Ranged attack ignores row")
 	check(state.swap_formation(0, 3) and state.members[0].row == "back" and state.members[3].row == "front", "Swap formation rows")
 	_check_module_contracts(config, roster.snapshot())
+	_check_currency_and_rewards(config, roster.snapshot())
 	print("%d adventure checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -251,6 +254,26 @@ func _check_module_contracts(config: Dictionary, party: Array[Dictionary]) -> vo
 	check(first.battle == null and observed[-1] == ["outcome", "victory"] and observed[-2][0] == "gold", "Victory notifies balance and outcome after resolution")
 	first.setup(config, party, 13)
 	check(first.events != second.events and first.shop.is_empty() and first.healer.is_empty() and first.gold == int(config.starting_gold), "Restart resets service state without global events")
+
+func _check_currency_and_rewards(config: Dictionary, party: Array[Dictionary]) -> void:
+	var state := Adventure.new()
+	state.setup(config, party, 31)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var enemies: Array[Dictionary] = [{"reward_gold": 3, "reward_xp": 7}, {"reward_gold": 5, "reward_xp": 11}]
+	check(Rewards.collect(enemies, rng) == {"gold": 8, "xp": 18}, "Reward module aggregates a group independently")
+	state.gold = Currency.MAX_BALANCE - 1
+	state.shop = {"stock": ["shortbow"]}
+	state.equipment.add("shortbow")
+	var stock_before: Dictionary = state.equipment.inventory.duplicate()
+	check(not state.sell_equipment("shortbow") and state.gold == Currency.MAX_BALANCE - 1 and state.equipment.inventory == stock_before, "Sale beyond the save-safe limit is rejected without losing items")
+	state.close_shop()
+	state._start_battle("mire_slime")
+	state.battle.enemy_hp = 1
+	state.combat_action("attack")
+	check(state.gold == Currency.MAX_BALANCE and state.battle == null, "Battle credits only the remaining wallet capacity")
+	check(state.message.contains(state.catalog.text("reward", [1])), "Reward message reports actual credited gold")
+	check(state.services.credit_reward(10) == 0 and state.gold == Currency.MAX_BALANCE, "Wallet remains saveable at its upper boundary")
 
 func check(condition: bool, description: String) -> void:
 	checks += 1

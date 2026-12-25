@@ -33,6 +33,15 @@ class StrictJsonTest(unittest.TestCase):
             self.assertEqual(result["unicode"], "😀")
             self.assertEqual(result["num"], -125)
 
+    def test_exact_integer_boundaries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "test.json"
+            path.write_bytes(b"[9007199254740991,-9007199254740991]")
+            self.assertEqual(read_json(path), [9007199254740991, -9007199254740991])
+            path.write_bytes(b"-9007199254740992")
+            with self.assertRaises(ValueError):
+                read_json(path)
+
     def test_schema_limits(self):
         validator = Draft202012Validator(read_package(ROOT / "schemas/game.schema.json", "$ref"))
         demo = read_package(ROOT / "games/demo/game.json")

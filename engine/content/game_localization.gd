@@ -37,8 +37,16 @@ static func fields_for(game: Dictionary) -> Dictionary:
 			_field(fields, "item." + item.id, item, "name")
 	return fields
 
-static func apply(game: Dictionary, locale: String) -> Dictionary:
-	var result := game.duplicate(true)
+static func apply(game: Dictionary, locale: String, include_visuals: bool = true) -> Dictionary:
+	var source := game
+	# Save validation/restoration needs gameplay and localized text only, not
+	# the sprite atlas. Remove visuals before the deep copy, not afterwards.
+	if not include_visuals and game.get("modules", {}).has("adventure"):
+		source = game.duplicate()
+		source.modules = game.modules.duplicate()
+		source.modules.adventure = game.modules.adventure.duplicate()
+		source.modules.adventure.erase("visuals")
+	var result := source.duplicate(true)
 	var presentation: Dictionary = result.modules.get("presentation", {})
 	if not supports(presentation, locale):
 		return result

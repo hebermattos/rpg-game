@@ -6,6 +6,7 @@ const Roster = preload("res://engine/party/party_roster.gd")
 const Main = preload("res://games/demo/main.tscn")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
+const Currency = preload("res://engine/economy/currency.gd")
 const Progression = preload("res://engine/party/progression.gd")
 
 var checks := 0
@@ -93,6 +94,14 @@ func _run() -> void:
 	state.battle = null
 	state.gold = 888
 	check(SaveStore.write(path, main.game_data, state), "Saving again replaces slot")
+	var backup := SaveStore.backup_path(path)
+	check(FileAccess.get_file_as_string(backup) == old_text, "Previous validated generation is backed up byte for byte")
+	var current_text := FileAccess.get_file_as_string(path)
+	# Simulate a failed backup write without disturbing the existing saves.
+	DirAccess.make_dir_absolute(backup + ".tmp")
+	state.gold = 999
+	check(not SaveStore.write(path, main.game_data, state) and FileAccess.get_file_as_string(path) == current_text and FileAccess.get_file_as_string(backup) == old_text, "Backup rotation failure preserves both generations")
+	DirAccess.remove_absolute(backup + ".tmp")
 	view._request_title()
 	check(view.title_dialog != null, "Return title requires confirmation")
 	view.title_dialog.confirmed.emit()
@@ -112,6 +121,8 @@ func _run() -> void:
 	var invalid := before.duplicate(true)
 	invalid.version = 99
 	check(SaveStore.restore(invalid, main.game_data).is_empty(), "Reject incompatible format version")
+	invalid.version = true
+	check(SaveStore.restore(invalid, main.game_data).is_empty(), "Reject nonnumeric format version")
 	invalid = before.duplicate(true)
 	invalid.game_id = "other"
 	check(SaveStore.restore(invalid, main.game_data).is_empty(), "Reject other package")
@@ -121,12 +132,32 @@ func _run() -> void:
 	invalid = before.duplicate(true)
 	invalid.position = [999, 999]
 	check(SaveStore.restore(invalid, main.game_data).is_empty(), "Reject invalid position")
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	file.store_string('{"version":')
-	file.close()
+	invalid = before.duplicate(true)
+	invalid.gold = Currency.MAX_BALANCE
+	var boundary := SaveStore.restore(invalid, main.game_data)
+	check(not boundary.is_empty() and boundary.state.gold == Currency.MAX_BALANCE, "Save accepts maximum exact currency balance")
+	invalid.gold = Currency.MAX_BALANCE + 1
+	check(SaveStore.restore(invalid, main.game_data).is_empty(), "Save rejects balances outside interoperable integer range")
+	check(main.game_data.modules.adventure.has("visuals") and not boundary.state.config.has("visuals"), "Save restoration omits visuals without mutating the source package")
+	_corrupt(path)
+	var recovered := SaveStore.read(path, main.game_data)
+	check(not recovered.is_empty() and recovered.recovered and recovered.state.gold == 777, "Invalid primary recovers previous validated generation")
+	DirAccess.remove_absolute(path)
+	main._open_title()
+	check(not main.title_view.load_button.disabled, "Backup-only save is available in the title")
+	main.title_view.load_button.pressed.emit()
+	check(main.active_view is AdventureView and main.active_view.state.gold == 777 and main.active_view.state.message.begins_with("Recovered previous save."), "Backup recovery is communicated in game")
+	var recovered_state: State = main.active_view.state
+	recovered_state.gold = Currency.MAX_BALANCE
+	_corrupt(path)
+	check(SaveStore.write(path, main.game_data, recovered_state), "Valid save replaces corrupted primary")
+	check(FileAccess.get_file_as_string(backup) == old_text, "Corrupted primary never overwrites the good backup")
+	check(SaveStore.read(path, main.game_data).state.gold == Currency.MAX_BALANCE, "Maximum currency survives JSON round trip")
+	_corrupt(path)
+	_corrupt(backup)
 	main._open_title()
 	main.title_view.load_button.pressed.emit()
-	check(main.title_view != null and main.title_view.feedback.text == "The save is damaged or incompatible.", "Corrupt save leaves title usable")
+	check(main.title_view != null and main.title_view.feedback.text == "The save is damaged or incompatible.", "Two corrupt generations leave title usable")
 	var alternate: Dictionary = Loader.load_manifest("res://tests/fixtures/reuse.json").data
 	var roster := Roster.new()
 	roster.setup(alternate.modules.party)
@@ -138,7 +169,14 @@ func _run() -> void:
 	var alternate_restore := SaveStore.restore(alternate_save, alternate)
 	check(not alternate_restore.is_empty() and alternate_restore.state.defeated == other.defeated and not other.defeated.is_empty(), "Fixed encounters persist in alternate package without mana or progression")
 	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(backup)
 	main.queue_free()
 	await process_frame
 	print("%d save and title checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+
+func _corrupt(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('{"version":')
+	file.close()

@@ -3,7 +3,7 @@ extends RefCounted
 ## Rejects duplicate decoded object keys and numbers outside exact integer range.
 
 const MAX_DEPTH := 64
-const MAX_NUMBER := 9007199254740991.0
+const MAX_NUMBER := 9007199254740991 # Integer literal avoids float-literal rounding.
 var source := ""
 var cursor := 0
 var error := ""

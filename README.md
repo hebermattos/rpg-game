@@ -258,7 +258,7 @@ and must increase when publishing a new release.
 ### Title screen and saved games
 
 Adventure packages start at a title screen. New game opens the optional language selection and then party selection; Load game
-is enabled when a local save exists. The optional presentation setting
+is enabled when the primary or previous-generation local save exists. The optional presentation setting
 `title_background` is a package-relative PNG, WebP or JPEG file; without artwork the
 theme background is used. The title and menu positions come from presentation settings.
 
@@ -266,10 +266,14 @@ During normal exploration, open **Menu → Save** to replace a single local save
 package ID (`user://save_<game-id>.json`). The snapshot includes party class selections,
 formation, attributes, HP/MP, levels, XP, equipment, inventory, gold, map and grid cell,
 defeated fixed encounters and random encounter/reward RNG state. New game does not
-delete a previous save. Returning to the title requires confirmation. Loading an
-invalid or incompatible save reports an error and keeps the title screen available.
+delete a previous save. Returning to the title requires confirmation. Loading prefers the primary save, then the previous validated generation
+(`.bak`) if the primary is missing, invalid or incompatible. Recovery displays
+a localized message; if neither generation can load, the title remains usable.
 Saving during combat, animations, shops, healing, defeat or equipment management
-is blocked. The slot is local to the installation: no cloud sync or autosave.
+is blocked. The slot is local to the installation: no cloud sync or autosave. Each successful
+replacement preserves the previous valid primary atomically. Recovery can lose
+the most recent unsalvageable progress; it does not rewrite the primary until
+the next explicit save. See [ADR 0020](docs/adr/0020-recoverable-saves-and-bounded-rewards.md).
 
 The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork
 generated for this project using OpenAI ImageGen, encoded to a 960×540 WebP for mobile
@@ -385,3 +389,11 @@ target selection is independent of damage resolution.
 See [ADR 0019](docs/adr/0019-session-services-input-and-enemy-policy.md).
 A reproducible headless gameplay benchmark is documented in the
 [profiling guide](docs/android-profiling.md).
+
+### Reward and currency boundaries
+
+Combat reward aggregation is independent of exploration. Transactions and saves
+share a maximum balance of 9,007,199,254,740,991 (the exact interoperable JSON
+integer limit); sales that would exceed it are rejected without removing an
+item. Battle rewards are capped at the remaining wallet capacity and display
+the amount actually credited. Normal progression and reward rolls are unchanged.

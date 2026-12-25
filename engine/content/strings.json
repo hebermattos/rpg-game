@@ -70,6 +70,7 @@
   "save_success": "Game saved.",
   "save_failed": "Could not save the game. Previous save preserved.",
   "save_loaded": "Game loaded.",
+  "save_recovered": "Recovered previous save. The most recent save was unavailable.",
   "load_failed": "The save is damaged or incompatible.",
   "title_confirm": "Return to the title screen? Unsaved progress will be lost.",
   "equipment_menu": "Equipment",

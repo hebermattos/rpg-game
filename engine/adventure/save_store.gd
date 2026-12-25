@@ -7,6 +7,8 @@ const Reader = preload("res://engine/content/package_reader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const State = preload("res://engine/adventure/adventure_state.gd")
 const Progression = preload("res://engine/party/progression.gd")
+const PartyResources = preload("res://engine/party/party_resources.gd")
+const Currency = preload("res://engine/economy/currency.gd")
 const VERSION = 1
 
 static func path_for(game_id: String) -> String:
@@ -33,14 +35,33 @@ static func snapshot(game_id: String, state: State) -> Dictionary:
 		"reward_rng": str(state.reward_rng.state)
 	}.duplicate(true)
 
+## The backup is the last validated primary generation, never an unvalidated temp file.
+static func backup_path(path: String) -> String:
+	return path + ".bak"
+
+static func has_save(path: String) -> bool:
+	return FileAccess.file_exists(path) or FileAccess.file_exists(backup_path(path))
+
 static func write(path: String, game: Dictionary, state: State) -> bool:
 	if not state.can_manage_equipment():
 		return false
 	var data := snapshot(game.id, state)
-	# Validate before replacing the previous save, including references.
+	# Validate before changing either generation.
 	if restore(data, game).is_empty():
 		return false
 	var encoded := JSON.stringify(data)
+	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:
+		return false
+	# Rotate only a valid primary. If a damaged primary was recovered from
+	# backup, keep the known-good backup intact while replacing the primary.
+	if FileAccess.file_exists(path):
+		var previous := Reader.read_json(path, true)
+		if previous.ok and not restore(previous.data, game).is_empty():
+			if not _write_atomic(backup_path(path), previous.source):
+				return false
+	return _write_atomic(path, encoded)
+
+static func _write_atomic(path: String, encoded: String) -> bool:
 	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:
 		return false
 	var temp := path + ".tmp"
@@ -59,11 +80,21 @@ static func write(path: String, game: Dictionary, state: State) -> bool:
 		DirAccess.remove_absolute(temp)
 	return error == OK
 
-static func read(path: String, game: Dictionary, localization: RefCounted = null) -> Dictionary:
+static func _read_one(path: String, game: Dictionary, localization: RefCounted) -> Dictionary:
 	var result := Reader.read_json(path)
 	if not result.ok:
 		return {}
 	return restore(result.data, game, localization)
+
+static func read(path: String, game: Dictionary, localization: RefCounted = null) -> Dictionary:
+	var result := _read_one(path, game, localization)
+	if not result.is_empty():
+		return result
+	result = _read_one(backup_path(path), game, localization)
+	if not result.is_empty():
+		result.state.message = result.state.catalog.text("save_recovered")
+		result["recovered"] = true
+	return result
 
 static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
 	if not (value is int or value is float):
@@ -74,13 +105,13 @@ static func _rng_value(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
 
 static func restore(data: Variant, game: Dictionary, localization: RefCounted = null) -> Dictionary:
-	if not data is Dictionary or data.get("version") != VERSION or data.get("game_id") != game.id:
+	if not data is Dictionary or not _integer(data.get("version"), VERSION, VERSION) or data.get("game_id") != game.id:
 		return {}
 	var presentation: Dictionary = game.modules.get("presentation", {})
 	var locale = data.get("locale", presentation.get("locale", "en"))
 	if not locale is String or not GameLocalization.supports(presentation, locale):
 		return {}
-	game = GameLocalization.apply(game, locale)
+	game = GameLocalization.apply(game, locale, false)
 	if localization == null or localization.locale != locale:
 		localization = TextCatalog.new(game.modules.get("presentation", {}))
 	var party_config: Dictionary = game.modules.party
@@ -128,7 +159,7 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	if State.tile_in(map.rows, cell) == "M" and not state.defeated.has("%s:%d:%d" % [map_id, cell.x, cell.y]):
 		return {}
 	var inventory: Variant = data.get("inventory")
-	if not inventory is Dictionary or not _integer(data.get("gold"), 0, 9007199254740991):
+	if not inventory is Dictionary or not _integer(data.get("gold"), 0, Currency.MAX_BALANCE):
 		return {}
 	for id: String in inventory:
 		if not _integer(inventory[id], 1, state.equipment.MAX_QUANTITY) or not state.equipment.add(id, int(inventory[id])):
@@ -166,7 +197,7 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 			if not equipped[slot] is String or not state.equipment.can_equip(member, slot, equipped[slot]):
 				return {}
 			member.equipment[slot] = equipped[slot]
-		member.max_hp = maxi(1, int(state.equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
+		member.max_hp = PartyResources.health_max(member, config, state.equipment)
 		if not _integer(hero.get("hp"), 0, int(member.max_hp)):
 			return {}
 		member.hp = int(hero.hp)

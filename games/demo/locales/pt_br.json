@@ -64,6 +64,7 @@
   "save_success": "Jogo salvo.",
   "save_failed": "Não foi possível salvar. O progresso salvo anteriormente foi preservado.",
   "save_loaded": "Jogo carregado.",
+  "save_recovered": "Progresso anterior recuperado. O jogo salvo mais recente estava indisponível.",
   "load_failed": "O jogo salvo está danificado ou incompatível.",
   "title_confirm": "Voltar à tela inicial? O progresso não salvo será perdido.",
   "equipment_menu": "Equipamentos",
