@@ -69,9 +69,9 @@ func _run() -> void:
 	var initial: Vector2i = view.state.player
 	view._move(Vector2i.RIGHT)
 	check(view.state.player == initial + Vector2i.RIGHT and view._walk_position() == Vector2(initial), "Walk updates state immediately, sprite interpolates")
-	view._process(motion.duration("walk") * 0.5)
+	view._process(view.motion.duration("walk") * 0.5)
 	check(is_equal_approx(view._walk_position().x, initial.x + 0.5), "Walk midpoint")
-	view._process(motion.duration("walk") * 0.5)
+	view._process(view.motion.duration("walk") * 0.5)
 	check(view._walk_position() == Vector2(view.state.player) and not view.is_processing(), "Walk finishes at tile and stops redraw processing")
 	view.state._start_battle("mire_slime")
 	view._refresh()
