@@ -130,7 +130,7 @@ Prioritize stability and real-device touchscreen verification without expanding 
 
 ## Android APK
 
-The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test; it does not build APKs.
+The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test, then publishes the next patch version for the tested main revision. It does not build APKs.
 
 ### Public test signing
 
@@ -195,12 +195,22 @@ Use `tools/profile_android.py` on a host with ADB to record process-cold
 startup time or sampled memory on an installed game. Follow the
 [Android profiling guide](docs/android-profiling.md) for reproducible device
 measurements, including separate frame profiling. Device profiling is manual;
-automatic CI remains test-only.
+automatic CI runs tests and the patch version increment, not profiling or builds.
 
 
 ### Game version in debug builds
 
-Set the game version in `project.godot` under `application/config/version`.
+The canonical game version is in `project.godot` under
+`application/config/version` and uses numeric `MAJOR.MINOR.PATCH`.
+After all CI tests and the smoke test succeed on main, a separate job increments
+only PATCH and commits the result directly to main (for example, 0.1.0 → 0.1.1).
+Failed tests do not increment the version. If main has changed since the tested
+revision, or a completed run is rerun, the job skips the stale revision.
+The job uses the repository's scoped workflow token and a fast-forward push;
+its generated commit does not trigger another CI run. Branch protections still
+apply, and a rejected push fails the job. Major/minor changes remain manual.
+Dispatch the Android APK workflow after the version commit appears on main;
+the manual workflow reads that committed version.
 Keep Android's `version/name` export override empty so the APK uses the same
 version. The debug export and local editor run display a small version label
 in the bottom-right corner throughout the game. Release exports do not
