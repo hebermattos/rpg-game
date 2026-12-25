@@ -92,6 +92,29 @@ class ManifestSchemaTest(unittest.TestCase):
         terrain["w"]["zone_level"] = 3
         self.assertTrue(any("invalid terrain zone level" in error for error in adventure_errors(demo)))
 
+    def test_zone_range_matches_character_progression(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        self.assertEqual(50, adventure["progression"]["max_level"])
+        zone = adventure["zones"][0]
+        terrain = adventure["maps"][-1]["terrain"]["f"]
+        for level in range(1, 51):
+            zone["level"] = level
+            terrain["zone_level"] = level
+            self.assertEqual([], adventure_errors(demo), level)
+        for level in [0, 51, 1.5, True]:
+            zone["level"] = level
+            terrain["zone_level"] = level
+            errors = adventure_errors(demo)
+            self.assertTrue(any("invalid zone level" in e for e in errors))
+            self.assertTrue(any("invalid terrain zone level" in e for e in errors))
+        # A different game's progression cap changes both zone ranges.
+        adventure["progression"]["max_level"] = 80
+        zone["level"] = terrain["zone_level"] = 80
+        self.assertEqual([], adventure_errors(demo))
+        zone["level"] = terrain["zone_level"] = 81
+        self.assertEqual(2, len(adventure_errors(demo)))
+
     def test_random_encounter_schema(self):
         demo = read_package(ROOT / "games/demo/game.json")
         table = demo["modules"]["adventure"]["maps"][2]["random_encounters"]

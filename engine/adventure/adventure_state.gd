@@ -84,8 +84,8 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 		if zone_ids.has(zone.id):
 			errors.append("Adventure: duplicate zone ID")
 		zone_ids[zone.id] = true
-		if int(zone.level) > int(data.get("progression", {}).get("max_level", 999)):
-			errors.append("Adventure: zone exceeds maximum level")
+		if not ZoneRules.valid_level(data, zone.level):
+			errors.append("Adventure: invalid zone level for %s (outside character progression range)" % zone.id)
 		for id: String in zone.maps:
 			if not map_index.has(id) or assigned.has(id):
 				errors.append("Adventure: unknown or duplicate zone map %s" % id)
@@ -113,8 +113,7 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 		var definitions: Dictionary = map.get("terrain", {})
 		for symbol: String in definitions:
 			if definitions[symbol].has("zone_level"):
-				var level = definitions[symbol].zone_level
-				if not definitions[symbol].walkable or not (level is int or level is float) or float(level) != floor(float(level)) or int(level) < 1 or int(level) > mini(999, int(data.get("progression", {}).get("max_level", 999))):
+				if not definitions[symbol].walkable or not ZoneRules.valid_level(data, definitions[symbol].zone_level):
 					errors.append("Adventure: invalid terrain zone level in '%s': %s" % [map.id, symbol])
 			if not definitions[symbol].walkable and definitions[symbol].get("encounters", false):
 				errors.append("Adventure: blocked terrain cannot trigger encounters in '%s': %s" % [map.id, symbol])

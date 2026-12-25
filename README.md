@@ -255,7 +255,7 @@ New games spawn at the central crossroads on Ember Isle (38 columns by 28 rows).
 Follow the road east and north through the south gate of Willowbrook City to its
 market district. The island features a southern forest with branching trails,
 northwestern mountain peaks and walkable foothills, northeastern plains, beaches
-and surrounding ocean. The walled city has cobbled streets, roof blocks and towers. The southern forest is level 1, plains and the city are level 2, and northwestern foothills and mountain routes are level 3. All outdoor routes and beaches can trigger encounters. Enemy attributes and rewards scale with the destination terrain level; the exploration header displays the current level.
+and surrounding ocean. The walled city has cobbled streets, roof blocks and towers. The demo uses a fixed zone difficulty scale from level 1 through 50, matching its character progression cap. The southern forest is level 1, plains and the city are level 2, and northwestern foothills and mountain routes are level 3. These are the first three difficulty tiers; higher levels are available for future content. Party level does not automatically change a zone level. All outdoor routes and beaches can trigger encounters. Enemy attributes and rewards scale with the destination terrain level; the exploration header displays the current level.
 The original district, clinic, shop and outskirts remain connected; the gate at the
 northeast of the district returns to the island. Existing map IDs and previously
 walkable district cells are preserved for version-1 saves.
@@ -263,7 +263,7 @@ walkable district cells are preserved for version-1 saves.
 The map schema supports up to 48 columns and 40 rows. The optional `terrain`
 dictionary defines lowercase symbols with a required `walkable` boolean and
 `color` fallback, optional `encounters` boolean (false by default) and optional
-`sprites` array of atlas IDs. Optional integer `zone_level` overrides the map zone default for walkable terrain (within the progression level cap). Reserved event symbols and their semantics remain
+`sprites` array of atlas IDs. Optional integer `zone_level` overrides the map zone default for walkable terrain (within 1 to the campaign character progression level cap). Reserved event symbols and their semantics remain
 unchanged. Both validators reject undefined terrain, encounter rolls on blocked
 terrain, and invalid portal destinations. Ordinary walkable custom tiles support
 movement, save/load and portal arrival without campaign-specific engine rules.

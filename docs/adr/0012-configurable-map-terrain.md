@@ -35,3 +35,10 @@ zone scaling for enemy stats and rewards. Event tiles retain the map zone level;
 map-only packages continue to work without terrain overrides. Terrain variants
 can share artwork while differing in level. City services retain the city's
 map level, and encounter eligibility remains independent of level.
+
+
+The campaign's character progression maximum is the single source of truth for
+both map and terrain zone level validation (50 in the demo). Zone levels remain
+fixed content settings, not dynamic party-level scaling. Other campaigns may
+configure a different progression maximum; legacy campaigns without progression
+retain the existing schema range of 1–999.

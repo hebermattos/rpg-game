@@ -129,6 +129,31 @@ func _run() -> void:
 	invalid.maps[0].portals[-1].target_x = 0
 	invalid.maps[0].portals[-1].target_y = 0
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Portal cannot land on water")
+	# Check the entire campaign range without expanding the actual island.
+	var range_config := config.duplicate(true)
+	var maximum := int(range_config.progression.max_level)
+	check(maximum == 50, "Demo character and zone maximum is fifty")
+	for level in range(1, maximum + 1):
+		range_config.zones[0].level = level
+		range_config.maps[-1].terrain.f.zone_level = level
+		check(State.validate_config(range_config, main.game_data.modules.party).is_empty(), "Map and terrain accept zone level %d" % level)
+	range_config.zones[0].level = 51
+	check(not State.validate_config(range_config, main.game_data.modules.party).is_empty(), "Map zone above character cap rejected")
+	range_config.zones[0].level = 2
+	var high_state := State.new()
+	var high_roster := Roster.new()
+	high_roster.setup(main.game_data.modules.party)
+	high_state.setup(range_config, high_roster.snapshot(), 123)
+	high_state.current_map().random_encounters.chance_percent = 100
+	high_state.current_map().random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
+	high_state.random_encounters.safe_steps_remaining = 0
+	check(high_state.move(Vector2i.DOWN) and high_state.battle != null and high_state.battle.enemy.level == 50, "Level fifty terrain produces a level fifty enemy even for a level one party")
+	if high_state.battle != null:
+		check(high_state.battle.enemy.hp == roundi(template.hp * (1.0 + 49 * 0.2)) and high_state.battle.enemy.reward_xp == roundi(template.reward_xp * (1.0 + 49 * 0.25)), "Level fifty enemy uses the configured scaling")
+	high_state.battle = null
+	for member: Dictionary in high_state.members:
+		member.level = 50
+	check(high_state.move(Vector2i.UP) and high_state.zone_level() == 2 and high_state.battle != null and high_state.battle.enemy.level == 2, "High-level party does not raise a low-level zone")
 	main.queue_free()
 	await process_frame
 	print("%d island exploration checks, %d failures" % [checks, failures])

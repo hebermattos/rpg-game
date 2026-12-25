@@ -1,6 +1,14 @@
 extends RefCounted
 ## Data-driven region levels and scaling without mutating enemy templates.
 
+## The campaign's character progression is the common upper limit for all zones.
+## Legacy campaigns without progression retain the schema's supported range.
+static func valid_level(data: Dictionary, value: Variant) -> bool:
+	if not (value is int or value is float):
+		return false
+	var maximum := mini(999, int(data.get("progression", {}).get("max_level", 999)))
+	return float(value) == floor(float(value)) and float(value) >= 1.0 and float(value) <= maximum
+
 static func level_for(data: Dictionary, map_id: String, terrain: Dictionary = {}) -> int:
 	if terrain.has("zone_level"):
 		return int(terrain.zone_level)

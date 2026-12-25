@@ -190,6 +190,27 @@ def adventure_errors(manifest):
     if adventure["start_map"] not in maps:
         errors.append("Adventure: unknown starting map")
 
+    max_zone_level = min(999, adventure.get("progression", {}).get("max_level", 999))
+
+    def valid_zone_level(level):
+        return (not isinstance(level, bool) and isinstance(level, (int, float))
+                and 1 <= level <= max_zone_level and level % 1 == 0)
+
+    zone_ids = set()
+    assigned = set()
+    for zone in adventure.get("zones", []):
+        if zone["id"] in zone_ids:
+            errors.append("Adventure: duplicate zone ID")
+        zone_ids.add(zone["id"])
+        if not valid_zone_level(zone["level"]):
+            errors.append(f"Adventure: invalid zone level for {zone['id']} (outside character progression range)")
+        for map_id in zone["maps"]:
+            if map_id not in maps or map_id in assigned:
+                errors.append(f"Adventure: unknown or duplicate zone map {map_id}")
+            assigned.add(map_id)
+    if "zones" in adventure and assigned != maps.keys():
+        errors.append("Adventure: all maps must belong to a zone")
+
     def tile(rows, x, y):
         return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "#"
 
@@ -214,9 +235,7 @@ def adventure_errors(manifest):
         for symbol, definition in definitions.items():
             if "zone_level" in definition:
                 level = definition["zone_level"]
-                if (not definition["walkable"] or isinstance(level, bool)
-                        or not isinstance(level, (int, float)) or level % 1
-                        or not 1 <= level <= min(999, adventure.get("progression", {}).get("max_level", 999))):
+                if not definition["walkable"] or not valid_zone_level(level):
                     errors.append(f"Adventure: invalid terrain zone level in '{area['id']}': {symbol}")
             if not definition["walkable"] and definition.get("encounters", False):
                 errors.append(f"Adventure: blocked terrain cannot trigger encounters in '{area['id']}': {symbol}")
