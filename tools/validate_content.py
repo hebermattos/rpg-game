@@ -311,6 +311,9 @@ def visual_errors(manifest):
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")
     for area in adventure["maps"]:
+        for portal in area["portals"]:
+            if "sprite" in portal and portal["sprite"] not in sprites:
+                errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
         for definition in area.get("terrain", {}).values():
             for sprite in definition.get("sprites", []):
                 if sprite not in sprites:

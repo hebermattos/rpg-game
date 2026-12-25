@@ -25,34 +25,46 @@ func _run() -> void:
 	var view = main.active_view
 	var state: State = view.state
 	var config: Dictionary = main.game_data.modules.adventure
-	check(state.map_id == "island" and state.player == Vector2i(18, 14), "New game starts at the island crossroads")
+	check(state.map_id == "starter_village" and state.player == Vector2i(7, 5), "New game starts inside Fernbrook Village")
+	check(state.zone_level() == 1 and not state.current_map().has("random_encounters"), "Starter village is level one and encounter-free")
+	var starter_save := SaveStore.restore(SaveStore.snapshot(main.game_data.id, state), main.game_data)
+	check(not starter_save.is_empty() and starter_save.state.map_id == "starter_village", "Save restores starter village")
+	check(_walk(state, Vector2i.LEFT, 3) and state.move(Vector2i.DOWN) and not state.healer.is_empty(), "Starter village healer is accessible")
+	state.members[0].hp -= 1
+	check(state.heal(0), "Starter village healer restores health")
+	state.close_healer()
+	check(_walk(state, Vector2i.RIGHT, 3) and _walk(state, Vector2i.DOWN, 4) and state.map_id == "island" and state.player == Vector2i(18, 16), "South exit leads to forest on island")
+	check(state.zone_level() == 1, "Village entrance is in the level-one forest")
+	check(state.move(Vector2i.LEFT) and state.map_id == "starter_village" and state.player == Vector2i(7, 5), "Village icon enters the starter settlement")
+	check(_walk(state, Vector2i.DOWN, 4) and state.map_id == "island", "Village exit works after re-entry")
 	var island := state.current_map()
 	check(island.rows.size() == 28 and island.rows[0].length() == 38, "Island uses the expanded bounded map")
 	check(State.tile_in(island.rows, Vector2i(7, 7)) == "m" and State.tile_in(island.rows, Vector2i(10, 17)) == "t", "Mountains northwest and forest south")
-	check(State.tile_in(island.rows, Vector2i(20, 6)) == "p" and State.tile_in(island.rows, Vector2i(22, 7)) == "x", "Northeastern plain contains fortified city")
-	check(State.tile_in(island.rows, Vector2i(24, 5)) in ["a", "d"] and State.tile_in(island.rows, Vector2i(27, 12)) == "c", "City roofs and open gate")
+	check(State.tile_in(island.rows, Vector2i(20, 6)) == "p" and State.tile_in(island.rows, Vector2i(27, 8)) == "D", "Northeastern plain contains a single city portal")
+	check(State.tile_in(island.rows, Vector2i(17, 16)) == "D" and island.portals.size() == 2, "Island has village and city icons")
+	check(State.tile_in(island.rows, Vector2i(24, 5)) == "p" and State.tile_in(island.rows, Vector2i(27, 12)) == "r", "Former city footprint is traversable plains and road")
+	check(island.portals[0].sprite == "city_icon" and island.portals[1].sprite == "town_icon" and island.portals[0].sprite != island.portals[1].sprite, "Distinct settlement sprites are configured")
 	var connected := _reachable(island, state.player)
 	var walkable_count := 0
 	for y in island.rows.size():
 		for x in island.rows[y].length():
 			if State.is_walkable(island, island.rows[y][x]):
 				walkable_count += 1
-	check(connected.size() == walkable_count and connected.has(Vector2i(27, 8)), "All traversable island tiles connect to the starting point")
-	check(not State.is_walkable(island, "w") and not State.is_walkable(island, "m") and not State.is_walkable(island, "t") and not State.is_walkable(island, "x") and not State.is_walkable(island, "a"), "Water, mountains, dense trees, city walls and roofs are impassable")
+	check(connected.size() == walkable_count and connected.has(Vector2i(27, 8)) and connected.has(Vector2i(17, 16)), "All traversable island tiles connect to the starting point")
+	check(not State.is_walkable(island, "w") and not State.is_walkable(island, "m") and not State.is_walkable(island, "t"), "Water, mountains and dense trees are impassable")
 	var atlas = view.atlas
 	var all_textures := true
 	for definition: Dictionary in island.terrain.values():
 		for id: String in definition.sprites:
 			all_textures = all_textures and atlas.texture(id) != null
 	check(all_textures, "Every island terrain sprite is available")
+	check(atlas.texture("city_icon") != null and atlas.texture("town_icon") != null and atlas.texture("city_icon") != atlas.texture("town_icon"), "Both settlement icons have distinct cached textures")
 	state.player = Vector2i(10, 2)
 	check(not state.move(Vector2i.UP) and state.player == Vector2i(10, 2), "Ocean collision does not move the player")
 	state.player = Vector2i(11, 8)
 	check(not state.move(Vector2i.LEFT), "Mountain peak blocks movement")
 	state.player = Vector2i(12, 17)
 	check(not state.move(Vector2i.LEFT), "Dense forest blocks movement")
-	state.player = Vector2i(21, 7)
-	check(not state.move(Vector2i.RIGHT), "Fortification blocks movement")
 	state.player = Vector2i(18, 14)
 	check(state.zone_level() == 2, "Crossroads use the plains level")
 	# Use the same enemy template and guaranteed rolls to verify actual battle scaling.
@@ -79,10 +91,16 @@ func _run() -> void:
 	check(state.enemies["mire_slime"] == template, "Regional encounters do not mutate enemy templates")
 	state.player = Vector2i(18, 14)
 	state.current_map().random_encounters.chance_percent = 0
-	check(_walk(state, Vector2i.RIGHT, 9) and _walk(state, Vector2i.UP, 2), "Road connects to the city outskirts")
+	check(_walk(state, Vector2i.RIGHT, 9) and state.move(Vector2i.UP), "Road connects to the city outskirts")
 	state.current_map().random_encounters.chance_percent = 100
 	state.random_encounters.safe_steps_remaining = 0
-	check(_walk(state, Vector2i.UP, 4) and state.map_id == "village" and state.battle == null, "City streets and gate stay safe even with guaranteed encounters")
+	check(state.move(Vector2i.UP) and state.battle != null and state.battle.enemy.level == 2, "Former city footprint is still dangerous outdoors")
+	state.battle = null
+	state.current_map().random_encounters.chance_percent = 0
+	check(_walk(state, Vector2i.UP, 3), "Reach adjacent to city icon")
+	state.current_map().random_encounters.chance_percent = 100
+	state.random_encounters.safe_steps_remaining = 0
+	check(state.move(Vector2i.UP) and state.map_id == "village" and state.battle == null, "City icon enters the safe district without an encounter")
 	check(state.zone_level() == 2, "City district is level two")
 	check(state.player == Vector2i(4, 5), "City entrance uses the existing district spawn")
 	check(state.move(Vector2i.LEFT) and _walk(state, Vector2i.UP, 2) and state.map_id == "clinic", "City clinic remains reachable")
@@ -140,6 +158,7 @@ func _run() -> void:
 	range_config.zones[0].level = 51
 	check(not State.validate_config(range_config, main.game_data.modules.party).is_empty(), "Map zone above character cap rejected")
 	range_config.zones[0].level = 2
+	range_config.start_map = "island"
 	var high_state := State.new()
 	var high_roster := Roster.new()
 	high_roster.setup(main.game_data.modules.party)

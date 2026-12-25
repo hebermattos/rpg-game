@@ -1,0 +1,158 @@
+{
+  "id": "starter_village",
+  "name": "Fernbrook Village",
+  "rows": [
+    "ttttttttttttttt",
+    "t.............t",
+    "t.aaa.....aaa.t",
+    "t.aaa.....aaa.t",
+    "t.............t",
+    "t......P......t",
+    "t...H.........t",
+    "t.............t",
+    "t.............t",
+    "tttttttDttttttt"
+  ],
+  "terrain": {
+    "t": {
+      "walkable": false,
+      "color": "#244d38",
+      "sprites": [
+        "forest_tree",
+        "island_pines"
+      ]
+    },
+    "a": {
+      "walkable": false,
+      "color": "#b94e42",
+      "sprites": [
+        "roof_red"
+      ]
+    }
+  },
+  "portals": [
+    {
+      "x": 7,
+      "y": 9,
+      "target_map": "island",
+      "target_x": 18,
+      "target_y": 16
+    }
+  ],
+  "healers": [
+    {
+      "x": 4,
+      "y": 6,
+      "name": "Healer Elin",
+      "cost": 10
+    }
+  ],
+  "encounters": [],
+  "theme": "village",
+  "layers": {
+    "ground": [
+      {
+        "x": 7,
+        "y": 4,
+        "sprite": "dirt"
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 7,
+        "y": 6,
+        "sprite": "dirt"
+      },
+      {
+        "x": 7,
+        "y": 7,
+        "sprite": "dirt"
+      },
+      {
+        "x": 7,
+        "y": 8,
+        "sprite": "dirt"
+      },
+      {
+        "x": 7,
+        "y": 9,
+        "sprite": "dirt"
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 8,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 9,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 10,
+        "y": 5,
+        "sprite": "dirt"
+      },
+      {
+        "x": 11,
+        "y": 5,
+        "sprite": "dirt"
+      }
+    ],
+    "objects": [
+      {
+        "x": 2,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 10,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 12,
+        "y": 3,
+        "sprite": "house_window"
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "sprite": "grass_flowers"
+      },
+      {
+        "x": 12,
+        "y": 7,
+        "sprite": "grass_flowers"
+      }
+    ]
+  }
+}

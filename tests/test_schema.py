@@ -58,7 +58,7 @@ class ManifestSchemaTest(unittest.TestCase):
         demo = read_package(ROOT / "games/demo/game.json")
         adventure = demo["modules"]["adventure"]
         island = next(area for area in adventure["maps"] if area["id"] == "island")
-        self.assertEqual("island", adventure["start_map"])
+        self.assertEqual("starter_village", adventure["start_map"])
         self.assertTrue(self.validator.is_valid(demo))
         self.assertEqual([], adventure_errors(demo))
         original = island["rows"][0]
@@ -75,6 +75,18 @@ class ManifestSchemaTest(unittest.TestCase):
         self.assertFalse(self.validator.is_valid(demo))
         del island["terrain"]["#"]
         island["rows"][0] = "w" * 49
+        self.assertFalse(self.validator.is_valid(demo))
+
+    def test_settlement_icons(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        island = next(area for area in adventure["maps"] if area["id"] == "island")
+        self.assertEqual({"city_icon", "town_icon"}, {event["sprite"] for event in island["portals"]})
+        self.assertEqual({"village", "starter_village"}, {event["target_map"] for event in island["portals"]})
+        self.assertEqual([], visual_errors(demo))
+        island["portals"][0]["sprite"] = "missing"
+        self.assertTrue(any("unknown portal sprite" in e for e in visual_errors(demo)))
+        island["portals"][0]["sprite"] = "../invalid"
         self.assertFalse(self.validator.is_valid(demo))
 
     def test_terrain_zone_levels(self):

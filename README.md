@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by Fernbrook Village, Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
 
 ## Requirements
 
@@ -78,7 +78,7 @@ games/demo/
   skills/                   # One JSON file per class
   adventure/
     rules.json              # Starting area, economy and combat rules
-  maps/                     # Island, city district, clinic, shop and outskirts
+  maps/                     # Starter village, island, city district, clinic, shop and outskirts
   combat/
     enemies.json            # Enemy definitions, stats and rewards
   visuals/
@@ -102,7 +102,7 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts on Ember Isle. Its northeastern Willowbrook City leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only the fortified city streets and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
 ### Original pixel-art themes
 
@@ -261,20 +261,23 @@ anchored to viewport edges relative to their logical rectangles.
 
 ### Ember Isle and configurable terrain
 
-New games spawn at the central crossroads on Ember Isle (38 columns by 28 rows).
-Follow the road east and north through the south gate of Willowbrook City to its
-market district. The island features a southern forest with branching trails,
+New games spawn inside Fernbrook Village (15 columns by 10 rows). Its south
+exit leads to the level-one forest on Ember Isle (38 columns by 28 rows);
+step onto the two-house village icon to re-enter. Follow the road east and north
+to the fortified city icon, which opens Willowbrook City's existing market
+district. The island features a southern forest with branching trails,
 northwestern mountain peaks and walkable foothills, northeastern plains, beaches
-and surrounding ocean. The walled city has cobbled streets, roof blocks and towers. The demo uses a fixed zone difficulty scale from level 1 through 50, matching its character progression cap. The southern forest is level 1, plains and the city are level 2, and northwestern foothills and mountain routes are level 3. These are the first three difficulty tiers; higher levels are available for future content. Party level does not automatically change a zone level. All outdoor routes and beaches can trigger encounters. Enemy attributes and rewards scale with the destination terrain level; the exploration header displays the current level.
+and surrounding ocean. Settlement icons occupy one tile each; former city blocks
+on the overworld are ordinary encounter-enabled terrain. The demo uses a fixed zone difficulty scale from level 1 through 50, matching its character progression cap. The southern forest is level 1, plains and the city are level 2, and northwestern foothills and mountain routes are level 3. These are the first three difficulty tiers; higher levels are available for future content. Party level does not automatically change a zone level. All outdoor routes and beaches can trigger encounters. Enemy attributes and rewards scale with the destination terrain level; the exploration header displays the current level.
 The original district, clinic, shop and outskirts remain connected; the gate at the
 northeast of the district returns to the island. Existing map IDs and previously
-walkable district cells are preserved for version-1 saves.
+walkable district and island cells are preserved for version-1 saves. The city's internal legacy map ID remains unchanged.
 
 The map schema supports up to 48 columns and 40 rows. The optional `terrain`
 dictionary defines lowercase symbols with a required `walkable` boolean and
 `color` fallback, optional `encounters` boolean (false by default) and optional
 `sprites` array of atlas IDs. Optional integer `zone_level` overrides the map zone default for walkable terrain (within 1 to the campaign character progression level cap). Reserved event symbols and their semantics remain
-unchanged. Both validators reject undefined terrain, encounter rolls on blocked
+unchanged. A portal may specify an optional `sprite` atlas ID to override its theme's default icon; travel behavior is unchanged. Both validators reject undefined terrain, encounter rolls on blocked
 terrain, and invalid portal destinations. Ordinary walkable custom tiles support
 movement, save/load and portal arrival without campaign-specific engine rules.
 

@@ -42,3 +42,15 @@ both map and terrain zone level validation (50 in the demo). Zone levels remain
 fixed content settings, not dynamic party-level scaling. Other campaigns may
 configure a different progression maximum; legacy campaigns without progression
 retain the existing schema range of 1–999.
+
+
+## Settlement icons and starter village
+
+Overworld settlements use one portal tile each, with optional portal-specific
+sprite IDs overriding the map theme. Their local maps remain independent of the
+overworld representation. New games start inside level-one Fernbrook Village;
+its south exit opens the island forest. Willowbrook City reuses the legacy
+`village` map ID, and its portal retains the original coordinates. The new
+village portal replaces a previously blocked tree tile, while the former city
+footprint becomes ordinary traversable terrain. This preserves previously
+valid version-1 save coordinates.

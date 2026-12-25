@@ -6,19 +6,19 @@
     "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
     "wwwwwwwwwwjjjjjjjbbbbbbbbbbwwwwwwwwwww",
     "wwwwwwwjjjhhhhhhhppppppppppbbbbwwwwwww",
-    "wwwwwjjhmmmmmmmmhhppppvxxxxxxxxxvbwwww",
-    "wwwwjhmmmmmmmmmmhhhpppxaaacvcdddxpbwww",
-    "wwwjhmmmmmmhhhmmmhhpppxaaacccdddxppbww",
-    "wwjmmmmmmmmhmmmmmmhpppxcccccccccxppbww",
-    "wwjhmmmmmmmhmmmmmhhpppxccccDccccxppbww",
-    "wwjhmmmmmmmhmmmmmhhpppxdddcccaaaxppbww",
-    "wwjhhhmmmmmhmmmmhhhpppxdddcccaaaxppbww",
-    "wwjhhhmmmmmhmmmhhhppppxcccccccccxpppbw",
-    "wwbpphhhhhhhqqqqqrrpppvxxxvcvxxxvpppbw",
+    "wwwwwjjhmmmmmmmmhhpppppppppppppppbwwww",
+    "wwwwjhmmmmmmmmmmhhhpppppppppppppppbwww",
+    "wwwjhmmmmmmhhhmmmhhppppppppppppppppbww",
+    "wwjmmmmmmmmhmmmmmmhppppppppppppppppbww",
+    "wwjhmmmmmmmhmmmmmhhppppppppDpppppppbww",
+    "wwjhmmmmmmmhmmmmmhhpppppppprpppppppbww",
+    "wwjhhhmmmmmhmmmmhhhpppppppprpppppppbww",
+    "wwjhhhmmmmmhmmmhhhppppppppprppppppppbw",
+    "wwbpphhhhhhhqqqqqrrpppppppprppppppppbw",
     "wwbpppphhhhhhhpppprpppppppprppppppppbw",
     "wwbpppppppppppppppPrrrrrrrrrpppppppbww",
     "wwwbppppppppppppppfppppppppppppppppbww",
-    "wwwbpppppptfttttftffttfttttftppppppbww",
+    "wwwbpppppptfttttfDffttfttttftppppppbww",
     "wwwbpppttfttffttftftttttfftftttppppbww",
     "wwwbpffttttfftttfffttttttftffttttppbww",
     "wwwwkfffttffftttffftttttffffffttttkwww",
@@ -106,46 +106,6 @@
       ],
       "zone_level": 2
     },
-    "c": {
-      "walkable": true,
-      "encounters": false,
-      "color": "#87919a",
-      "sprites": [
-        "island_cobbles"
-      ]
-    },
-    "x": {
-      "walkable": false,
-      "encounters": false,
-      "color": "#525a68",
-      "sprites": [
-        "stone_wall"
-      ]
-    },
-    "a": {
-      "walkable": false,
-      "encounters": false,
-      "color": "#b94e42",
-      "sprites": [
-        "roof_red"
-      ]
-    },
-    "d": {
-      "walkable": false,
-      "encounters": false,
-      "color": "#506e99",
-      "sprites": [
-        "island_roof_blue"
-      ]
-    },
-    "v": {
-      "walkable": false,
-      "encounters": false,
-      "color": "#87919a",
-      "sprites": [
-        "island_tower"
-      ]
-    },
     "q": {
       "walkable": true,
       "encounters": true,
@@ -180,7 +140,16 @@
       "y": 8,
       "target_map": "village",
       "target_x": 4,
-      "target_y": 5
+      "target_y": 5,
+      "sprite": "city_icon"
+    },
+    {
+      "x": 17,
+      "y": 16,
+      "target_map": "starter_village",
+      "target_x": 7,
+      "target_y": 5,
+      "sprite": "town_icon"
     }
   ],
   "healers": [],
@@ -214,7 +183,12 @@
       {
         "x": 27,
         "y": 8,
-        "sprite": "island_cobbles"
+        "sprite": "grass"
+      },
+      {
+        "x": 17,
+        "y": 16,
+        "sprite": "forest_floor"
       }
     ]
   }

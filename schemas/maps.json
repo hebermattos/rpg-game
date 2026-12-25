@@ -115,6 +115,10 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 39
+            },
+            "sprite": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             }
           }
         }

@@ -10,5 +10,13 @@
       "outskirts",
       "island"
     ]
+  },
+  {
+    "id": "fernbrook",
+    "name": "Fernbrook Region",
+    "level": 1,
+    "maps": [
+      "starter_village"
+    ]
   }
 ]

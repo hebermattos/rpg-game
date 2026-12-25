@@ -114,6 +114,10 @@ func _draw_terrain() -> void:
 	var font := ui.typeface()
 	var tile_theme := atlas.theme_for(state.current_map())
 	var terrain_types: Dictionary = state.current_map().get("terrain", {})
+	var portal_sprites: Dictionary = {}
+	for event: Dictionary in state.current_map().portals:
+		if event.has("sprite"):
+			portal_sprites[Vector2i(int(event.x), int(event.y))] = event.sprite
 	var ground: Dictionary = {}
 	for entry: Dictionary in state.current_map().get("layers", {}).get("ground", []):
 		ground[Vector2i(int(entry.x), int(entry.y))] = entry.sprite
@@ -144,7 +148,7 @@ func _draw_terrain() -> void:
 					var wall_id: String = tile_theme.get("interior_wall", tile_theme.wall) if interior else tile_theme.wall
 					_draw_map_sprite(atlas.texture(wall_id), tile)
 				elif symbol == "D":
-					_draw_map_sprite(atlas.texture(tile_theme.portal), tile)
+					_draw_map_sprite(atlas.texture(portal_sprites.get(cell, tile_theme.portal)), tile)
 				elif symbol == "H":
 					_draw_map_sprite(atlas.texture(tile_theme.healer), tile)
 				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
