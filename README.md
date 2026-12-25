@@ -396,3 +396,7 @@ share a maximum balance of 9,007,199,254,740,991 (the exact interoperable JSON
 integer limit); sales that would exceed it are rejected without removing an
 item. Battle rewards are capped at the remaining wallet capacity and display
 the amount actually credited. Normal progression and reward rolls are unchanged.
+
+### Title music
+
+Optional `presentation.title_music` references a package-relative JSON score. The demo uses `audio/title_music.json`, an original looping chiptune with MIDI note arrays (`0` is a rest), `bpm`, and `volume_db`. The engine renders and caches a mono PCM stream locally; playback belongs to the title view and stops when leaving it. Omit the score for a silent title screen.
