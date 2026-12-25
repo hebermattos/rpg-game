@@ -2,6 +2,8 @@ extends SceneTree
 
 const Loader = preload("res://engine/content/manifest_loader.gd")
 const Atlas = preload("res://engine/presentation/pixel_atlas.gd")
+const State = preload("res://engine/adventure/adventure_state.gd")
+const Renderer = preload("res://engine/presentation/map_renderer.gd")
 
 func _initialize() -> void:
 	var loaded := Loader.load_manifest("res://games/demo/game.json")
@@ -43,5 +45,45 @@ func _initialize() -> void:
 		printerr("Missing animation frame accepted")
 		quit(1)
 		return
-	print("17 pixel atlas checks passed")
+	var cottage_count := 0
+	for map: Dictionary in loaded.data.modules.adventure.maps:
+		if map.id != "starter_village":
+			continue
+		for entry: Dictionary in map.layers.objects:
+			if atlas.texture(entry.sprite) == null:
+				printerr("Missing village decoration")
+				quit(1)
+				return
+			if entry.sprite.begins_with("cottage_"):
+				cottage_count += 1
+				if State.is_walkable(map, State.tile_in(map.rows, Vector2i(int(entry.x), int(entry.y)))):
+					printerr("Cottage must occupy blocked terrain")
+					quit(1)
+					return
+		for entry: Dictionary in map.layers.ground:
+			if atlas.texture(entry.sprite) == null:
+				printerr("Missing village path")
+				quit(1)
+				return
+	if cottage_count != 12:
+		printerr("Expected two complete six-tile cottages")
+		quit(1)
+		return
+	var renderer := Renderer.new()
+	var indices := {}
+	for x in 15:
+		var cell := Vector2i(x, 3)
+		var index := renderer._variant_index(cell, 2)
+		if index != renderer._variant_index(cell, 2) or index < 0 or index > 1:
+			printerr("Invalid terrain variation")
+			renderer.free()
+			quit(1)
+			return
+		indices[index] = true
+	renderer.free()
+	if indices.size() != 2:
+		printerr("Terrain variation must use both textures")
+		quit(1)
+		return
+	print("Pixel atlas and village art checks passed")
 	quit(0)

@@ -112,6 +112,12 @@ func _encounter_appearance(cell: Vector2i) -> String:
 			return state.enemies[encounter.enemy].get("appearance", "slime")
 	return "slime"
 
+## Stable coordinate hashing avoids visible diagonal repetition without random state.
+func _variant_index(cell: Vector2i, count: int) -> int:
+	var mixed := (cell.x * 73856093) ^ (cell.y * 19349663)
+	return posmod(mixed ^ (mixed >> 13), count)
+
+
 func _draw_terrain() -> void:
 	if state.maps.is_empty():
 		return
@@ -135,7 +141,7 @@ func _draw_terrain() -> void:
 		for x in rows[y].length():
 			var cell := Vector2i(x, y)
 			var pos := origin + Vector2(cell) * step
-			var tile := Rect2(pos, Vector2.ONE * (step - 1))
+			var tile := Rect2(pos, Vector2.ONE * step)
 			var symbol: String = rows[y][x]
 			if terrain_types.has(symbol):
 				var definition: Dictionary = terrain_types[symbol]
@@ -143,13 +149,13 @@ func _draw_terrain() -> void:
 				terrain.draw_rect(full_tile, Color(definition.color))
 				var sprites: Array = definition.get("sprites", [])
 				if not sprites.is_empty():
-					var sprite: String = sprites[(x * 13 + y * 7) % sprites.size()]
+					var sprite: String = sprites[_variant_index(cell, sprites.size())]
 					_draw_map_sprite(atlas.texture(sprite), full_tile)
 				if ground.has(cell):
 					_draw_map_sprite(atlas.texture(ground[cell]), full_tile)
 				continue
 			if not tile_theme.is_empty():
-				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
+				var floor_id: String = tile_theme.floor[_variant_index(cell, tile_theme.floor.size())]
 				_draw_map_sprite(atlas.texture(floor_id), tile)
 				if ground.has(cell):
 					_draw_map_sprite(atlas.texture(ground[cell]), tile)
@@ -190,7 +196,7 @@ func _draw_terrain() -> void:
 func _draw_layer(canvas: Control, layer: String) -> void:
 	for entry: Dictionary in state.current_map().get("layers", {}).get(layer, []):
 		var at := Vector2(float(entry.x), float(entry.y)) * tile_size
-		PixelDrawing.sprite(canvas, atlas.texture(entry.sprite), Rect2(at, Vector2.ONE * (tile_size - 1)))
+		PixelDrawing.sprite(canvas, atlas.texture(entry.sprite), Rect2(at, Vector2.ONE * tile_size))
 
 func _draw_foreground() -> void:
 	if not state.maps.is_empty():
@@ -201,30 +207,37 @@ func _draw_actor() -> void:
 		return
 	for npc: Dictionary in state.active_npcs():
 		var cell: Vector2 = npc_visual_positions.get(npc.definition.id, Vector2(npc.position))
-		var npc_tile := Rect2((cell * tile_size).round(), Vector2.ONE * (tile_size - 1))
+		var npc_tile := Rect2((cell * tile_size).round(), Vector2.ONE * tile_size)
+		_draw_actor_shadow(actor_layer, npc_tile)
 		var texture := atlas.texture(npc.definition.get("sprite", ""))
 		if texture != null:
 			PixelDrawing.sprite(actor_layer, texture, npc_tile)
 		else:
 			actor_layer.draw_rect(Rect2(npc_tile.position + Vector2(0.26, 0.42) * tile_size, Vector2(0.48, 0.43) * tile_size), ui.color("accent"))
 			actor_layer.draw_circle(npc_tile.position + Vector2(0.5, 0.30) * tile_size, tile_size * 0.19, ui.color("text"))
-	var destination := Rect2((player_position * tile_size).round(), Vector2.ONE * (tile_size - 1))
+	var destination := Rect2((player_position * tile_size).round(), Vector2.ONE * tile_size)
 	if not atlas.theme_for(state.current_map()).is_empty():
 		var base := motion.facing_sprite(atlas.hero_id(state.members[0].class_id), facing)
 		var sprite := motion.walk_sprite(base, progress) if progress < 1.0 else base
-		actor_layer.draw_set_transform(destination.position + Vector2(tile_size * 0.5, tile_size * 0.82), 0.0, Vector2(1.0, 0.35))
-		actor_layer.draw_circle(Vector2.ZERO, tile_size * 0.28, Color(0.0, 0.0, 0.0, 0.25))
-		actor_layer.draw_set_transform(Vector2.ZERO)
+		_draw_actor_shadow(actor_layer, destination)
 		PixelDrawing.pose(actor_layer, atlas.texture(sprite), destination, motion.pose("walk", progress) if progress < 1.0 else motion.idle_pose(idle_clock), 1, facing == Vector2i.LEFT)
 	else:
 		actor_layer.draw_rect(destination.grow(-tile_size * 0.25), Color("#d7e9ff"))
 		actor_layer.draw_rect(Rect2(destination.position + Vector2(tile_size * 0.32, tile_size * 0.30), Vector2(tile_size * 0.35, tile_size * 0.15)), Color("#283a50"))
+
+func _draw_actor_shadow(canvas: Control, destination: Rect2) -> void:
+	var step := destination.size.x
+	canvas.draw_set_transform(destination.position + Vector2(step * 0.5, step * 0.82), 0.0, Vector2(1.0, 0.35))
+	canvas.draw_circle(Vector2.ZERO, step * 0.28, Color(0.0, 0.0, 0.0, 0.28))
+	canvas.draw_set_transform(Vector2.ZERO)
+
 
 func _draw_map_sprite(texture: Texture2D, destination: Rect2) -> void:
 	PixelDrawing.sprite(terrain, texture, destination)
 
 ## Configured merchant artwork, or a visible neutral NPC when a pack has no sprite.
 func _draw_shop_npc(tile: Rect2, sprite: String) -> void:
+	_draw_actor_shadow(terrain, tile)
 	var texture := atlas.texture(sprite)
 	if texture != null:
 		_draw_map_sprite(texture, tile)

@@ -24,9 +24,9 @@
     },
     "a": {
       "walkable": false,
-      "color": "#b94e42",
+      "color": "#52854e",
       "sprites": [
-        "roof_red"
+        "grass"
       ]
     }
   },
@@ -105,104 +105,204 @@
       {
         "x": 7,
         "y": 4,
-        "sprite": "dirt"
+        "sprite": "village_path_north_end"
       },
       {
         "x": 7,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_cross"
       },
       {
         "x": 7,
         "y": 6,
-        "sprite": "dirt"
+        "sprite": "village_path_vertical"
       },
       {
         "x": 7,
         "y": 7,
-        "sprite": "dirt"
+        "sprite": "village_path_vertical"
       },
       {
         "x": 7,
         "y": 8,
-        "sprite": "dirt"
+        "sprite": "village_path_vertical"
       },
       {
         "x": 7,
         "y": 9,
-        "sprite": "dirt"
+        "sprite": "village_path_vertical"
       },
       {
         "x": 3,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_north_east"
       },
       {
         "x": 4,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 5,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 6,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 8,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 9,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 10,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_horizontal"
       },
       {
         "x": 11,
         "y": 5,
-        "sprite": "dirt"
+        "sprite": "village_path_north_west"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "sprite": "village_path_vertical"
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "sprite": "village_path_vertical"
       }
     ],
     "objects": [
       {
         "x": 2,
+        "y": 2,
+        "sprite": "cottage_0_0"
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "sprite": "cottage_0_1"
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "sprite": "cottage_0_2"
+      },
+      {
+        "x": 2,
         "y": 3,
-        "sprite": "house_window"
+        "sprite": "cottage_1_0"
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "sprite": "cottage_1_1"
       },
       {
         "x": 4,
         "y": 3,
-        "sprite": "house_window"
+        "sprite": "cottage_1_2"
+      },
+      {
+        "x": 10,
+        "y": 2,
+        "sprite": "cottage_0_0"
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "sprite": "cottage_0_1"
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "sprite": "cottage_0_2"
       },
       {
         "x": 10,
         "y": 3,
-        "sprite": "house_window"
+        "sprite": "cottage_1_0"
+      },
+      {
+        "x": 11,
+        "y": 3,
+        "sprite": "cottage_1_1"
       },
       {
         "x": 12,
         "y": 3,
-        "sprite": "house_window"
+        "sprite": "cottage_1_2"
       },
       {
         "x": 2,
         "y": 7,
-        "sprite": "grass_flowers"
+        "sprite": "village_wildflowers"
       },
       {
         "x": 12,
         "y": 7,
-        "sprite": "grass_flowers"
+        "sprite": "village_wildflowers"
+      },
+      {
+        "x": 5,
+        "y": 7,
+        "sprite": "village_herbs"
+      },
+      {
+        "x": 9,
+        "y": 7,
+        "sprite": "village_herbs"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "sprite": "village_stones"
+      },
+      {
+        "x": 13,
+        "y": 4,
+        "sprite": "village_stones"
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "sprite": "village_herbs"
+      },
+      {
+        "x": 11,
+        "y": 8,
+        "sprite": "village_wildflowers"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "sprite": "village_wildflowers"
+      },
+      {
+        "x": 13,
+        "y": 1,
+        "sprite": "village_herbs"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "sprite": "village_stones"
+      },
+      {
+        "x": 10,
+        "y": 1,
+        "sprite": "village_wildflowers"
       }
     ]
   }
