@@ -3,6 +3,8 @@ extends SceneTree
 const Main = preload("res://games/demo/main.tscn")
 const PartyMenu = preload("res://engine/presentation/party_menu.gd")
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
+const CharacterPanel = preload("res://engine/presentation/character_panel.gd")
+const SkillDetails = preload("res://engine/presentation/skill_details.gd")
 
 var checks := 0
 var failures := 0
@@ -59,10 +61,36 @@ func _run() -> void:
 	check(_find_button(view.panel, "Save") != null and _find_button(view.panel, "Title") != null and _find_button(view.controls, "Save") == null, "Save and title moved into the party menu")
 	view._move(Vector2i.RIGHT)
 	check(view.state.player == old_position, "Party menu blocks movement")
-	view.panel.member_buttons[2].pressed.emit()
-	check(view.panel is EquipmentPanel and view.equipment_member == 2, "Selected character opens matching equipment")
-	view._equipment_action("close", "", "")
-	check(view.panel is PartyMenu and view.menu_open, "Back returns to party overview")
+	# Click the card body (not merely emit its button signal).
+	var card_position: Vector2 = view.panel.member_buttons[2].get_global_rect().get_center()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = card_position
+	click.pressed = true
+	root.push_input(click)
+	click = click.duplicate()
+	click.pressed = false
+	root.push_input(click)
+	check(view.panel is CharacterPanel and view.equipment_member == 2 and view.character_page == "menu", "Selected character opens matching submenu")
+	for title: String in ["Character sheet", "Skills", "Equipment"]:
+		check(_find_button(view.panel, title) != null, "Character submenu includes " + title)
+	_find_button(view.panel, "Character sheet").pressed.emit()
+	check(view.panel is CharacterPanel and view.character_page == "character_sheet" and view.equipment_member == 2, "Sheet retains selected hero")
+	check(_has_label(view.panel, view.ui.text("party_menu_hp", [int(view.state.members[2].hp), int(view.state.members[2].max_hp)])), "Sheet displays hero resources")
+	_find_button(view.panel, "Back").pressed.emit()
+	check(view.character_page == "menu" and view.equipment_member == 2, "Sheet back preserves selected hero")
+	_find_button(view.panel, "Skills").pressed.emit()
+	check(view.panel is CharacterPanel and view.character_page == "skills", "Skills page opens")
+	for skill: Dictionary in view.state.members[2].skills:
+		check(_has_label(view.panel, skill.name), "Skills page lists " + str(skill.name))
+		check(_has_label(view.panel, SkillDetails.describe(skill, view.ui, {}, int(view.state.members[2].level))), "Skills show costs, effects and unlock status")
+	_find_button(view.panel, "Back").pressed.emit()
+	_find_button(view.panel, "Equipment").pressed.emit()
+	check(view.panel is EquipmentPanel and view.equipment_member == 2, "Equipment opens for selected hero")
+	_find_button(view.panel, "Back").pressed.emit()
+	check(view.panel is CharacterPanel and view.character_page == "menu" and view.equipment_member == 2, "Equipment back returns to selected character")
+	_find_button(view.panel, "Back").pressed.emit()
+	check(view.panel is PartyMenu and view.menu_open and view.equipment_member == -1, "Back returns to party overview")
 	_find_button(view.panel, "Resume").pressed.emit()
 	check(view.controls.visible and view.map_canvas.visible and not view.menu_open, "Resume returns to fullscreen exploration")
 	down.pressed.emit()
@@ -85,3 +113,11 @@ func _find_button(node: Node, title: String) -> Button:
 		if result != null:
 			return result
 	return null
+
+func _has_label(node: Node, value: String) -> bool:
+	if node is Label and node.text == value:
+		return true
+	for child in node.get_children():
+		if _has_label(child, value):
+			return true
+	return false

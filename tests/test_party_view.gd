@@ -58,6 +58,14 @@ func _run() -> void:
 	world = main.active_view
 	check(world.state.catalog.locale == "pt_br" and world.state.members[0].class_name == "Guerreiro" and world.state.current_map().name == "Vila de Fernbrook", "Exploration and party use selected language")
 	check(world.state.equipment.catalog["training_sword"].name == "Espada de Treino", "Equipment names localized")
+	world._open_menu()
+	world.panel.member_buttons[0].pressed.emit()
+	check(_button(world.panel, "Ficha") != null and _button(world.panel, "Habilidades") != null and _button(world.panel, "Equipamentos") != null, "Character submenu is localized")
+	var skills_button := _button(world.panel, "Habilidades")
+	if skills_button != null:
+		skills_button.pressed.emit()
+		check(world.character_page == "skills", "Localized skill action opens the character skills")
+	world._close_menu()
 	check(SaveStore.write(main.save_path, main.game_data, world.state), "Portuguese save written")
 	var snapshot := SaveStore.snapshot(main.game_data.id, world.state)
 	check(snapshot.locale == "pt_br", "Save contains selected locale")
@@ -97,8 +105,11 @@ func _inspect_every_class(view: Control, cost: String) -> void:
 			check(text.contains(skill.name + "\n" + status + "\n" + cost + " " + str(int(skill.combat.mp_cost))), "Skill level, status and cost: " + skill.id)
 			check(SkillDetails.unlock_status(skill, view.ui, required).ends_with(view.ui.text("skill_unlocked")), "Unlock status changes at required level: " + skill.id)
 
-func _button(view: Control, label: String) -> Button:
+func _button(view: Node, label: String) -> Button:
+	if view is Button and view.text == label:
+		return view
 	for child in view.get_children():
-		if child is Button and child.text == label:
-			return child
+		var result := _button(child, label)
+		if result != null:
+			return result
 	return null

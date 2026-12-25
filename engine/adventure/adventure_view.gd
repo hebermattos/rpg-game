@@ -41,11 +41,13 @@ var roster: Label
 var controls: Control
 var panel: Control
 var equipment_member := -1
+var character_page := "menu"
 var title_dialog: ConfirmationDialog
 var menu_open := false
 var overlay_buttons: Dictionary = {}
 const PartyMenu = preload("res://engine/presentation/party_menu.gd")
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
+const CharacterPanel = preload("res://engine/presentation/character_panel.gd")
 
 func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null, restored_state: RefCounted = null) -> void:
 	if settings != null:
@@ -348,16 +350,22 @@ func _refresh() -> void:
 	_resize_exploration()
 	if equipment_member >= 0:
 		_stop_repeat()
-		header.text = ui.text("equipment_menu")
-		panel = EquipmentPanel.new()
-		add_child(panel)
-		panel.setup(state, ui, equipment_member, _equipment_action)
+		if character_page == "equipment_menu":
+			header.text = ui.text("equipment_menu")
+			panel = EquipmentPanel.new()
+			add_child(panel)
+			panel.setup(state, ui, equipment_member, _equipment_action)
+		else:
+			header.text = ui.text("party_menu_heading" if character_page == "menu" else character_page)
+			panel = CharacterPanel.new()
+			add_child(panel)
+			panel.setup(state, ui, equipment_member, character_page, _equipment_action)
 	elif menu_open:
 		_stop_repeat()
 		header.text = ui.text("party_menu_heading")
 		panel = PartyMenu.new()
 		add_child(panel)
-		panel.setup(state, ui, atlas, _open_equipment, _close_menu,
+		panel.setup(state, ui, atlas, _open_character, _close_menu,
 			_request_save if not save_requested.get_connections().is_empty() else Callable(),
 			_request_title if not title_requested.get_connections().is_empty() else Callable())
 	elif modal:
@@ -447,20 +455,34 @@ func _close_menu() -> void:
 	equipment_member = -1
 	_refresh()
 
+func _open_character(index: int) -> void:
+	_open_member(index, "menu")
+
 func _open_equipment(index: int = 0) -> void:
+	_open_member(index, "equipment_menu")
+
+func _open_member(index: int, page: String) -> void:
 	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(title_dialog):
 		return
 	if index < 0 or index >= state.members.size():
 		return
 	menu_open = true
 	equipment_member = index
+	character_page = page
 	_refresh()
 
 func _equipment_action(action: String, slot: String, id: String) -> void:
 	if suspended or equipment_member < 0:
 		return
 	match action:
-		"close": equipment_member = -1
+		"close":
+			if character_page == "menu":
+				equipment_member = -1
+			else:
+				character_page = "menu"
+		"page":
+			if character_page == "menu" and id in ["character_sheet", "skills", "equipment_menu"]:
+				character_page = id
 		"select": equipment_member = clampi(int(id), 0, state.members.size() - 1)
 		"formation": state.swap_formation(equipment_member, int(id))
 		"equip": state.equip_inventory(equipment_member, slot, id)

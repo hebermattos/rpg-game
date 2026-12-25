@@ -265,9 +265,12 @@ are unchanged. The `control_opacity` metric sets the normal overlay background
 opacity as a percentage; icons retain their contrast.
 
 The menu opens a scrollable two-column party overview with each member's portrait,
-level, XP (when enabled), formation and current/max HP and MP. Select a member's
-Details & equipment button to inspect attributes, change equipment, browse shared
-inventory or swap formation; Back returns to the overview. Save and Title are menu
+level, XP (when enabled), formation and current/max HP and MP. Select a member to open a character submenu with Character sheet, Skills and Equipment.
+The sheet shows current resources, level, XP, formation and effective attributes;
+Skills lists all class abilities, unlock levels, costs and effects. Equipment supports
+changing items, comparing modifiers and browsing shared inventory. Back returns to the
+selected character's submenu, then to the party overview. Formation changes remain
+available from the character sheet. Save and Title are menu
 actions, and Resume closes the menu. Opening the menu cancels held touch movement,
 and combat, clinics and shops retain their contextual interfaces.
 

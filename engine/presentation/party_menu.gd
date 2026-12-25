@@ -51,7 +51,16 @@ func _add_member(grid: GridContainer, member: Dictionary, index: int, progressio
 	style.content_margin_bottom = 5
 	card.add_theme_stylebox_override("panel", style)
 	grid.add_child(card)
+	# The button fills the card; its display-only children pass touches through.
+	var button := Button.new()
+	button.flat = true
+	button.tooltip_text = ui.text("party_menu_details")
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(select_member.bind(index))
+	card.add_child(button)
+	member_buttons.append(button)
 	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 10)
 	card.add_child(row)
 	var texture := atlas.hero(member.class_id)
@@ -65,6 +74,7 @@ func _add_member(grid: GridContainer, member: Dictionary, index: int, progressio
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(portrait)
 	var details := VBoxContainer.new()
+	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 2)
 	row.add_child(details)
@@ -84,18 +94,13 @@ func _add_member(grid: GridContainer, member: Dictionary, index: int, progressio
 	resource_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if int(member.hp) <= 0:
 		resource_label.add_theme_color_override("font_color", ui.color("hp_low"))
-	var button := Button.new()
-	button.text = ui.text("party_menu_details")
-	button.custom_minimum_size.y = 30
-	button.focus_mode = Control.FOCUS_NONE
-	ui.style_button(button)
-	button.pressed.connect(select_member.bind(index))
-	details.add_child(button)
-	member_buttons.append(button)
+	var select_label := _label(details, ui.text("party_menu_details") + " ›")
+	select_label.add_theme_color_override("font_color", ui.color("accent"))
 
 func _label(parent: Control, value: String) -> Label:
 	var label := Label.new()
 	label.text = value
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label
 
