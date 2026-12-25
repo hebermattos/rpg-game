@@ -40,12 +40,18 @@ func setup(state: RefCounted, ui: UiSettings, index: int, page: String, action: 
 		"skills":
 			ItemDetails.add_label(list, ui.text("party_all_skills"))
 			for skill: Dictionary in member.get("skills", []):
+				var locked := int(member.level) < int(skill.get("required_level", 1))
+				var entry := VBoxContainer.new()
+				entry.add_theme_constant_override("separation", 2)
+				if locked:
+					entry.modulate = Color(1.0, 1.0, 1.0, 0.5)
+				list.add_child(entry)
 				var heading := Label.new()
 				heading.text = skill.name
 				heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				heading.add_theme_color_override("font_color", ui.color("accent"))
-				list.add_child(heading)
-				ItemDetails.add_label(list, SkillDetails.describe(skill, ui, {}, int(member.level)))
+				entry.add_child(heading)
+				ItemDetails.add_label(entry, SkillDetails.describe(skill, ui, {}, int(member.level)))
 	var close := Button.new()
 	close.text = ui.text("menu_back")
 	ui.place(close, "equipment_back")
