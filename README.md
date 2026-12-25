@@ -117,7 +117,7 @@ area. They never occupy event tiles, the player spawn or edge exits, and never
 move onto occupied cells. If no eligible direction exists, they wait. Existing
 route-based packages retain their fixed patrol behavior. Duplicate initial
 cells and invalid or isolated wandering spawns are rejected. Stand adjacent to an NPC, face them and press Action to read a short message in a centered speech bubble over the map.
-Continue closes the bubble without requiring a conversational answer. NPCs move on the configured map
+A fresh key press or tap anywhere closes the message without requiring a choice. NPCs move on the configured map
 `npc_step_interval_ms` (1200 by default); patrols pause while menus, battles or
 service screens or dialogue bubbles are open. NPC positions are transient and reset on map entry
 or load. Translate names and dialogue with
@@ -349,10 +349,10 @@ a shared speech-bubble component centered on the logical canvas. Dialogue
 colors, font size and layout are configurable through the presentation pack
 (`dialogue_background`, `dialogue_text`, `dialogue_border`, `dialogue` and
 `healer_dialogue`). The demo uses a black background and white text. The map
-remains visible while movement and NPC patrols pause; Continue dismisses a
-roaming NPC conversation without requiring a reply. Merchant Yes/No choices
-retain the existing stock flow, and the healer accepts individual treatment
-choices in the bubble. Combat and inventory screens are unchanged.
+remains visible while movement and NPC patrols pause. A fresh key press or tap
+anywhere closes an informational message; held-key repeats do not dismiss it.
+Merchant and healer dialogs require an explicit choice, via touch or keyboard
+focus (Tab and Enter/Space). Arbitrary keys and outside taps cannot answer them. Combat and inventory screens are unchanged.
 
 ### Exploration action
 

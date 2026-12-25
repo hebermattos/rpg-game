@@ -4,8 +4,9 @@
 
 Use a dedicated presentation component for roaming NPC speech, merchant
 greetings and healer treatment choices. Keep the current map visible during
-dialogue, pause movement and patrols, and use explicit UI choices to dismiss or
-continue the interaction. Simple NPC speech requires no conversational answer.
+dialogue, pause movement and patrols, and require explicit UI choices for merchant and healer interactions. Simple NPC
+speech has no button: a fresh key press or tap anywhere dismisses it without
+passing the input through to exploration. Choices support keyboard focus.
 Configure dialogue colors, font size and layout through presentation settings.
 
 ## Consequences

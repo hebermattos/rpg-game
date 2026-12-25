@@ -222,10 +222,25 @@ func _label(value: String, at: Vector2, font_size: int, dimensions: Vector2) -> 
 	add_child(label)
 	return label
 
+## A message without choices accepts a fresh pointer press anywhere on the map.
+## Defer closing until input dispatch ends so emulated touch/mouse pairs cannot
+## also activate the newly visible movement controls.
+func _input(event: InputEvent) -> void:
+	if suspended or not state.npc_dialogue_active or not is_instance_valid(panel):
+		return
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		if event.pressed:
+			call_deferred("_dismiss_pointer_dialogue", panel.get_instance_id())
+
+func _dismiss_pointer_dialogue(panel_id: int) -> void:
+	if is_instance_valid(panel) and panel.get_instance_id() == panel_id:
+		_dismiss_dialogue()
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if not suspended and not event.echo and state.npc_dialogue_active and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]:
+	if not suspended and not event.echo and state.npc_dialogue_active:
 		_dismiss_dialogue()
 		get_viewport().set_input_as_handled()
 		return
@@ -419,7 +434,7 @@ func _refresh() -> void:
 			header.text = _battle_header(state.battle, state.battle.enemy_health)
 		elif (not state.healer.is_empty() or not state.shop.is_empty()):
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
-		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas, _dismiss_dialogue)
+		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas)
 	_update_transition()
 	_redraw_battle()
 

@@ -68,14 +68,27 @@ func _run() -> void:
 	action_click.pressed = false
 	root.push_input(action_click)
 	check(view.state.npc_dialogue_active and not view.controls.visible and view.state.player == Vector2i(5, 5), "Touch action opens dialogue with the faced NPC without moving")
-	view._dismiss_dialogue()
+	# Tap over the hidden directional button: dismissal must not also move.
+	var dismiss_touch := InputEventScreenTouch.new()
+	dismiss_touch.position = down.get_global_rect().get_center()
+	dismiss_touch.pressed = true
+	root.push_input(dismiss_touch)
+	dismiss_touch = dismiss_touch.duplicate()
+	dismiss_touch.pressed = false
+	root.push_input(dismiss_touch)
+	await process_frame
+	check(not view.state.npc_dialogue_active and view.controls.visible and view.state.player == Vector2i(5, 5), "Touch anywhere dismisses a message without moving")
 	# Keyboard uses the same interaction path.
 	var key := InputEventKey.new()
 	key.keycode = KEY_E
 	key.pressed = true
 	view._unhandled_key_input(key)
 	check(view.state.npc_dialogue_active, "Keyboard action opens dialogue")
-	view._dismiss_dialogue()
+	var dismiss_key := InputEventKey.new()
+	dismiss_key.keycode = KEY_DOWN
+	dismiss_key.pressed = true
+	root.push_input(dismiss_key)
+	check(not view.state.npc_dialogue_active and view.state.player == Vector2i(5, 5), "Directional key dismisses without moving")
 	view.state.player = old_position
 	view.state.roaming_npcs.map_id = ""
 	view.facing = Vector2i.DOWN

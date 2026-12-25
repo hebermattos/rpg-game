@@ -50,7 +50,7 @@ func add_choice(parent: Control, title: String, action: Callable) -> Button:
 	button.text = title
 	button.custom_minimum_size.y = 42
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_font_size_override("font_size", ui.font("button"))
 	for key: String in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
@@ -59,7 +59,14 @@ func add_choice(parent: Control, title: String, action: Callable) -> Button:
 		style.set_border_width_all(1)
 		style.set_corner_radius_all(4)
 		button.add_theme_stylebox_override(key, style)
-	for key: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+	# Keyboard focus is visible, but no choice is automatically selected.
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = ui.color("dialogue_text")
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(4)
+	button.add_theme_stylebox_override("focus", focus)
+	for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(key, ui.color("dialogue_text"))
 	button.pressed.connect(action)
 	parent.add_child(button)

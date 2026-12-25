@@ -241,8 +241,16 @@ func _check_villagers(view: Control, state: State) -> void:
 	check(style.bg_color == Color.BLACK and bubble.content.get_child(0).get_theme_color("font_color") == Color.WHITE, "Dialogue uses black background and white text")
 	check(bubble.position + bubble.size * 0.5 == Vector2(320, 180), "Dialogue is centered")
 	check(not state.move(Vector2i.DOWN) and not state.can_manage_equipment() and view.npc_timer.is_stopped(), "Dialogue pauses movement, menu and patrols")
-	bubble.content.get_child(1).pressed.emit()
-	check(not state.npc_dialogue_active and view.controls.visible and view.panel == null, "Continue closes dialogue without a conversational response")
+	check(bubble.content.get_child_count() == 1, "Informational dialogue contains only its message")
+	var key := InputEventKey.new()
+	key.keycode = KEY_X
+	key.pressed = true
+	key.echo = true
+	view._unhandled_key_input(key)
+	check(state.npc_dialogue_active, "Repeated key does not dismiss a newly opened message")
+	key.echo = false
+	view._unhandled_key_input(key)
+	check(not state.npc_dialogue_active and view.controls.visible and view.panel == null and state.player == first + Vector2i.DOWN, "Any fresh key closes informational dialogue without movement")
 	state.player = Vector2i(6, 4)
 	state.advance_npcs()
 	check(actors[0].position != state.player and actors[1].position != state.player, "Wanderers avoid the party")

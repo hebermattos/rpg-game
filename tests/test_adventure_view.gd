@@ -141,6 +141,22 @@ func _check_shop_dialogue(view: Control) -> bool:
 	if state.player != Vector2i(3, 3) or state.move(Vector2i.DOWN) or state.can_manage_equipment() or state.select_shop_member(0) or state.buy_equipment("iron_sword", "main_hand") or state.sell_equipment("shortbow"):
 		printerr("Pending dialogue must block movement, equipment and transactions")
 		return false
+	# Random keys and clicks outside the choices must not answer the merchant.
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	view.get_viewport().push_input(key)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = Vector2(2, 2)
+	click.pressed = true
+	view.get_viewport().push_input(click)
+	click = click.duplicate()
+	click.pressed = false
+	view.get_viewport().push_input(click)
+	if not state.shop_pending or yes.focus_mode != Control.FOCUS_ALL or no.focus_mode != Control.FOCUS_ALL:
+		printerr("Merchant requires an explicit choice; choices must support keyboard focus")
+		return false
 	no.pressed.emit()
 	if not state.shop.is_empty() or state.shop_pending or not view.controls.visible or state.player != Vector2i(3, 3) or state.gold != gold or state.equipment.inventory != inventory:
 		printerr("Declining a shop must return to exploration without changes")
@@ -150,7 +166,15 @@ func _check_shop_dialogue(view: Control) -> bool:
 	if not state.shop_pending or yes == null:
 		printerr("Returning to the merchant must reopen the greeting")
 		return false
-	yes.pressed.emit()
+	# Explicit keyboard focus plus confirmation is equivalent to tapping Yes.
+	yes.grab_focus()
+	var confirm := InputEventKey.new()
+	confirm.keycode = KEY_ENTER
+	confirm.pressed = true
+	view.get_viewport().push_input(confirm)
+	confirm = confirm.duplicate()
+	confirm.pressed = false
+	view.get_viewport().push_input(confirm)
 	if state.shop_pending or state.shop.is_empty() or view.controls.visible or _find_button(view.panel, "Leave shop") == null or _find_button(view.panel, "Sell Shortbow - 50 G") == null:
 		printerr("Accepting must open existing buy/sell UI")
 		return false

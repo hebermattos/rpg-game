@@ -10,7 +10,7 @@ const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
 var dialogue: DialogueBubble
 
-func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable(), _atlas: PixelAtlas = null, dismiss_dialogue: Callable = Callable()) -> void:
+func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable(), _atlas: PixelAtlas = null) -> void:
 	ui = settings
 	if state.game_over:
 		_button(ui.text("restart_adventure"), ui.rect("restart").position, ui.rect("restart").size, restart)
@@ -63,7 +63,6 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 	elif state.npc_dialogue_active:
 		dialogue = _bubble()
 		dialogue.add_message(state.message, true)
-		dialogue.add_choice(dialogue.content, ui.text("dialogue_continue"), dismiss_dialogue)
 	elif state.shop_pending:
 		_shop_greeting(state, shop_action)
 	elif not state.shop.is_empty():
