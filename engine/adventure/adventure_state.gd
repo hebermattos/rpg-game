@@ -32,7 +32,7 @@ static func tile_in(rows: Array, at: Vector2i) -> String:
 		return "#"
 	return rows[at.y][at.x]
 
-## Ordinary traversable terrain is a safe arrival/save tile; event tiles are separate.
+## Ordinary traversable terrain accepts arrival/save positions; event tiles are separate.
 static func is_ground(map: Dictionary, symbol: String) -> bool:
 	return symbol in [".", "P"] or bool(map.get("terrain", {}).get(symbol, {}).get("walkable", false))
 
@@ -112,6 +112,10 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 				errors.append("Adventure: invalid edge exit destination tile")
 		var definitions: Dictionary = map.get("terrain", {})
 		for symbol: String in definitions:
+			if definitions[symbol].has("zone_level"):
+				var level = definitions[symbol].zone_level
+				if not definitions[symbol].walkable or not (level is int or level is float) or float(level) != floor(float(level)) or int(level) < 1 or int(level) > mini(999, int(data.get("progression", {}).get("max_level", 999))):
+					errors.append("Adventure: invalid terrain zone level in '%s': %s" % [map.id, symbol])
 			if not definitions[symbol].walkable and definitions[symbol].get("encounters", false):
 				errors.append("Adventure: blocked terrain cannot trigger encounters in '%s': %s" % [map.id, symbol])
 		var unknown := {}
@@ -372,7 +376,8 @@ func close_shop() -> void:
 	message = "Left shop"
 
 func zone_level() -> int:
-	return ZoneRules.level_for(config, map_id)
+	var symbol := tile_in(current_map().rows, player)
+	return ZoneRules.level_for(config, map_id, current_map().get("terrain", {}).get(symbol, {}))
 
 func _refresh_equipment_resources(member: Dictionary) -> void:
 	var old_hp := int(member.max_hp)

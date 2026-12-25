@@ -25,3 +25,13 @@ to the engine. Legacy maps require no new configuration. Map dimensions and
 terrain definitions remain bounded to constrain rendering and validation costs.
 Save format version 1 is unchanged; positions are validated against the loaded
 map's current walkable terrain.
+
+
+## Regional encounter levels
+
+Walkable terrain may declare an integer `zone_level` to override its map's
+default zone level. Battles use the player's destination tile level and existing
+zone scaling for enemy stats and rewards. Event tiles retain the map zone level;
+map-only packages continue to work without terrain overrides. Terrain variants
+can share artwork while differing in level. City services retain the city's
+map level, and encounter eligibility remains independent of level.

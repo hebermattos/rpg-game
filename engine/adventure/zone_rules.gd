@@ -1,7 +1,9 @@
 extends RefCounted
 ## Data-driven region levels and scaling without mutating enemy templates.
 
-static func level_for(data: Dictionary, map_id: String) -> int:
+static func level_for(data: Dictionary, map_id: String, terrain: Dictionary = {}) -> int:
+	if terrain.has("zone_level"):
+		return int(terrain.zone_level)
 	for zone: Dictionary in data.get("zones", []):
 		if map_id in zone.maps:
 			return int(zone.level)

@@ -77,6 +77,21 @@ class ManifestSchemaTest(unittest.TestCase):
         island["rows"][0] = "w" * 49
         self.assertFalse(self.validator.is_valid(demo))
 
+    def test_terrain_zone_levels(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        island = demo["modules"]["adventure"]["maps"][-1]
+        terrain = island["terrain"]
+        self.assertEqual([1, 2, 3], [terrain[s]["zone_level"] for s in "fph"])
+        for level in [0, 1.5, True, 1000]:
+            terrain["f"]["zone_level"] = level
+            self.assertFalse(self.validator.is_valid(demo))
+        terrain["f"]["zone_level"] = 51
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertTrue(any("invalid terrain zone level" in error for error in adventure_errors(demo)))
+        terrain["f"]["zone_level"] = 1
+        terrain["w"]["zone_level"] = 3
+        self.assertTrue(any("invalid terrain zone level" in error for error in adventure_errors(demo)))
+
     def test_random_encounter_schema(self):
         demo = read_package(ROOT / "games/demo/game.json")
         table = demo["modules"]["adventure"]["maps"][2]["random_encounters"]

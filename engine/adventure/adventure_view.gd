@@ -326,6 +326,8 @@ func _restart() -> void:
 
 func _refresh() -> void:
 	header.text = state.current_map().name
+	if state.config.has("zones") or state.current_map().has("terrain"):
+		header.text = ui.text("zone_header", [header.text, state.zone_level()])
 	status.text = state.message
 	var lines: Array[String] = [ui.text("gold", [state.gold]), ""]
 	for member: Dictionary in state.members:

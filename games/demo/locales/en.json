@@ -10,6 +10,7 @@
   "starting_skills": "Starting skills",
   "gold": "Gold: {0}",
   "member_hp": "{0}  {1}/{2} HP",
+  "zone_header": "{0}  |  Lv {1}",
   "battle_header": "Battle  |  {0}  {1}/{2} HP",
   "resolving": "Resolving turn...",
   "restart_adventure": "Restart adventure",

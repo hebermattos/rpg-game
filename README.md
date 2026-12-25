@@ -102,7 +102,7 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts on Ember Isle. Its northeastern Willowbrook City leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible safe steps; roads, beaches and city streets never roll encounters. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts on Ember Isle. Its northeastern Willowbrook City leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only the fortified city streets and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
 ### Original pixel-art themes
 
@@ -255,7 +255,7 @@ New games spawn at the central crossroads on Ember Isle (38 columns by 28 rows).
 Follow the road east and north through the south gate of Willowbrook City to its
 market district. The island features a southern forest with branching trails,
 northwestern mountain peaks and walkable foothills, northeastern plains, beaches
-and surrounding ocean. The walled city has cobbled streets, roof blocks and towers.
+and surrounding ocean. The walled city has cobbled streets, roof blocks and towers. The southern forest is level 1, plains and the city are level 2, and northwestern foothills and mountain routes are level 3. All outdoor routes and beaches can trigger encounters. Enemy attributes and rewards scale with the destination terrain level; the exploration header displays the current level.
 The original district, clinic, shop and outskirts remain connected; the gate at the
 northeast of the district returns to the island. Existing map IDs and previously
 walkable district cells are preserved for version-1 saves.
@@ -263,7 +263,7 @@ walkable district cells are preserved for version-1 saves.
 The map schema supports up to 48 columns and 40 rows. The optional `terrain`
 dictionary defines lowercase symbols with a required `walkable` boolean and
 `color` fallback, optional `encounters` boolean (false by default) and optional
-`sprites` array of atlas IDs. Reserved event symbols and their semantics remain
+`sprites` array of atlas IDs. Optional integer `zone_level` overrides the map zone default for walkable terrain (within the progression level cap). Reserved event symbols and their semantics remain
 unchanged. Both validators reject undefined terrain, encounter rolls on blocked
 terrain, and invalid portal destinations. Ordinary walkable custom tiles support
 movement, save/load and portal arrival without campaign-specific engine rules.

@@ -54,10 +54,36 @@ func _run() -> void:
 	state.player = Vector2i(21, 7)
 	check(not state.move(Vector2i.RIGHT), "Fortification blocks movement")
 	state.player = Vector2i(18, 14)
-	# Guaranteed encounter frequency proves that roads and city streets are safe.
+	check(state.zone_level() == 2, "Crossroads use the plains level")
+	# Use the same enemy template and guaranteed rolls to verify actual battle scaling.
+	var template: Dictionary = state.enemies["mire_slime"].duplicate(true)
+	state.current_map().random_encounters.chance_percent = 100
+	state.current_map().random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
+	for route: Array in [
+		[Vector2i(18, 14), Vector2i.DOWN, 1, "forest trail"],
+		[Vector2i(18, 14), Vector2i.RIGHT, 2, "city road"],
+		[Vector2i(18, 14), Vector2i.LEFT, 2, "plains"],
+		[Vector2i(16, 13), Vector2i.UP, 3, "mountain road"],
+		[Vector2i(12, 12), Vector2i.LEFT, 3, "mountain foothills"],
+		[Vector2i(10, 3), Vector2i.UP, 3, "mountain coast"],
+		[Vector2i(17, 25), Vector2i.DOWN, 1, "forest coast"],
+		[Vector2i(18, 3), Vector2i.UP, 2, "plains coast"]
+	]:
+		state.player = route[0]
+		state.random_encounters.safe_steps_remaining = 0
+		check(state.move(route[1]) and state.battle != null and state.zone_level() == route[2], "Encounter level on %s" % route[3])
+		if state.battle != null:
+			var enemy: Dictionary = state.battle.enemy
+			check(enemy.level == route[2] and enemy.hp == roundi(template.hp * (1.0 + (route[2] - 1) * 0.2)) and enemy.reward_xp == roundi(template.reward_xp * (1.0 + (route[2] - 1) * 0.25)), "Enemy stats and XP scale on %s" % route[3])
+		state.battle = null
+	check(state.enemies["mire_slime"] == template, "Regional encounters do not mutate enemy templates")
+	state.player = Vector2i(18, 14)
+	state.current_map().random_encounters.chance_percent = 0
+	check(_walk(state, Vector2i.RIGHT, 9) and _walk(state, Vector2i.UP, 2), "Road connects to the city outskirts")
 	state.current_map().random_encounters.chance_percent = 100
 	state.random_encounters.safe_steps_remaining = 0
-	check(_walk(state, Vector2i.RIGHT, 9) and _walk(state, Vector2i.UP, 6) and state.map_id == "village" and state.battle == null, "Safe road and city gate lead to the market district")
+	check(_walk(state, Vector2i.UP, 4) and state.map_id == "village" and state.battle == null, "City streets and gate stay safe even with guaranteed encounters")
+	check(state.zone_level() == 2, "City district is level two")
 	check(state.player == Vector2i(4, 5), "City entrance uses the existing district spawn")
 	check(state.move(Vector2i.LEFT) and _walk(state, Vector2i.UP, 2) and state.map_id == "clinic", "City clinic remains reachable")
 	check(_walk(state, Vector2i.UP, 3) and not state.healer.is_empty(), "Doctor still opens treatment")
@@ -81,15 +107,24 @@ func _run() -> void:
 	snapshot.safe_steps = 0
 	check(not SaveStore.restore(snapshot, main.game_data).is_empty(), "Existing city district save remains compatible")
 	state.player = Vector2i(18, 14)
-	state.random_encounters.safe_steps_remaining = 0
-	check(state.move(Vector2i.DOWN) and state.battle != null, "Forest trail triggers configured encounters")
-	state.battle = null
+	view._refresh()
+	check(view.header.text.contains("2"), "Exploration header displays current zone level")
+	state.player = Vector2i(18, 15)
+	view._refresh()
+	check(view.header.text.contains("1"), "Exploration header updates on regional change")
 	var invalid := config.duplicate(true)
 	invalid.maps[-1].terrain.erase("w")
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Undeclared terrain is rejected")
 	invalid = config.duplicate(true)
 	invalid.maps[-1].terrain.w.encounters = true
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Blocked encounter terrain is rejected")
+	for level in [0, 1.5, 51]:
+		invalid = config.duplicate(true)
+		invalid.maps[-1].terrain.f.zone_level = level
+		check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Invalid terrain zone level rejected")
+	invalid = config.duplicate(true)
+	invalid.maps[-1].terrain.w.zone_level = 3
+	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Blocked terrain zone level rejected")
 	invalid = config.duplicate(true)
 	invalid.maps[0].portals[-1].target_x = 0
 	invalid.maps[0].portals[-1].target_y = 0

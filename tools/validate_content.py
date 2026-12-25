@@ -212,6 +212,12 @@ def adventure_errors(manifest):
             errors.append(f"Adventure: expected one spawn in '{area['id']}'")
         definitions = area.get("terrain", {})
         for symbol, definition in definitions.items():
+            if "zone_level" in definition:
+                level = definition["zone_level"]
+                if (not definition["walkable"] or isinstance(level, bool)
+                        or not isinstance(level, (int, float)) or level % 1
+                        or not 1 <= level <= min(999, adventure.get("progression", {}).get("max_level", 999))):
+                    errors.append(f"Adventure: invalid terrain zone level in '{area['id']}': {symbol}")
             if not definition["walkable"] and definition.get("encounters", False):
                 errors.append(f"Adventure: blocked terrain cannot trigger encounters in '{area['id']}': {symbol}")
         for symbol in sorted(set("".join(rows)) - set(".#PDHMS") - definitions.keys()):

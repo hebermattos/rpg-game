@@ -10,6 +10,7 @@
   "starting_skills": "Habilidades iniciais",
   "gold": "Ouro: {0}",
   "member_hp": "{0}  {1}/{2} PV",
+  "zone_header": "{0}  |  Nível {1}",
   "battle_header": "Combate  |  {0}  {1}/{2} PV",
   "resolving": "Resolvendo turno...",
   "restart_adventure": "Reiniciar aventura",
