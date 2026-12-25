@@ -30,7 +30,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			if skills.size() == 1:
 				var skill := skills[0]
 				var button := _button(_skill_label(skill, battle), ui.rect("skill").position, ui.rect("skill").size, combat.bind("skill:" + skill.id))
-				button.tooltip_text = SkillDetails.describe(skill, ui)
+				button.tooltip_text = SkillDetails.describe(skill, ui, {}, int(state.members[battle.turn].get("level", 1)))
 				button.disabled = not battle.can_use(skill)
 			else:
 				var menu := MenuButton.new()
@@ -40,7 +40,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				for i in skills.size():
 					var skill := skills[i]
 					popup.add_item(_skill_label(skill, battle), i)
-					popup.set_item_tooltip(i, SkillDetails.describe(skill, ui))
+					popup.set_item_tooltip(i, SkillDetails.describe(skill, ui, {}, int(state.members[battle.turn].get("level", 1))))
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)

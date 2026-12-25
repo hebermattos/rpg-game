@@ -112,5 +112,8 @@
   "equipment_swap": "Trocar posição com {0}",
   "equipment_unequip": "Desequipar",
   "equipment_equip": "Equipar",
-  "equipment_shared": "Inventário compartilhado"
+  "equipment_shared": "Inventário compartilhado",
+  "skill_unlock": "Desbloqueia no nível {0}",
+  "skill_unlocked": "Desbloqueada",
+  "skill_locked": "Bloqueada"
 }

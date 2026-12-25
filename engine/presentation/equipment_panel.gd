@@ -51,8 +51,8 @@ func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> v
 			_label(list, ItemDetails.describe(state.equipment.catalog[id], ui, formation))
 	_label(list, ui.text("party_all_skills"))
 	for skill: Dictionary in member.get("skills", []):
-		_label(list, "%s • %s" % [skill.name, ui.text("skill_level", [int(skill.get("required_level", 1))])])
-		_label(list, SkillDetails.describe(skill, ui))
+		_label(list, skill.name)
+		_label(list, SkillDetails.describe(skill, ui, {}, int(member.get("level", 1))))
 	var close := Button.new()
 	close.text = ui.text("menu_back")
 	ui.place(close, "equipment_back")

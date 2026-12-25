@@ -3,6 +3,7 @@ extends SceneTree
 const Main = preload("res://games/demo/main.tscn")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
+const SkillDetails = preload("res://engine/presentation/skill_details.gd")
 const Localization = preload("res://engine/content/game_localization.gd")
 
 var checks := 0
@@ -32,7 +33,7 @@ func _run() -> void:
 	check(bounds.encloses(view.details.get_global_rect()) and view.details.scroll_active, "Scrollable details stay inside canvas")
 	for card: PanelContainer in view.cards:
 		check(card.get_global_rect().size.y >= 48, "Card has touch-friendly size")
-	_inspect_every_class(view, "Cost:", "Lv.")
+	_inspect_every_class(view, "Cost:")
 	var selector: OptionButton = view.selectors[0]
 	selector.select(7)
 	selector.item_selected.emit(7)
@@ -49,7 +50,7 @@ func _run() -> void:
 	view = main.party_view
 	check(view.selectors[0].get_item_text(0) == "Guerreiro" and view.details.get_parsed_text().contains("Força"), "Portuguese class names and attributes")
 	check(view.details.get_parsed_text().contains("Golpe Pesado") and view.details.get_parsed_text().contains("absorve"), "Portuguese skill names and compound effect explanation")
-	_inspect_every_class(view, "Custo:", "Nível")
+	_inspect_every_class(view, "Custo:")
 	view.selectors[0].select(0)
 	view.selectors[0].item_selected.emit(0)
 	check(_button(view, "Voltar") != null and _button(view, "Começar aventura") != null, "Portuguese party actions")
@@ -84,14 +85,17 @@ func _run() -> void:
 	print("%d party UI and language checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
-func _inspect_every_class(view: Control, cost: String, level: String) -> void:
+func _inspect_every_class(view: Control, cost: String) -> void:
 	for i in view.roster.config.classes.size():
 		view.selectors[0].select(i)
 		view.selectors[0].item_selected.emit(i)
 		var job: Dictionary = view.roster.config.classes[i]
 		var text: String = view.details.get_parsed_text()
 		for skill: Dictionary in job.skills:
-			check(text.contains(skill.name + " • " + level + " " + str(int(skill.required_level))) and text.contains(cost + " " + str(int(skill.combat.mp_cost))), "Skill level and cost: " + skill.id)
+			var required := int(skill.required_level)
+			var status: String = view.ui.text("skill_unlock", [required]) + " • " + view.ui.text("skill_unlocked" if required == 1 else "skill_locked")
+			check(text.contains(skill.name + "\n" + status + "\n" + cost + " " + str(int(skill.combat.mp_cost))), "Skill level, status and cost: " + skill.id)
+			check(SkillDetails.unlock_status(skill, view.ui, required).ends_with(view.ui.text("skill_unlocked")), "Unlock status changes at required level: " + skill.id)
 
 func _button(view: Control, label: String) -> Button:
 	for child in view.get_children():

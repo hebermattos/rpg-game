@@ -106,5 +106,8 @@
   "equipment_swap": "Swap row with {0}",
   "equipment_unequip": "Unequip",
   "equipment_equip": "Equip",
-  "equipment_shared": "Shared inventory"
+  "equipment_shared": "Shared inventory",
+  "skill_unlock": "Unlocks at level {0}",
+  "skill_unlocked": "Unlocked",
+  "skill_locked": "Locked"
 }

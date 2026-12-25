@@ -187,7 +187,7 @@ func _show_slot(slot: int) -> void:
 	details.add_text("\n")
 	_accent_line(ui.text("party_all_skills"))
 	for skill: Dictionary in job.skills:
-		_accent_line("%s • %s" % [skill.name, ui.text("skill_level", [int(skill.get("required_level", 1))])])
+		_accent_line(skill.name)
 		details.add_text(SkillDetails.describe(skill, ui, labels) + "\n\n")
 	details.scroll_to_line(0)
 

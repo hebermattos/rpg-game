@@ -1,16 +1,22 @@
 extends RefCounted
 ## Human-readable skill mechanics derived from the same rules the battle system executes.
 
-static func describe(skill: Dictionary, ui: RefCounted, attributes: Dictionary = {}) -> String:
+static func unlock_status(skill: Dictionary, ui: RefCounted, member_level: int = 1) -> String:
+	var required := int(skill.get("required_level", 1))
+	return ui.text("skill_unlock", [required]) + " • " + ui.text("skill_unlocked" if member_level >= required else "skill_locked")
+
+static func describe(skill: Dictionary, ui: RefCounted, attributes: Dictionary = {}, member_level: int = 1) -> String:
+	var parts := PackedStringArray([unlock_status(skill, ui, member_level)])
 	var combat: Dictionary = skill.get("combat", {})
 	if combat.is_empty():
-		return ui.text("skill_not_combat")
+		parts.append(ui.text("skill_not_combat"))
+		return "\n".join(parts)
 	var cost: String
 	if combat.has("mp_cost"):
 		cost = ui.text("skill_cost_mp", [int(combat.mp_cost)])
 	else:
 		cost = ui.text("skill_cost_uses", [int(combat.uses)])
-	var parts := PackedStringArray([cost])
+	parts.append(cost)
 	var effects: Array = combat.get("effects", [])
 	if effects.is_empty():
 		effects = [{"type": combat.kind, "attribute": combat.attribute, "bonus": combat.bonus,
