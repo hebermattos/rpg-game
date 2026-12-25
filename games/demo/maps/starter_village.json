@@ -34,7 +34,7 @@
   ],
   "healers": [],
   "encounters": [],
-  "npc_step_interval_ms": 1200,
+  "npc_step_interval_ms": 3000,
   "npcs": [
     {
       "id": "mira",
