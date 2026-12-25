@@ -400,3 +400,7 @@ the amount actually credited. Normal progression and reward rolls are unchanged.
 ### Title music
 
 Optional `presentation.title_music` references a package-relative JSON score. The demo uses `audio/title_music.json`, an original looping chiptune with MIDI note arrays (`0` is a rest), `bpm`, and `volume_db`. The engine renders and caches a mono PCM stream locally; playback belongs to the title view and stops when leaving it. Omit the score for a silent title screen.
+
+### Exploration music
+
+Optional `presentation.exploration_music` uses the same score format as title music. The demo score is `audio/exploration_music.json`. Playback continues across map transitions and pauses during battles or game over. Omit the score for silent exploration.
