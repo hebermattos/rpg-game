@@ -24,6 +24,8 @@ func _run() -> void:
 	var main := Main.instantiate()
 	root.add_child(main)
 	main.title_view.start_button.pressed.emit()
+	if main.language_view != null:
+		main.language_view.buttons["en"].pressed.emit()
 	var version_label := main.get_node_or_null("DebugVersion") as Label
 	check(version_label != null, "Debug build shows the version label")
 	if version_label != null:

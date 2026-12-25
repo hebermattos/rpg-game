@@ -356,7 +356,7 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 		return false
 	_refresh_equipment_resources(member)
 	gold -= int(item.price)
-	message = "Purchased %s" % item.name
+	message = catalog.text("shop_purchased", [item.name])
 	return true
 
 func sell_equipment(id: String) -> bool:
@@ -366,13 +366,13 @@ func sell_equipment(id: String) -> bool:
 	if price < 0 or gold > 9223372036854775807 - price or not equipment.remove(id):
 		return false
 	gold += price
-	message = "Sold %s" % equipment.catalog[id].name
+	message = catalog.text("shop_sold", [equipment.catalog[id].name])
 	return true
 
 func close_shop() -> void:
 	shop.clear()
 	shop_member = -1
-	message = "Left shop"
+	message = catalog.text("shop_left")
 
 func zone_level() -> int:
 	var symbol := tile_in(current_map().rows, player)

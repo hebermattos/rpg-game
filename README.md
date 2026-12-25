@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo, **Last Adventure**, starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by Fernbrook Village, Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo, **Last Adventure**, starts with an illustrated title screen (New game / Load game), followed by an English/Portuguese language choice and a four-hero party selection screen with eight configurable classes, followed by Fernbrook Village, Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
 
 ## Requirements
 
@@ -98,11 +98,11 @@ Edit the file corresponding to the intended feature. The engine still receives t
 
 ### Party creation
 
-Enable the optional `modules.party` configuration with party size (1–8), front-row size, duplicate-class policy, attribute definitions and limits, available class definitions, starting skill IDs/names, and default class IDs. The demo uses four heroes, two front-row and two back-row slots, and permits repeated classes. Attributes and skills are defined per class and validated against the game configuration. The selected party is carried into exploration in independent runtime snapshots. One starting ability per demo class is playable; equipment, row bonuses and the remaining skill definitions are not implemented yet.
+Enable the optional `modules.party` configuration with party size (1–8), front-row size, duplicate-class policy, attribute definitions and limits, available class definitions, starting skill IDs/names, and default class IDs. The demo uses four heroes, two front-row and two back-row slots, and permits repeated classes. Attributes and skills are defined per class and validated against the game configuration. The selected party is carried into exploration in independent runtime snapshots. The eight demo classes have ten skills each, with one starting ability and additional abilities unlocked through level 50. The party builder displays a portrait for every selected hero, front/back position, class selector, base attributes, and a scrollable list of all class skills with unlock level, MP cost or per-battle uses, effect formula and targets.
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy values and skill balance remain provisional. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
 ### Original pixel-art themes
 
@@ -110,7 +110,7 @@ The optional adventure visuals pack contains a palette and original 16×16 pixel
 
 ### Class-specific combat effects and starting skills
 
-The optional `combat` object on a class skill defines its kind (`damage` or `heal`), source attribute, flat bonus and uses per encounter. Damage uses the configured enemy defense, while healing automatically targets the living ally with the lowest HP fraction and caps at maximum HP; it cannot revive or consume a use when nobody is injured. The demo grants two uses per encounter of Heavy Strike, Judgment, Whirlwind Axe, Sneak Attack, Precise Shot, Fireball, Heal and Lament. Skills consume one turn and uses reset for each encounter. This is a small starting ability system, not a full mana or equipment system.
+The optional `combat` object on a class skill defines its kind (`damage` or `heal`), source attribute, flat bonus and uses per encounter. Damage uses the configured enemy defense, while healing automatically targets the living ally with the lowest HP fraction and caps at maximum HP; it cannot revive or consume a use when nobody is injured. The demo uses mana costs for its 80 skills; packages without MP costs use per-encounter usage limits. Explicit effects may combine damage, healing, shield absorption and revival with configurable targets, multipliers and hit counts. Skills consume one turn. Skill descriptions are generated from these rules rather than inferred from skill names, and are available in the party builder, character details and battle tooltips.
 
 The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearances to named effects in `definitions`. Each effect references cached original pixel frames, a size and a playback mode (impact, projectile or aura). The renderer samples the ordered combat events to animate projectiles from the source to the target, impact sprites and healing auras. Skill effects override basic class effects; configurations without effects remain playable. The demo contains distinct effects for all eight classes and all three enemies.
 
@@ -221,7 +221,7 @@ and must increase when publishing a new release.
 
 ### Title screen and saved games
 
-Adventure packages start at a title screen. New game opens party selection; Load game
+Adventure packages start at a title screen. New game opens the optional language selection and then party selection; Load game
 is enabled when a local save exists. The optional presentation setting
 `title_background` is a package-relative PNG, WebP or JPEG file; without artwork the
 theme background is used. The title and menu positions come from presentation settings.
@@ -238,6 +238,21 @@ is blocked. The slot is local to the installation: no cloud sync or autosave.
 The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork
 generated for this project using OpenAI ImageGen, encoded to a 960×540 WebP for mobile
 distribution. It contains no third-party game assets or logos.
+
+### Runtime language choice
+
+Packages can declare `presentation.language_choices` as a map of supported locale
+codes to native-language labels. The demo offers English (`en`) and Brazilian
+Portuguese (`pt_br`). Packages without choices retain the configured default
+locale. The optional `content_locales` maps each locale to stable display-field
+keys such as `class.warrior.name`, `class.warrior.role`,
+`skill.warrior.heavy_strike.name`, `attribute.strength.label`,
+`enemy.mire_slime.name`, `map.island.name`, and `item.iron_sword.name`.
+`term.*` entries provide display labels for equipment taxonomy. Runtime and author
+validators reject unavailable language choices and unknown content references.
+Translations are applied to a runtime copy of the package and do not change
+IDs or mechanics. Saves store the chosen locale and loading restores it.
+The default English source content remains unchanged.
 
 ### Fullscreen exploration and party menu
 

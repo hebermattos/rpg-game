@@ -2,7 +2,9 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "fullscreen_exploration": {"type": "boolean"},
+    "fullscreen_exploration": {
+      "type": "boolean"
+    },
     "locale": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{0,15}$(?![\\s\\S])"
@@ -10,11 +12,17 @@
     "locales": {
       "type": "object",
       "maxProperties": 16,
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+      },
       "additionalProperties": {
         "type": "object",
         "maxProperties": 128,
-        "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+        },
         "additionalProperties": {
           "type": "string",
           "maxLength": 500
@@ -24,7 +32,10 @@
     "colors": {
       "type": "object",
       "maxProperties": 64,
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+      },
       "additionalProperties": {
         "type": "string",
         "pattern": "^#[0-9A-Fa-f]{6}$(?![\\s\\S])"
@@ -33,7 +44,10 @@
     "font_sizes": {
       "type": "object",
       "maxProperties": 64,
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+      },
       "additionalProperties": {
         "type": "integer",
         "minimum": 8,
@@ -43,7 +57,10 @@
     "layout": {
       "type": "object",
       "maxProperties": 128,
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+      },
       "additionalProperties": {
         "type": "array",
         "minItems": 4,
@@ -58,8 +75,16 @@
     "metrics": {
       "type": "object",
       "properties": {
-        "fullscreen_zoom_limit": {"type": "integer", "minimum": 100, "maximum": 300},
-        "control_opacity": {"type": "integer", "minimum": 0, "maximum": 100},
+        "fullscreen_zoom_limit": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 300
+        },
+        "control_opacity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
         "tile_size": {
           "type": "integer",
           "minimum": 16,
@@ -78,11 +103,49 @@
       },
       "additionalProperties": false
     },
-    "title_background": {"type": "string", "maxLength": 160, "pattern": "^[a-z][a-z0-9_-]*(/[a-z][a-z0-9_-]*)*[.](png|webp|jpg)$(?![\\s\\S])"},
+    "title_background": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^[a-z][a-z0-9_-]*(/[a-z][a-z0-9_-]*)*[.](png|webp|jpg)$(?![\\s\\S])"
+    },
     "font_family": {
       "type": "string",
       "minLength": 1,
       "maxLength": 80
+    },
+    "language_choices": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,15}$(?![\\s\\S])"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "content_locales": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,15}$(?![\\s\\S])"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "maxProperties": 512,
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,159}$(?![\\s\\S])"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
     }
   }
 }

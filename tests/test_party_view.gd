@@ -2,6 +2,17 @@ extends SceneTree
 
 const Main = preload("res://games/demo/main.tscn")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
+const SaveStore = preload("res://engine/adventure/save_store.gd")
+const Localization = preload("res://engine/content/game_localization.gd")
+
+var checks := 0
+var failures := 0
+
+func check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", description)
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -9,39 +20,81 @@ func _initialize() -> void:
 func _run() -> void:
 	var main := Main.instantiate()
 	root.add_child(main)
+	main.save_path = "user://language_test_%d.json" % OS.get_process_id()
 	main.title_view.start_button.pressed.emit()
+	check(main.language_view != null and main.party_view == null, "New game opens language selection before party")
+	check(main.language_view.buttons.has_all(["en", "pt_br"]), "English and Portuguese choices available")
+	main.language_view.buttons["en"].pressed.emit()
 	var view: Control = main.party_view
-	if view == null or view.selectors.size() != 4:
-		printerr("Expected four party selectors")
-		quit(1)
-		return
+	check(view != null and view.selectors.size() == 4 and view.cards.size() == 4, "Four selectable portrait cards")
+	await process_frame
+	var bounds: Rect2 = view.get_global_rect()
+	check(bounds.encloses(view.details.get_global_rect()) and view.details.scroll_active, "Scrollable details stay inside canvas")
+	for card: PanelContainer in view.cards:
+		check(card.get_global_rect().size.y >= 48, "Card has touch-friendly size")
+	_inspect_every_class(view, "Cost:", "Lv.")
 	var selector: OptionButton = view.selectors[0]
 	selector.select(7)
 	selector.item_selected.emit(7)
-	if view.roster.choices[0] != "bard" or not view.details.get_parsed_text().contains(view.roster.classes_by_id["bard"].skills[0].name):
-		printerr("Selection or details failed")
-		quit(1)
-		return
-	var start: Button
-	for child in view.get_children():
-		if child is Button and child.text == "Begin adventure":
-			start = child
-	if start == null:
-		printerr("Start button not found")
-		quit(1)
-		return
+	check(view.roster.choices[0] == "bard" and view.details.get_parsed_text().contains("Finale"), "Class selection shows final skill too")
+	var start: Button = _button(view, "Begin adventure")
+	check(start != null, "English start button")
 	start.pressed.emit()
-	if main.party.size() != 4 or main.party[0].class_id != "bard":
-		printerr("Selected party not retained")
-		quit(1)
-		return
-	var world: Control
-	for child in main.get_children():
-		if child is AdventureView:
-			world = child
-	if world == null or not world.state.move(Vector2i.RIGHT):
-		printerr("Exploration did not start")
-		quit(1)
-		return
-	print("5 party UI integration checks passed")
-	quit(0)
+	check(main.party.size() == 4 and main.party[0].class_id == "bard", "Selected party retained")
+	var world: AdventureView = main.active_view
+	check(world.state.move(Vector2i.RIGHT), "Exploration started")
+	main._open_title()
+	main.title_view.start_button.pressed.emit()
+	main.language_view.buttons["pt_br"].pressed.emit()
+	view = main.party_view
+	check(view.selectors[0].get_item_text(0) == "Guerreiro" and view.details.get_parsed_text().contains("Força"), "Portuguese class names and attributes")
+	check(view.details.get_parsed_text().contains("Golpe Pesado") and view.details.get_parsed_text().contains("absorve"), "Portuguese skill names and compound effect explanation")
+	_inspect_every_class(view, "Custo:", "Nível")
+	view.selectors[0].select(0)
+	view.selectors[0].item_selected.emit(0)
+	check(_button(view, "Voltar") != null and _button(view, "Começar aventura") != null, "Portuguese party actions")
+	_button(view, "Começar aventura").pressed.emit()
+	world = main.active_view
+	check(world.state.catalog.locale == "pt_br" and world.state.members[0].class_name == "Guerreiro" and world.state.current_map().name == "Vila de Fernbrook", "Exploration and party use selected language")
+	check(world.state.equipment.catalog["training_sword"].name == "Espada de Treino", "Equipment names localized")
+	check(SaveStore.write(main.save_path, main.game_data, world.state), "Portuguese save written")
+	var snapshot := SaveStore.snapshot(main.game_data.id, world.state)
+	check(snapshot.locale == "pt_br", "Save contains selected locale")
+	snapshot.locale = "missing"
+	check(SaveStore.restore(snapshot, main.source_game_data).is_empty(), "Unknown saved language rejected")
+	main._open_title()
+	main.title_view.start_button.pressed.emit()
+	main.language_view.buttons["en"].pressed.emit()
+	check(main.party_view.selectors[0].get_item_text(0) == "Warrior", "Switching back restores original English content")
+	main._open_title()
+	main.title_view.load_button.pressed.emit()
+	world = main.active_view
+	check(world.state.catalog.locale == "pt_br" and main.ui.text("attack") == "Atacar" and world.state.members[0].class_name == "Guerreiro", "Loading restores saved language rather than current preference")
+	var canonical: Dictionary = main.source_game_data
+	check(canonical.modules.party.classes[0].name == "Warrior", "Localization does not mutate canonical package")
+	var invalid := canonical.duplicate(true)
+	invalid.modules.presentation.language_choices.invalid = "Unsupported"
+	check(not Localization.validate(invalid).is_empty(), "Runtime rejects unavailable language choice")
+	invalid = canonical.duplicate(true)
+	invalid.modules.presentation.content_locales.pt_br["class.unknown.name"] = "Unknown"
+	check(not Localization.validate(invalid).is_empty(), "Runtime rejects unknown translation reference")
+	DirAccess.remove_absolute(main.save_path)
+	main.queue_free()
+	await process_frame
+	print("%d party UI and language checks, %d failures" % [checks, failures])
+	quit(1 if failures else 0)
+
+func _inspect_every_class(view: Control, cost: String, level: String) -> void:
+	for i in view.roster.config.classes.size():
+		view.selectors[0].select(i)
+		view.selectors[0].item_selected.emit(i)
+		var job: Dictionary = view.roster.config.classes[i]
+		var text: String = view.details.get_parsed_text()
+		for skill: Dictionary in job.skills:
+			check(text.contains(skill.name + " • " + level + " " + str(int(skill.required_level))) and text.contains(cost + " " + str(int(skill.combat.mp_cost))), "Skill level and cost: " + skill.id)
+
+func _button(view: Control, label: String) -> Button:
+	for child in view.get_children():
+		if child is Button and child.text == label:
+			return child
+	return null

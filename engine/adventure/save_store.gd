@@ -1,6 +1,8 @@
 extends RefCounted
 ## Versioned, package-scoped local saves. Only exploration state is persisted.
 
+const GameLocalization = preload("res://engine/content/game_localization.gd")
+const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Reader = preload("res://engine/content/package_reader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const State = preload("res://engine/adventure/adventure_state.gd")
@@ -22,7 +24,7 @@ static func snapshot(game_id: String, state: State) -> Dictionary:
 			hero.attributes[attribute] = int(hero.attributes[attribute])
 		heroes.append(hero)
 	return {
-		"version": VERSION, "game_id": game_id, "map_id": state.map_id,
+		"version": VERSION, "game_id": game_id, "map_id": state.map_id, "locale": state.catalog.locale,
 		"position": [state.player.x, state.player.y], "gold": state.gold,
 		"members": heroes, "inventory": state.equipment.inventory,
 		"defeated": state.defeated.keys(),
@@ -74,6 +76,13 @@ static func _rng_value(value: Variant) -> bool:
 static func restore(data: Variant, game: Dictionary, localization: RefCounted = null) -> Dictionary:
 	if not data is Dictionary or data.get("version") != VERSION or data.get("game_id") != game.id:
 		return {}
+	var presentation: Dictionary = game.modules.get("presentation", {})
+	var locale = data.get("locale", presentation.get("locale", "en"))
+	if not locale is String or not GameLocalization.supports(presentation, locale):
+		return {}
+	game = GameLocalization.apply(game, locale)
+	if localization == null or localization.locale != locale:
+		localization = TextCatalog.new(game.modules.get("presentation", {}))
 	var party_config: Dictionary = game.modules.party
 	var config: Dictionary = game.modules.adventure
 	var heroes: Variant = data.get("members")
@@ -180,4 +189,4 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	state.random_encounters.rng.state = data.encounter_rng.to_int()
 	state.reward_rng.state = data.reward_rng.to_int()
 	state.message = state.catalog.text("save_loaded")
-	return {"state": state, "party": party}
+	return {"state": state, "party": party, "locale": locale}

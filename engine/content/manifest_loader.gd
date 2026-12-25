@@ -1,5 +1,6 @@
 extends RefCounted
 
+const GameLocalization = preload("res://engine/content/game_localization.gd")
 const PackageReader = preload("res://engine/content/package_reader.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const Validator = preload("res://engine/content/schema_validator.gd")
@@ -32,6 +33,7 @@ static func load_manifest(path: String) -> Dictionary:
 		data["modules"] = bundled_schema.properties.modules.default.duplicate(true)
 	if data.modules.has("presentation"):
 		var presentation_errors := UiSettings.validate(data.modules.presentation)
+		presentation_errors.append_array(GameLocalization.validate(data))
 		var art: String = data.modules.presentation.get("title_background", "")
 		if not art.is_empty() and not ResourceLoader.exists(path.get_base_dir().path_join(art), "Texture2D"):
 			presentation_errors.append("Presentation: missing title background '%s'" % art)

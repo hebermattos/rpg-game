@@ -4,14 +4,21 @@ extends RefCounted
 static var defaults: Dictionary = {}
 static var placeholders: RegEx
 var strings: Dictionary = {}
+var locale := "en"
+var content: Dictionary = {}
 
 func _init(config: Dictionary = {}) -> void:
 	if defaults.is_empty():
 		var file := FileAccess.open("res://engine/content/strings.json", FileAccess.READ)
 		if file != null:
 			defaults = JSON.parse_string(file.get_as_text())
+	locale = config.get("locale", "en")
 	strings = defaults.duplicate()
-	strings.merge(config.get("locales", {}).get(config.get("locale", "en"), {}), true)
+	strings.merge(config.get("locales", {}).get(locale, {}), true)
+	content = config.get("content_locales", {}).get(locale, {})
+
+func content_label(key: String, fallback: String) -> String:
+	return content.get(key, fallback)
 
 func text(key: String, arguments: Array = []) -> String:
 	var template: String = strings.get(key, key)

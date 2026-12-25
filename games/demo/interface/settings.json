@@ -25,5 +25,14 @@
     "fullscreen_zoom_limit": 200
   },
   "title_background": "visuals/title.webp",
-  "fullscreen_exploration": true
+  "fullscreen_exploration": true,
+  "language_choices": {
+    "en": "English",
+    "pt_br": "Português (Brasil)"
+  },
+  "content_locales": {
+    "pt_br": {
+      "$file": "locales/content_pt_br.json"
+    }
+  }
 }

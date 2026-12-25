@@ -52,6 +52,8 @@ func _run() -> void:
 	var main := Main.instantiate()
 	root.add_child(main)
 	main.title_view.start_button.pressed.emit()
+	if main.language_view != null:
+		main.language_view.buttons["en"].pressed.emit()
 	if main.party_view == null:
 		check(false, "Demo launches")
 		quit(1)

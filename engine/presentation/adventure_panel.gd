@@ -2,6 +2,7 @@ extends Control
 ## Builds the existing battle, clinic and defeat actions independently of exploration.
 
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
+const SkillDetails = preload("res://engine/presentation/skill_details.gd")
 const ItemDetails = preload("res://engine/presentation/item_details.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
@@ -29,6 +30,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			if skills.size() == 1:
 				var skill := skills[0]
 				var button := _button(_skill_label(skill, battle), ui.rect("skill").position, ui.rect("skill").size, combat.bind("skill:" + skill.id))
+				button.tooltip_text = SkillDetails.describe(skill, ui)
 				button.disabled = not battle.can_use(skill)
 			else:
 				var menu := MenuButton.new()
@@ -38,6 +40,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				for i in skills.size():
 					var skill := skills[i]
 					popup.add_item(_skill_label(skill, battle), i)
+					popup.set_item_tooltip(i, SkillDetails.describe(skill, ui))
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
@@ -51,11 +54,11 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(list)
 		var selector := OptionButton.new()
-		selector.add_item("Select character")
+		selector.add_item(ui.text("shop_select"))
 		selector.set_item_disabled(0, true)
 		for index in state.members.size():
 			var member: Dictionary = state.members[index]
-			selector.add_item("%d. %s (Lv %d)" % [index + 1, member.class_name, int(member.level)])
+			selector.add_item("%d. %s (%s)" % [index + 1, member.class_name, ui.text("member_level", [int(member.level)])])
 		selector.select(state.shop_member + 1)
 		selector.item_selected.connect(func(index: int) -> void: shop_action.call("select_member", str(index - 1)))
 		list.add_child(selector)
@@ -76,15 +79,15 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				for slot: String in slots:
 					var preview: Dictionary = state.equipment.comparison(member, slot, id)
 					var current: Dictionary = preview.current
-					ItemDetails.add_label(list, "%s: %s" % [slot.capitalize(), ui.text("equipment_current", [current.get("name", ui.text("equipment_empty"))])])
+					ItemDetails.add_label(list, "%s: %s" % [ItemDetails.term(ui, slot), ui.text("equipment_current", [current.get("name", ui.text("equipment_empty"))])])
 					if not current.is_empty():
 						ItemDetails.add_label(list, ItemDetails.describe(current, ui, formation))
 					ItemDetails.add_label(list, ui.text("equipment_candidate", [item.name]))
 					ItemDetails.add_label(list, ItemDetails.describe(item, ui, formation))
 					for attribute: String in preview.delta:
-						ItemDetails.add_label(list, ui.text("equipment_difference", [attribute.capitalize(), int(current.get("modifiers", {}).get(attribute, 0)), int(item.modifiers.get(attribute, 0)), "%+d" % int(preview.delta[attribute])]))
+						ItemDetails.add_label(list, ui.text("equipment_difference", [ItemDetails.attribute_label(ui, attribute), int(current.get("modifiers", {}).get(attribute, 0)), int(item.modifiers.get(attribute, 0)), "%+d" % int(preview.delta[attribute])]))
 					var button := Button.new()
-					button.text = "Buy and equip - %d G" % int(item.price) if preview.compatible else "Incompatible (class, level or slot)"
+					button.text = ui.text("shop_buy", [int(item.price)]) if preview.compatible else ui.text("shop_incompatible")
 					button.disabled = not preview.compatible or state.gold < int(item.price) or current.get("id", "") == id
 					button.custom_minimum_size.y = 42
 					button.pressed.connect(shop_action.bind("buy", id + ":" + slot))
@@ -96,11 +99,11 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			ItemDetails.add_label(list, "%s x%d" % [item.name, int(state.equipment.inventory[id])])
 			ItemDetails.add_label(list, ItemDetails.describe(item, ui, formation))
 			var button := Button.new()
-			button.text = "Sell %s - %d G" % [item.name, int(item.sell_price)]
+			button.text = ui.text("shop_sell", [item.name, int(item.sell_price)])
 			button.custom_minimum_size.y = 42
 			button.pressed.connect(shop_action.bind("sell", id))
 			list.add_child(button)
-		_button("Leave shop", ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, shop_action.bind("leave", ""))
+		_button(ui.text("shop_leave"), ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, shop_action.bind("leave", ""))
 	else:
 		var scroll := ScrollContainer.new()
 		ui.place(scroll, "clinic_list")

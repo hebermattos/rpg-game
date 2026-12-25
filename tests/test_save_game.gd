@@ -38,6 +38,8 @@ func _run() -> void:
 	check(has_title and main.get_window().title == "Last Adventure", "Game and window use the Last Adventure title")
 	check(main.game_data.id == "last_adventure", "Game uses the Last Adventure save identity")
 	main.title_view.start_button.pressed.emit()
+	if main.language_view != null:
+		main.language_view.buttons["en"].pressed.emit()
 	check(main.party_view != null, "New game opens party selection")
 	main._party_confirmed(main.party_view.roster.snapshot())
 	var view: AdventureView = main.active_view
@@ -102,6 +104,8 @@ func _run() -> void:
 	check(view.state.members[0].equipment.main_hand == "iron_sword" and view.state.members[0].row == "back" and view.state.members[0].level == 2, "Load restores equipment, formation and level")
 	main._open_title()
 	main.title_view.start_button.pressed.emit()
+	if main.language_view != null:
+		main.language_view.buttons["en"].pressed.emit()
 	main._party_confirmed(main.party_view.roster.snapshot())
 	check(main.active_view.state.gold == main.game_data.modules.adventure.starting_gold, "New game starts fresh")
 	check(FileAccess.file_exists(path), "New game does not erase existing save")

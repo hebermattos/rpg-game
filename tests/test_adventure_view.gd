@@ -131,7 +131,7 @@ func _check_equipment_details(view: Control) -> bool:
 		return false
 	view._shop_action("leave", "")
 	view._open_equipment()
-	if not _has_label(view.panel, sword_details) or not _has_label(view.panel, bow_details) or not _has_label(view.panel, "Shortbow x2") or not _has_label(view.panel, "main_hand: Training Sword"):
+	if not _has_label(view.panel, sword_details) or not _has_label(view.panel, bow_details) or not _has_label(view.panel, "Shortbow x2") or not _has_label(view.panel, "Main Hand: Training Sword"):
 		printerr("Inventory must disclose equipped and unequipped weapon details, including incompatible items")
 		return false
 	view._equipment_action("close", "", "")

@@ -21,6 +21,8 @@ func _run() -> void:
 	var main := Main.instantiate()
 	root.add_child(main)
 	main.title_view.start_button.pressed.emit()
+	if main.language_view != null:
+		main.language_view.buttons["en"].pressed.emit()
 	main._party_confirmed(main.party_view.roster.snapshot())
 	var view = main.active_view
 	var state: State = view.state

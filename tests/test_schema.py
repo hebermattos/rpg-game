@@ -20,6 +20,19 @@ class ManifestSchemaTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(self.validator.is_valid(read_package(ROOT / path)))
 
+    def test_game_language_choices_and_content(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        config = demo["modules"]["presentation"]
+        self.assertEqual({"en", "pt_br"}, set(config["language_choices"]))
+        self.assertEqual([], presentation_errors(demo))
+        for job in demo["modules"]["party"]["classes"]:
+            self.assertIn(f"class.{job['id']}.name", config["content_locales"]["pt_br"])
+            for skill in job["skills"]:
+                self.assertIn(f"skill.{job['id']}.{skill['id']}.name", config["content_locales"]["pt_br"])
+        config["language_choices"]["invalid"] = "Unsupported"
+        config["content_locales"]["pt_br"]["class.unknown.name"] = "Unknown"
+        self.assertEqual(2, len(presentation_errors(demo)))
+
     def test_invalid_fixture(self):
         value = json.loads((ROOT / "tests/fixtures/invalid.json").read_text())
         self.assertEqual(4, len(list(self.validator.iter_errors(value))))

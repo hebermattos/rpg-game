@@ -333,6 +333,26 @@ def presentation_errors(manifest):
     locale = config.get("locale", "en")
     if locale != "en" and locale not in locales:
         errors.append(f"Presentation: unknown locale '{locale}'")
+    available = {"en", *locales.keys()}
+    modules = manifest.get("modules", {})
+    party = modules.get("party", {})
+    adventure = modules.get("adventure", {})
+    fields = {f"attribute.{attribute['id']}.label" for attribute in party.get("attributes", [])}
+    for job in party.get("classes", []):
+        fields.update(f"class.{job['id']}.{key}" for key in ("name", "role"))
+        fields.update(f"skill.{job['id']}.{skill['id']}.name" for skill in job["skills"])
+    fields.update(f"enemy.{enemy['id']}.name" for enemy in adventure.get("enemies", []))
+    fields.update(f"map.{area['id']}.name" for area in adventure.get("maps", []))
+    fields.update(f"item.{item['id']}.name" for group in adventure.get("equipment_catalogs", []) for item in group)
+    for language in config.get("language_choices", {}):
+        if language not in available:
+            errors.append(f"Presentation: unavailable language choice '{language}'")
+    for language, translations in config.get("content_locales", {}).items():
+        if language not in available:
+            errors.append(f"Presentation: unavailable content locale '{language}'")
+        for key in translations:
+            if key not in fields and not key.startswith("term."):
+                errors.append(f"Presentation: unknown content text '{key}'")
     for language, translations in locales.items():
         for key, value in translations.items():
             if key not in strings:

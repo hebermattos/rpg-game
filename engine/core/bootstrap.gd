@@ -5,12 +5,16 @@ const WorldView = preload("res://engine/world/world_view.gd")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const PartyView = preload("res://engine/party/party_view.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
+const GameLocalization = preload("res://engine/content/game_localization.gd")
+const LanguageView = preload("res://engine/presentation/language_view.gd")
 const TitleView = preload("res://engine/presentation/title_view.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
 const ManifestLoader = preload("res://engine/content/manifest_loader.gd")
 
 @export_file("*.json") var manifest_path: String
 var game_data: Dictionary
+var source_game_data: Dictionary
+var language_view: Control
 var party: Array[Dictionary] = []
 var party_view: Control
 var title_view: Control
@@ -106,7 +110,8 @@ func _ready() -> void:
 		if DisplayServer.get_name() == "headless":
 			get_tree().quit(1)
 		return
-	game_data = result.data
+	source_game_data = result.data
+	game_data = source_game_data
 	get_window().title = game_data.title
 	atlas.setup(game_data.modules.get("adventure", {}).get("visuals", {}))
 	ui = UiSettings.new(game_data.modules.get("presentation", {}))
@@ -128,6 +133,7 @@ func _clear_active() -> void:
 	active_view = null
 	title_view = null
 	party_view = null
+	language_view = null
 
 func _open_title() -> void:
 	_clear_active()
@@ -147,6 +153,33 @@ func _open_title() -> void:
 func _new_game() -> void:
 	if app_backgrounded or focus_lost:
 		return
+	var choices: Dictionary = source_game_data.modules.get("presentation", {}).get("language_choices", {})
+	if choices.size() > 1:
+		_clear_active()
+		%Status.hide()
+		var language := LanguageView.new()
+		language_view = language
+		_mount(language)
+		language.setup(ui, choices)
+		language.selected.connect(_select_language)
+		language.cancelled.connect(_open_title)
+		_apply_lifecycle()
+	else:
+		_start_party()
+
+func _select_language(locale: String) -> void:
+	if app_backgrounded or focus_lost or language_view == null:
+		return
+	if not source_game_data.modules.get("presentation", {}).get("language_choices", {}).has(locale):
+		return
+	_apply_language(locale)
+	_start_party()
+
+func _apply_language(locale: String) -> void:
+	game_data = GameLocalization.apply(source_game_data, locale)
+	ui = UiSettings.new(game_data.modules.get("presentation", {}))
+
+func _start_party() -> void:
 	_clear_active()
 	party.clear()
 	%Status.hide()
@@ -155,15 +188,19 @@ func _new_game() -> void:
 	_mount(view)
 	view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui, atlas)
 	view.confirmed.connect(_party_confirmed)
+	if source_game_data.modules.get("presentation", {}).get("language_choices", {}).size() > 1:
+		view.enable_back()
+		view.back_requested.connect(_new_game)
 	_apply_lifecycle()
 
 func _load_game() -> void:
 	if app_backgrounded or focus_lost or not is_instance_valid(title_view):
 		return
-	var result := SaveStore.read(save_path, game_data, ui.catalog)
+	var result := SaveStore.read(save_path, source_game_data)
 	if result.is_empty():
 		title_view.feedback.text = ui.text("load_failed")
 		return
+	_apply_language(result.locale)
 	party.assign(result.party)
 	_clear_active()
 	_open_world(result.state)
