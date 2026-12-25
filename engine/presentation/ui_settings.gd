@@ -8,6 +8,7 @@ var catalog: RefCounted
 var chosen_font: Font
 var fullscreen_exploration := true
 var exploration_music: Dictionary = {}
+var battle_music: Dictionary = {}
 
 func _init(config: Dictionary = {}) -> void:
 	if defaults.is_empty():
@@ -20,6 +21,7 @@ func _init(config: Dictionary = {}) -> void:
 	catalog = TextCatalog.new(config)
 	fullscreen_exploration = config.get("fullscreen_exploration", true)
 	exploration_music = config.get("exploration_music", {})
+	battle_music = config.get("battle_music", {})
 	chosen_font = ThemeDB.fallback_font
 	if config.has("font_family"):
 		var system_font := SystemFont.new()
