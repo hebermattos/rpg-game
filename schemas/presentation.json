@@ -146,6 +146,48 @@
           "maxLength": 80
         }
       }
+    },
+    "title_music": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bpm",
+        "volume_db",
+        "melody",
+        "bass"
+      ],
+      "properties": {
+        "bpm": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 200
+        },
+        "volume_db": {
+          "type": "integer",
+          "minimum": -60,
+          "maximum": 0
+        },
+        "melody": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 96
+          }
+        },
+        "bass": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 96
+          }
+        }
+      }
     }
   }
 }
