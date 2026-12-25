@@ -2,6 +2,7 @@ extends RefCounted
 ## Minimal deterministic command-based combat. Party HP is shared with the adventure.
 
 const EnemyTargeting = preload("res://engine/combat/enemy_targeting.gd")
+const BattleModifiers = preload("res://engine/combat/battle_modifiers.gd")
 const SkillEffects = preload("res://engine/combat/skill_effects.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 var catalog: RefCounted = TextCatalog.new()
@@ -44,6 +45,7 @@ var enemy_ai := EnemyTargeting.new()
 var last_events: Array[Dictionary] = []
 var skill_uses: Dictionary = {}
 var shields: Dictionary = {}
+var modifiers := BattleModifiers.new()
 var equipment: RefCounted
 var formation: Dictionary = {}
 
@@ -75,6 +77,7 @@ func setup_group(party: Array[Dictionary], definitions: Array, rules: Dictionary
 	last_events.clear()
 	skill_uses.clear()
 	shields.clear()
+	modifiers.clear()
 	_select_living()
 	message = catalog.text("enemy_appears", [enemy.name]) if enemies.size() == 1 else catalog.text("enemy_group_appears", [enemies.size()])
 	if turn >= members.size():
@@ -116,7 +119,7 @@ func can_use(skill: Dictionary) -> bool:
 		return false
 	if skill.combat.has("effects"):
 		for effect: Dictionary in skill.combat.effects:
-			if not SkillEffects.targets(effect, members, turn).is_empty():
+			if not _effect_targets(effect).is_empty():
 				return true
 		return false
 	return skill.combat.kind != "heal" or _heal_target() >= 0
@@ -152,14 +155,17 @@ func act(command: String) -> bool:
 			var power := int(attributes[rules.attribute]) + int(rules.bonus)
 			var target := _heal_target()
 			var ally := members[target]
-			var restored := mini(int(ally.max_hp) - int(ally.hp), maxi(1, power))
+			var restored := mini(int(ally.max_hp) - int(ally.hp), modifiers.healing(power, turn))
 			ally.hp = int(ally.hp) + restored
 			event.merge({"kind": "heal", "target": target, "hp": int(ally.hp)})
 			message = catalog.text("skill_heal", [member.class_name, chosen.name, ally.class_name, restored])
 		else:
 			var power := int(attributes[rules.attribute]) + int(rules.bonus)
 			var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _skill_ranged(member, rules.attribute), false)
+			damage = modifiers.damage(damage, turn, -1 - selected_enemy)
 			enemy_hp = maxi(0, enemy_hp - damage)
+			if enemy_hp == 0:
+				modifiers.clear_actor(-1 - selected_enemy)
 			event.merge({"kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 			message = catalog.text("skill_damage", [member.class_name, chosen.name, damage])
 	elif command == "attack":
@@ -168,7 +174,10 @@ func act(command: String) -> bool:
 		for attribute: String in attack_attributes:
 			power = maxi(power, int(attributes[attribute]))
 		var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _weapon_ranged(member), false)
+		damage = modifiers.damage(damage, turn, -1 - selected_enemy)
 		enemy_hp = maxi(0, enemy_hp - damage)
+		if enemy_hp == 0:
+			modifiers.clear_actor(-1 - selected_enemy)
 		event.merge({"kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 		message = catalog.text("hit", [member.class_name, damage])
 	else:
@@ -188,18 +197,46 @@ func act(command: String) -> bool:
 		_enemy_turn()
 	return true
 
+func _effect_targets(effect: Dictionary) -> Array[int]:
+	var targets: Array[int] = []
+	if effect.target == "all_enemies":
+		for slot in enemies.size():
+			if enemy_health[slot] > 0:
+				targets.append(-1 - slot)
+		return targets
+	for target: int in SkillEffects.targets(effect, members, turn):
+		if target >= 0:
+			targets.append(target)
+		elif enemy_hp > 0:
+			targets.append(-1 - selected_enemy)
+	return targets
+
+func _apply_modifier(effect: Dictionary, skill: Dictionary, member: Dictionary) -> void:
+	for target: int in _effect_targets(effect):
+		modifiers.apply(target, effect)
+		var name: String = enemies[-1 - target].name if target < 0 else members[target].class_name
+		var stat: String = catalog.text("modifier_stat_" + effect.stat)
+		message += catalog.text("modifier_applied", [name, stat, "+" if effect.type == "buff" else "-", effect.percent, effect.rounds])
+		last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "modifier", "target": target})
+
 func _apply_effects(skill: Dictionary, member: Dictionary, attributes: Dictionary) -> void:
 	message = ""
 	for effect: Dictionary in skill.combat.effects:
+		if BattleModifiers.is_modifier(effect):
+			_apply_modifier(effect, skill, member)
+			continue
 		var power := SkillEffects.power(effect, {"attributes": attributes})
-		for target: int in SkillEffects.targets(effect, members, turn):
+		for target: int in _effect_targets(effect):
 			for hit in int(effect.get("hits", 1)):
-				if target == -1:
+				if target < 0:
 					if enemy_hp <= 0:
 						break
 					var damage := power if effect.type == "true_damage" else maxi(1, power - int(enemy.defense))
-					damage = mini(enemy_hp, _row_damage(damage, member, _skill_ranged(member, effect.attribute), false))
+					damage = _row_damage(damage, member, _skill_ranged(member, effect.attribute), false)
+					damage = mini(enemy_hp, modifiers.damage(damage, turn, target, effect.type == "true_damage"))
 					enemy_hp -= damage
+					if enemy_hp == 0:
+						modifiers.clear_actor(target)
 					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 					message += catalog.text("skill_damage", [member.class_name, skill.name, damage])
 				else:
@@ -208,7 +245,7 @@ func _apply_effects(skill: Dictionary, member: Dictionary, attributes: Dictionar
 						shields[target] = int(shields.get(target, 0)) + power
 						message += catalog.text("skill_shield", [ally.class_name, power])
 					else:
-						var restored := mini(int(ally.max_hp) - int(ally.hp), power)
+						var restored := mini(int(ally.max_hp) - int(ally.hp), modifiers.healing(power, turn))
 						ally.hp = int(ally.hp) + restored
 						last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "heal", "target": target, "hp": int(ally.hp)})
 						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
@@ -229,6 +266,7 @@ func _enemy_turn() -> void:
 		if int(members[index].hp) <= 0:
 			targets = enemy_ai.weighted_targets(members, formation)
 	defended.clear()
+	modifiers.end_round()
 	turn = 0
 	_select_living()
 	if turn >= members.size():
@@ -239,12 +277,15 @@ func _enemy_action(slot: int, index: int, defense: int) -> void:
 	var attacker := enemies[slot]
 	var target := members[index]
 	var damage := _row_damage(maxi(1, int(attacker.attack) - defense), target, attacker.id in formation.get("ranged_enemies", []), true)
+	damage = modifiers.damage(damage, -1 - slot, index)
 	if defended.has(index):
 		damage = maxi(1, int(ceil(damage / 2.0)))
 	var absorbed := mini(damage, int(shields.get(index, 0)))
 	shields[index] = int(shields.get(index, 0)) - absorbed
 	damage -= absorbed
 	target.hp = maxi(0, int(target.hp) - damage)
+	if target.hp == 0:
+		modifiers.clear_actor(index)
 	last_events.append({"kind": "attack", "actor": -1 - slot, "target": index, "hp": int(target.hp), "appearance": attacker.get("appearance", "")})
 	message += catalog.text("enemy_hit", [attacker.name, target.class_name, damage])
 

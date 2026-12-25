@@ -40,19 +40,18 @@
     "name": "Holy Ward",
     "required_level": 15,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "spirit",
       "bonus": 18,
       "uses": 20,
       "mp_cost": 11,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "spirit",
-          "bonus": 18,
+          "type": "buff",
           "target": "all_allies",
-          "hits": 1,
-          "multiplier": 0.6
+          "stat": "defense",
+          "percent": 20,
+          "rounds": 3
         }
       ]
     }
@@ -141,6 +140,13 @@
           "target": "all_allies",
           "hits": 1,
           "multiplier": 0.85
+        },
+        {
+          "type": "buff",
+          "target": "all_allies",
+          "stat": "healing",
+          "percent": 30,
+          "rounds": 3
         }
       ]
     }

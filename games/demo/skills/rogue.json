@@ -60,19 +60,18 @@
     "name": "Shadow Guard",
     "required_level": 15,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "agility",
       "bonus": 18,
       "uses": 20,
       "mp_cost": 11,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "agility",
-          "bonus": 18,
+          "type": "buff",
           "target": "self",
-          "hits": 1,
-          "multiplier": 0.8
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }
@@ -117,6 +116,13 @@
           "target": "enemy",
           "hits": 3,
           "multiplier": 0.5
+        },
+        {
+          "type": "debuff",
+          "target": "enemy",
+          "stat": "attack",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }

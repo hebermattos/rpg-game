@@ -249,6 +249,25 @@ class ManifestSchemaTest(unittest.TestCase):
         visuals["effects"]["definitions"]["fx_heal"]["frames"][0] = "missing"
         self.assertTrue(visual_errors(demo))
 
+    def test_modifier_effect_validation(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        combat = demo["modules"]["party"]["classes"][0]["skills"][0]["combat"]
+        mod = {"type": "buff", "target": "self", "stat": "attack", "percent": 25, "rounds": 3}
+        combat["effects"] = [mod]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], party_errors(demo))
+        mod["percent"] = 76
+        self.assertFalse(self.validator.is_valid(demo))
+        mod["percent"] = 25
+        mod["target"] = "enemy"
+        self.assertTrue(party_errors(demo))
+        mod["target"] = "self"
+        del mod["rounds"]
+        self.assertTrue(party_errors(demo))
+        mod["rounds"] = 3
+        mod["type"] = "damage"
+        self.assertTrue(party_errors(demo))
+
     def test_package_references(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -22,6 +22,9 @@ static func describe(skill: Dictionary, ui: RefCounted, attributes: Dictionary =
 		effects = [{"type": combat.kind, "attribute": combat.attribute, "bonus": combat.bonus,
 			"target": "lowest_hp_ally" if combat.kind == "heal" else "enemy"}]
 	for effect: Dictionary in effects:
+		if effect.type in ["buff", "debuff"]:
+			parts.append(ui.text("skill_effect_" + effect.type, [ui.text("skill_target_" + effect.target), ui.text("modifier_stat_" + effect.stat), int(effect.percent), int(effect.rounds)]))
+			continue
 		var label: String = attributes.get(effect.attribute, ui.catalog.content_label("attribute." + effect.attribute + ".label", effect.attribute.capitalize()))
 		var power := "%s + %d" % [label, int(effect.bonus)]
 		if float(effect.get("multiplier", 1.0)) != 1.0:

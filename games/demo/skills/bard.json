@@ -20,7 +20,22 @@
       "attribute": "magic",
       "bonus": 10,
       "uses": 20,
-      "mp_cost": 5
+      "mp_cost": 5,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "magic",
+          "bonus": 10,
+          "target": "enemy"
+        },
+        {
+          "type": "debuff",
+          "target": "all_enemies",
+          "stat": "attack",
+          "percent": 15,
+          "rounds": 3
+        }
+      ]
     }
   },
   {
@@ -50,19 +65,18 @@
     "name": "Song of Courage",
     "required_level": 15,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "spirit",
       "bonus": 18,
       "uses": 20,
       "mp_cost": 11,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "spirit",
-          "bonus": 18,
+          "type": "buff",
           "target": "all_allies",
-          "hits": 1,
-          "multiplier": 0.55
+          "stat": "attack",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }
@@ -128,19 +142,18 @@
     "name": "Song of Valor",
     "required_level": 35,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "spirit",
       "bonus": 34,
       "uses": 20,
       "mp_cost": 33,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "spirit",
-          "bonus": 34,
+          "type": "buff",
           "target": "all_allies",
-          "hits": 1,
-          "multiplier": 0.8
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }
@@ -185,6 +198,20 @@
           "target": "all_allies",
           "hits": 1,
           "multiplier": 1
+        },
+        {
+          "type": "buff",
+          "target": "all_allies",
+          "stat": "attack",
+          "percent": 35,
+          "rounds": 3
+        },
+        {
+          "type": "buff",
+          "target": "all_allies",
+          "stat": "defense",
+          "percent": 30,
+          "rounds": 3
         }
       ]
     }

@@ -42,19 +42,18 @@
     "name": "Iron Guard",
     "required_level": 10,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "defense",
       "bonus": 14,
       "uses": 20,
       "mp_cost": 8,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "defense",
-          "bonus": 14,
+          "type": "buff",
           "target": "self",
-          "hits": 1,
-          "multiplier": 1
+          "stat": "defense",
+          "percent": 30,
+          "rounds": 3
         }
       ]
     }
@@ -133,6 +132,13 @@
           "target": "enemy",
           "hits": 1,
           "multiplier": 0.75
+        },
+        {
+          "type": "debuff",
+          "target": "enemy",
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }

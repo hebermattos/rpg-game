@@ -126,5 +126,16 @@
   "skill_locked": "Bloqueada",
   "enemy_group_appears": "{0} inimigos aparecem!",
   "dialogue_continue": "Continuar",
-  "explore_action": "Ação"
+  "explore_action": "Ação",
+  "skill_target_all_enemies": "todos os inimigos vivos",
+  "skill_effect_buff": "Buff em {0}: {1} +{2}% por {3} rodadas.",
+  "skill_effect_debuff": "Debuff em {0}: {1} -{2}% por {3} rodadas.",
+  "modifier_stat_attack": "Dano de ataque",
+  "modifier_stat_defense": "Resistência a dano",
+  "modifier_stat_healing": "Poder de cura",
+  "modifier_short_attack": "ATQ",
+  "modifier_short_defense": "DEF",
+  "modifier_short_healing": "CURA",
+  "modifier_short": "{0}{1}{2}",
+  "modifier_applied": " {0}: {1} {2}{3}% ({4} rodadas)."
 }

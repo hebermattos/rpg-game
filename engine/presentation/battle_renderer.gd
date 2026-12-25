@@ -136,6 +136,8 @@ func _draw_battle_art() -> void:
 		elif _display_hp(i) == 0:
 			pose = {"scale_y": 25, "tint": "#777777"}
 		PixelDrawing.pose(self, atlas.hero(member.class_id), Rect2(pos, Vector2.ONE * size), pose)
+		if presentation_battle == null and _display_hp(i) > 0:
+			_draw_modifiers(battle, i, Rect2(pos, Vector2.ONE * size))
 	for i in battle.enemies.size():
 		var rect := _enemy_rect(i, battle.enemies.size())
 		var actor: int = -1 - i
@@ -172,6 +174,17 @@ func _draw_enemy_bar(rect: Rect2, battle: RefCounted, index: int, health: int) -
 	var bar := Rect2(rect.position.x, rect.end.y, rect.size.x, 4)
 	draw_rect(bar, ui.color("hp_background"))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(health) / int(battle.enemies[index].hp), 0.0, 1.0), bar.size.y)), ui.color("accent"))
+	if presentation_battle == null:
+		_draw_modifiers(battle, -1 - index, rect)
+
+func _draw_modifiers(battle: RefCounted, actor: int, rect: Rect2) -> void:
+	var summary: String = battle.modifiers.summary(actor, ui.catalog)
+	if summary.is_empty():
+		return
+	var at := rect.position + Vector2(0, 9)
+	var font := ui.typeface()
+	draw_string_outline(font, at, summary, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, 3, ui.color("feedback_outline"))
+	draw_string(font, at, summary, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, ui.color("text"))
 
 
 func _draw_combat_effect(centers: Dictionary) -> void:

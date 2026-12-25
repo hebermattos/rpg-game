@@ -155,6 +155,24 @@ def party_errors(manifest):
         for skill in job["skills"]:
             if "combat" in skill and skill["combat"]["attribute"] not in attributes:
                 errors.append(f"Party: skill '{skill['id']}' has unknown combat attribute")
+            combat = skill.get("combat", {})
+            if combat.get("kind") in ("buff", "debuff") and not combat.get("effects"):
+                errors.append("Party: modifier skill requires effects")
+            for effect in combat.get("effects", []):
+                kind, target = effect["type"], effect["target"]
+                if kind in ("buff", "debuff"):
+                    if not {"stat", "percent", "rounds"} <= effect.keys() or {"attribute", "bonus", "hits", "multiplier"} & effect.keys():
+                        errors.append("Party: modifier requires stat, percent and rounds only")
+                    if (kind == "buff" and target not in ("self", "all_allies")) or (kind == "debuff" and target not in ("enemy", "all_enemies")):
+                        errors.append("Party: incompatible modifier target")
+                else:
+                    if effect.get("attribute") not in attributes or "bonus" not in effect:
+                        errors.append("Party: missing or unknown effect attribute/bonus")
+                    if {"stat", "percent", "rounds"} & effect.keys():
+                        errors.append("Party: unexpected modifier fields")
+                    if ((kind in ("damage", "true_damage")) != (target == "enemy") or
+                            (kind == "revive") != (target == "defeated_ally") or target == "all_enemies"):
+                        errors.append("Party: incompatible effect target")
         skill_ids = [skill["id"] for skill in job["skills"]]
         if len(skill_ids) != len(set(skill_ids)):
             errors.append(f"Party: class '{key}' has duplicate skills")

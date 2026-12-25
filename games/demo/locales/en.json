@@ -120,5 +120,16 @@
   "skill_locked": "Locked",
   "enemy_group_appears": "{0} enemies appear!",
   "dialogue_continue": "Continue",
-  "explore_action": "Action"
+  "explore_action": "Action",
+  "skill_target_all_enemies": "all living enemies",
+  "skill_effect_buff": "Buff {0}: {1} +{2}% for {3} rounds.",
+  "skill_effect_debuff": "Debuff {0}: {1} -{2}% for {3} rounds.",
+  "modifier_stat_attack": "Attack damage",
+  "modifier_stat_defense": "Damage resistance",
+  "modifier_stat_healing": "Healing power",
+  "modifier_short_attack": "ATK",
+  "modifier_short_defense": "DEF",
+  "modifier_short_healing": "HEAL",
+  "modifier_short": "{0}{1}{2}",
+  "modifier_applied": " {0}: {1} {2}{3}% ({4} rounds)."
 }

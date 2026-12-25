@@ -20,6 +20,9 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 		var battle = state.battle
 		var turn_label := Label.new()
 		turn_label.text = ui.text("turn", [state.members[battle.turn].class_name])
+		var conditions: String = battle.modifiers.summary(battle.turn, ui.catalog)
+		if not conditions.is_empty():
+			turn_label.tooltip_text = conditions
 		ui.place(turn_label, "turn")
 		turn_label.add_theme_font_size_override("font_size", ui.font("turn"))
 		add_child(turn_label)
@@ -33,6 +36,7 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 				var foe: Dictionary = battle.enemies[i]
 				selector.add_item("#%d %s (%s)" % [i + 1, foe.name, ui.text("member_level", [foe.get("level", 1)])], i)
 				selector.set_item_disabled(i, battle.enemy_health[i] <= 0)
+				selector.get_popup().set_item_tooltip(i, battle.modifiers.summary(-1 - i, ui.catalog))
 			selector.select(battle.selected_enemy)
 			selector.item_selected.connect(func(i: int) -> void: combat.call("target:%d" % i))
 			add_child(selector)

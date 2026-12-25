@@ -41,6 +41,13 @@
           "target": "enemy",
           "hits": 2,
           "multiplier": 0.65
+        },
+        {
+          "type": "buff",
+          "target": "self",
+          "stat": "attack",
+          "percent": 20,
+          "rounds": 3
         }
       ]
     }
@@ -118,19 +125,18 @@
     "name": "War Cry",
     "required_level": 35,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "vitality",
       "bonus": 34,
       "uses": 20,
       "mp_cost": 33,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "vitality",
-          "bonus": 34,
-          "target": "self",
-          "hits": 1,
-          "multiplier": 0.8
+          "type": "buff",
+          "target": "all_allies",
+          "stat": "attack",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }

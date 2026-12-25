@@ -73,6 +73,13 @@
           "target": "enemy",
           "hits": 1,
           "multiplier": 1
+        },
+        {
+          "type": "debuff",
+          "target": "enemy",
+          "stat": "defense",
+          "percent": 20,
+          "rounds": 3
         }
       ]
     }
@@ -126,19 +133,18 @@
     "name": "Eagle Guard",
     "required_level": 30,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "agility",
       "bonus": 30,
       "uses": 20,
       "mp_cost": 26,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "agility",
-          "bonus": 30,
+          "type": "buff",
           "target": "self",
-          "hits": 1,
-          "multiplier": 0.8
+          "stat": "attack",
+          "percent": 30,
+          "rounds": 3
         }
       ]
     }

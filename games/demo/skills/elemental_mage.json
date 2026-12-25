@@ -20,7 +20,22 @@
       "attribute": "magic",
       "bonus": 10,
       "uses": 20,
-      "mp_cost": 5
+      "mp_cost": 5,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "magic",
+          "bonus": 10,
+          "target": "enemy"
+        },
+        {
+          "type": "debuff",
+          "target": "enemy",
+          "stat": "attack",
+          "percent": 20,
+          "rounds": 3
+        }
+      ]
     }
   },
   {
@@ -128,19 +143,18 @@
     "name": "Ice Ward",
     "required_level": 35,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "magic",
       "bonus": 34,
       "uses": 20,
       "mp_cost": 33,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "magic",
-          "bonus": 34,
+          "type": "buff",
           "target": "all_allies",
-          "hits": 1,
-          "multiplier": 0.65
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }

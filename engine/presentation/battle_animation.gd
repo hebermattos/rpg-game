@@ -30,6 +30,11 @@ func start_group(player_hp: Array[int], initial_enemy_health: Array[int], events
 				phases.append({"clip": impact, "actor": event.target, "hp": event.hp, "source": event.actor, "target": event.target, "effect": effect, "stage": "impact"})
 				if event.hp == 0 and event.kind == "attack":
 					phases.append({"clip": "defeat", "actor": event.target})
+			"modifier":
+				var effect: Dictionary = motion.effect_for(event)
+				var launch := "cast" if motion.duration("cast") > 0.0 else "attack"
+				phases.append({"clip": launch, "actor": event.actor, "source": event.actor, "target": event.target, "effect": effect, "stage": "launch"})
+				phases.append({"clip": "heal", "actor": event.target, "source": event.actor, "target": event.target, "effect": effect, "stage": "impact"})
 			"defend":
 				phases.append({"clip": "defend", "actor": event.actor})
 	_enter_phase()

@@ -16,19 +16,18 @@
     "name": "Blessed Guard",
     "required_level": 5,
     "combat": {
-      "kind": "heal",
+      "kind": "buff",
       "attribute": "spirit",
       "bonus": 10,
       "uses": 20,
       "mp_cost": 5,
       "effects": [
         {
-          "type": "shield",
-          "attribute": "spirit",
-          "bonus": 10,
+          "type": "buff",
           "target": "self",
-          "hits": 1,
-          "multiplier": 1
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }
@@ -163,6 +162,13 @@
           "target": "all_allies",
           "hits": 1,
           "multiplier": 1
+        },
+        {
+          "type": "buff",
+          "target": "all_allies",
+          "stat": "defense",
+          "percent": 25,
+          "rounds": 3
         }
       ]
     }
