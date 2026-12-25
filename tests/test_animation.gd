@@ -28,7 +28,7 @@ func _run() -> void:
 	var visuals: Dictionary = config.visuals
 	var motion := Motion.new()
 	motion.setup(visuals)
-	check(is_equal_approx(motion.duration("walk"), 0.16), "Configured walk duration")
+	check(is_equal_approx(motion.duration("walk"), float(visuals.animation.clips.walk.duration_ms) / 1000.0), "Configured walk duration")
 	for base: String in visuals.hero_sprites.values():
 		var frame: String = motion.walk_sprite(base, 0.0)
 		check(frame != base and visuals.sprites[frame] != visuals.sprites[base], "Distinct step frame for " + base)
@@ -69,9 +69,9 @@ func _run() -> void:
 	var initial: Vector2i = view.state.player
 	view._move(Vector2i.RIGHT)
 	check(view.state.player == initial + Vector2i.RIGHT and view._walk_position() == Vector2(initial), "Walk updates state immediately, sprite interpolates")
-	view._process(0.08)
+	view._process(motion.duration("walk") * 0.5)
 	check(is_equal_approx(view._walk_position().x, initial.x + 0.5), "Walk midpoint")
-	view._process(0.08)
+	view._process(motion.duration("walk") * 0.5)
 	check(view._walk_position() == Vector2(view.state.player) and not view.is_processing(), "Walk finishes at tile and stops redraw processing")
 	view.state._start_battle("mire_slime")
 	view._refresh()
