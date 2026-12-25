@@ -5,12 +5,16 @@ const WorldView = preload("res://engine/world/world_view.gd")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const PartyView = preload("res://engine/party/party_view.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
+const TitleView = preload("res://engine/presentation/title_view.gd")
+const SaveStore = preload("res://engine/adventure/save_store.gd")
 const ManifestLoader = preload("res://engine/content/manifest_loader.gd")
 
 @export_file("*.json") var manifest_path: String
 var game_data: Dictionary
 var party: Array[Dictionary] = []
 var party_view: Control
+var title_view: Control
+var save_path: String
 var active_view: Control
 var ui := UiSettings.new()
 var atlas := PixelAtlas.new()
@@ -106,33 +110,88 @@ func _ready() -> void:
 	atlas.setup(game_data.modules.get("adventure", {}).get("visuals", {}))
 	ui = UiSettings.new(game_data.modules.get("presentation", {}))
 	%Status.text = ui.text("foundation_ready", [game_data.title])
-	if game_data.modules.has("party"):
-		%Status.hide()
-		var view := PartyView.new()
-		party_view = view
-		_mount(view)
-		view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui, atlas)
-		view.confirmed.connect(_party_confirmed)
-		_apply_lifecycle()
+	if game_data.modules.has("adventure"):
+		save_path = SaveStore.path_for(game_data.id)
+		_open_title()
+	elif game_data.modules.has("party"):
+		_new_game()
 	else:
 		_open_world()
 	print("Loaded game package: ", game_data.id)
+
+func _clear_active() -> void:
+	if is_instance_valid(active_view):
+		active_view.hide()
+		remove_child(active_view)
+		active_view.queue_free()
+	active_view = null
+	title_view = null
+	party_view = null
+
+func _open_title() -> void:
+	_clear_active()
+	%Status.hide()
+	var art: Texture2D
+	var art_path: String = game_data.modules.get("presentation", {}).get("title_background", "")
+	if not art_path.is_empty():
+		art = load(manifest_path.get_base_dir().path_join(art_path))
+	var view := TitleView.new()
+	title_view = view
+	_mount(view)
+	view.setup(game_data.title, ui, art, FileAccess.file_exists(save_path))
+	view.new_game.connect(_new_game)
+	view.load_game.connect(_load_game)
+	_apply_lifecycle()
+
+func _new_game() -> void:
+	if app_backgrounded or focus_lost:
+		return
+	_clear_active()
+	party.clear()
+	%Status.hide()
+	var view := PartyView.new()
+	party_view = view
+	_mount(view)
+	view.setup(game_data.modules.party, game_data.title, game_data.modules.get("adventure", {}).get("visuals", {}), ui, atlas)
+	view.confirmed.connect(_party_confirmed)
+	_apply_lifecycle()
+
+func _load_game() -> void:
+	if app_backgrounded or focus_lost or not is_instance_valid(title_view):
+		return
+	var result := SaveStore.read(save_path, game_data, ui.catalog)
+	if result.is_empty():
+		title_view.feedback.text = ui.text("load_failed")
+		return
+	party.assign(result.party)
+	_clear_active()
+	_open_world(result.state)
+
+func _save_game() -> void:
+	if app_backgrounded or focus_lost or not active_view is AdventureView:
+		return
+	var view := active_view as AdventureView
+	if not view.can_save():
+		return
+	var ok := SaveStore.write(save_path, game_data, view.state)
+	view.state.message = ui.text("save_success" if ok else "save_failed")
+	view._refresh()
 
 func _party_confirmed(members: Array[Dictionary]) -> void:
 	if app_backgrounded or focus_lost or party_view == null:
 		return
 	party = members
-	party_view.hide()
-	party_view.queue_free()
-	party_view = null
+	_clear_active()
 	_open_world()
 
-func _open_world() -> void:
+func _open_world(restored_state: RefCounted = null) -> void:
 	if game_data.modules.has("adventure"):
 		%Status.hide()
 		var adventure := AdventureView.new()
 		_mount(adventure)
-		adventure.setup(game_data.modules.adventure, party, ui, atlas)
+		adventure.save_requested.connect(_save_game)
+		adventure.title_requested.connect(_open_title)
+		adventure.setup(game_data.modules.adventure, party, ui, atlas, restored_state)
 		_apply_lifecycle()
 	elif game_data.modules.has("world"):
 		%Status.hide()

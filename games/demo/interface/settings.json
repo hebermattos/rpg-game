@@ -21,5 +21,6 @@
     "tile_size": 40,
     "button_radius": 5,
     "button_border": 1
-  }
+  },
+  "title_background": "visuals/title.webp"
 }

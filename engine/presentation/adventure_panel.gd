@@ -6,10 +6,12 @@ const ItemDetails = preload("res://engine/presentation/item_details.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
 
-func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable()) -> void:
+func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable()) -> void:
 	ui = settings
 	if state.game_over:
 		_button(ui.text("restart_adventure"), ui.rect("restart").position, ui.rect("restart").size, restart)
+		if title_action.is_valid():
+			_button(ui.text("return_title"), ui.rect("defeat_title").position, ui.rect("defeat_title").size, title_action)
 	elif state.battle != null:
 		var battle = state.battle
 		var turn_label := Label.new()

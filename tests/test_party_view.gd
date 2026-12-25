@@ -9,6 +9,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var main := Main.instantiate()
 	root.add_child(main)
+	main.title_view.start_button.pressed.emit()
 	var view: Control = main.party_view
 	if view == null or view.selectors.size() != 4:
 		printerr("Expected four party selectors")

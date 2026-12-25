@@ -51,6 +51,7 @@ func _run() -> void:
 	check(Catalog.new().text("enemy_hit", ["{2}", "{0}", 5]) == " {2} hits {0} for 5.", "Template substitutes arguments exactly once")
 	var main := Main.instantiate()
 	root.add_child(main)
+	main.title_view.start_button.pressed.emit()
 	if main.party_view == null:
 		check(false, "Demo launches")
 		quit(1)

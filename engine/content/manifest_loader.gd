@@ -32,6 +32,9 @@ static func load_manifest(path: String) -> Dictionary:
 		data["modules"] = bundled_schema.properties.modules.default.duplicate(true)
 	if data.modules.has("presentation"):
 		var presentation_errors := UiSettings.validate(data.modules.presentation)
+		var art: String = data.modules.presentation.get("title_background", "")
+		if not art.is_empty() and not ResourceLoader.exists(path.get_base_dir().path_join(art), "Texture2D"):
+			presentation_errors.append("Presentation: missing title background '%s'" % art)
 		if not presentation_errors.is_empty():
 			return {"ok": false, "data": {}, "errors": presentation_errors}
 	if data.modules.has("world"):

@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk around the outskirts to trigger random battles.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by a small village, a clinic, the outskirts and a test battle. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk around the outskirts to trigger random battles.
 
 ## Requirements
 
@@ -32,6 +32,7 @@ godot --headless --path . --script tests/test_world.gd
 godot --headless --path . --script tests/test_world_view.gd
 godot --headless --path . --script tests/test_party.gd
 godot --headless --path . --script tests/test_party_view.gd
+godot --headless --path . --script tests/test_save_game.gd
 godot --headless --path . --script tests/test_adventure.gd
 godot --headless --path . --script tests/test_adventure_view.gd
 godot --headless --path . --script tests/test_random_encounters.gd
@@ -99,7 +100,7 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. There is no save/load yet.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter. Each D/H/M tile requires a corresponding event and portals must target a walkable floor or spawn tile. The three demo maps are Willowbrook Village, Village Clinic, and Willowbrook Outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The village and clinic have no random encounter table. Defeat allows restarting the adventure. The starter enemy and values are provisional; equipment and most named skills remain definitions only. Use Save during exploration to persist the current adventure and Title to return to the start screen.
 
 ### Original pixel-art themes
 
@@ -113,7 +114,7 @@ The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearan
 
 ### Lifecycle and reliability
 
-The bootstrap pauses its scene tree on application backgrounding or focus loss, resumes only when both conditions clear, and cancels held movement. Party, combat, encounter and healing state are preserved in memory during suspension; process termination does not restore progress. Invalid packages show scrollable configuration errors instead of opening the game. The full integration test starts from party creation, exercises pause/focus transitions, camera bounds, touch repeat, random combat and paid clinic treatment, without changing gameplay content.
+The bootstrap pauses its scene tree on application backgrounding or focus loss, resumes only when both conditions clear, and cancels held movement. Party, combat, encounter and healing state are preserved in memory during suspension; process termination preserves the last explicitly saved progress, which can be restored using Load game. Invalid packages show scrollable configuration errors instead of opening the game. The full integration test starts from party creation, exercises pause/focus transitions, camera bounds, touch repeat, random combat and paid clinic treatment, without changing gameplay content.
 
 ### Reusable presentation and localization
 
@@ -203,3 +204,23 @@ version. The debug export and local editor run display a small version label
 in the bottom-right corner throughout the game. Release exports do not
 create this label. The Android integer `version/code` is managed separately
 and must increase when publishing a new release.
+
+### Title screen and saved games
+
+Adventure packages start at a title screen. New game opens party selection; Load game
+is enabled when a local save exists. The optional presentation setting
+`title_background` is a package-relative PNG, WebP or JPEG file; without artwork the
+theme background is used. The title and menu positions come from presentation settings.
+
+During normal exploration, **Save** replaces a single local save slot scoped to the
+package ID (`user://save_<game-id>.json`). The snapshot includes party class selections,
+formation, attributes, HP/MP, levels, XP, equipment, inventory, gold, map and grid cell,
+defeated fixed encounters and random encounter/reward RNG state. New game does not
+delete a previous save. Returning to the title requires confirmation. Loading an
+invalid or incompatible save reports an error and keeps the title screen available.
+Saving during combat, animations, shops, healing, defeat or equipment management
+is blocked. The slot is local to the installation: no cloud sync or autosave.
+
+The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork
+generated for this project using OpenAI ImageGen, encoded to a 960×540 WebP for mobile
+distribution. It contains no third-party game assets or logos.

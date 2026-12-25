@@ -1,0 +1,182 @@
+extends RefCounted
+## Versioned, package-scoped local saves. Only exploration state is persisted.
+
+const Reader = preload("res://engine/content/package_reader.gd")
+const Roster = preload("res://engine/party/party_roster.gd")
+const State = preload("res://engine/adventure/adventure_state.gd")
+const Progression = preload("res://engine/party/progression.gd")
+const VERSION = 1
+
+static func path_for(game_id: String) -> String:
+	return "user://save_%s.json" % game_id
+
+static func snapshot(game_id: String, state: State) -> Dictionary:
+	var heroes: Array = []
+	for member: Dictionary in state.members:
+		var hero := {}
+		for key: String in ["class_id", "row", "level", "xp", "attributes", "equipment", "hp", "mp"]:
+			if member.has(key):
+				hero[key] = member[key]
+		hero.attributes = member.attributes.duplicate()
+		for attribute: String in hero.attributes:
+			hero.attributes[attribute] = int(hero.attributes[attribute])
+		heroes.append(hero)
+	return {
+		"version": VERSION, "game_id": game_id, "map_id": state.map_id,
+		"position": [state.player.x, state.player.y], "gold": state.gold,
+		"members": heroes, "inventory": state.equipment.inventory,
+		"defeated": state.defeated.keys(),
+		"safe_steps": state.random_encounters.safe_steps_remaining,
+		"encounter_rng": str(state.random_encounters.rng.state),
+		"reward_rng": str(state.reward_rng.state)
+	}.duplicate(true)
+
+static func write(path: String, game: Dictionary, state: State) -> bool:
+	if not state.can_manage_equipment():
+		return false
+	var data := snapshot(game.id, state)
+	# Validate before replacing the previous save, including references.
+	if restore(data, game).is_empty():
+		return false
+	var encoded := JSON.stringify(data)
+	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:
+		return false
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(encoded)
+	file.flush()
+	var error := file.get_error()
+	file.close()
+	if error != OK:
+		DirAccess.remove_absolute(temp)
+		return false
+	error = DirAccess.rename_absolute(temp, path)
+	if error != OK:
+		DirAccess.remove_absolute(temp)
+	return error == OK
+
+static func read(path: String, game: Dictionary, localization: RefCounted = null) -> Dictionary:
+	var result := Reader.read_json(path)
+	if not result.ok:
+		return {}
+	return restore(result.data, game, localization)
+
+static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
+	if not (value is int or value is float):
+		return false
+	return is_finite(float(value)) and value >= minimum and value <= maximum and value == floor(value)
+
+static func _rng_value(value: Variant) -> bool:
+	return value is String and value.is_valid_int() and str(value.to_int()) == value
+
+static func restore(data: Variant, game: Dictionary, localization: RefCounted = null) -> Dictionary:
+	if not data is Dictionary or data.get("version") != VERSION or data.get("game_id") != game.id:
+		return {}
+	var party_config: Dictionary = game.modules.party
+	var config: Dictionary = game.modules.adventure
+	var heroes: Variant = data.get("members")
+	if not heroes is Array or heroes.size() != int(party_config.size):
+		return {}
+	var roster := Roster.new()
+	roster.setup(party_config)
+	var seen := {}
+	for i in heroes.size():
+		var hero: Variant = heroes[i]
+		if not hero is Dictionary or not hero.get("class_id") is String:
+			return {}
+		var id: String = hero.class_id
+		if not roster.classes_by_id.has(id) or (not party_config.allow_duplicates and seen.has(id)):
+			return {}
+		seen[id] = true
+		roster.choices[i] = id
+	var party := roster.snapshot()
+	var state := State.new()
+	state.setup(config, party, -1, localization)
+	var map_id: Variant = data.get("map_id")
+	var position: Variant = data.get("position")
+	if not map_id is String or not state.maps.has(map_id) or not position is Array or position.size() != 2:
+		return {}
+	if not _integer(position[0], 0, 100000) or not _integer(position[1], 0, 100000):
+		return {}
+	var cell := Vector2i(int(position[0]), int(position[1]))
+	var map: Dictionary = state.maps[map_id]
+	if State.tile_in(map.rows, cell) not in [".", "P", "M"]:
+		return {}
+	var defeated: Variant = data.get("defeated")
+	if not defeated is Array:
+		return {}
+	var valid_encounters := {}
+	for definition: Dictionary in config.maps:
+		for event: Dictionary in definition.get("encounters", []):
+			valid_encounters["%s:%d:%d" % [definition.id, int(event.x), int(event.y)]] = true
+	for key: Variant in defeated:
+		if not key is String or not valid_encounters.has(key) or state.defeated.has(key):
+			return {}
+		state.defeated[key] = true
+	if State.tile_in(map.rows, cell) == "M" and not state.defeated.has("%s:%d:%d" % [map_id, cell.x, cell.y]):
+		return {}
+	var inventory: Variant = data.get("inventory")
+	if not inventory is Dictionary or not _integer(data.get("gold"), 0, 9007199254740991):
+		return {}
+	for id: String in inventory:
+		if not _integer(inventory[id], 1, state.equipment.MAX_QUANTITY) or not state.equipment.add(id, int(inventory[id])):
+			return {}
+	var front_count := 0
+	var living := 0
+	var progression: Dictionary = config.get("progression", {})
+	var max_level := int(progression.get("max_level", 1))
+	for i in heroes.size():
+		var hero: Dictionary = heroes[i]
+		var member: Dictionary = state.members[i]
+		if hero.get("row") not in ["front", "back"] or not _integer(hero.get("level"), 1, max_level):
+			return {}
+		var level := int(hero.level)
+		var min_xp := Progression.threshold(level, progression) if not progression.is_empty() else 0
+		var max_xp := Progression.threshold(level + 1, progression) - 1 if level < max_level else min_xp
+		if not _integer(hero.get("xp"), min_xp, max_xp):
+			return {}
+		var attributes: Variant = hero.get("attributes")
+		if not attributes is Dictionary or attributes.size() != member.attributes.size():
+			return {}
+		for attr: Dictionary in party_config.attributes:
+			if not _integer(attributes.get(attr.id), int(attr.minimum), int(attr.maximum)):
+				return {}
+			member.attributes[attr.id] = int(attributes[attr.id])
+		member.row = hero.row
+		front_count += int(hero.row == "front")
+		member.level = level
+		member.xp = int(hero.xp)
+		var equipped: Variant = hero.get("equipment")
+		if not equipped is Dictionary:
+			return {}
+		member.equipment = {}
+		for slot: String in equipped:
+			if not equipped[slot] is String or not state.equipment.can_equip(member, slot, equipped[slot]):
+				return {}
+			member.equipment[slot] = equipped[slot]
+		member.max_hp = maxi(1, int(state.equipment.effective_attributes(member)[config.vitality_attribute]) * int(config.hp_per_vitality))
+		if not _integer(hero.get("hp"), 0, int(member.max_hp)):
+			return {}
+		member.hp = int(hero.hp)
+		living += int(member.hp > 0)
+		if config.has("mana"):
+			member.max_mp = state._mana_max(member)
+			if not _integer(hero.get("mp"), 0, int(member.max_mp)):
+				return {}
+			member.mp = int(hero.mp)
+	if front_count != int(party_config.front_row_size) or living == 0:
+		return {}
+	if not _integer(data.get("safe_steps"), 0, int(map.get("random_encounters", {}).get("safe_steps", 0))):
+		return {}
+	if not _rng_value(data.get("encounter_rng")) or not _rng_value(data.get("reward_rng")):
+		return {}
+	state.map_id = map_id
+	state.player = cell
+	state.gold = int(data.gold)
+	state.random_encounters.safe_steps_remaining = int(data.safe_steps)
+	state.random_encounters.rng.state = data.encounter_rng.to_int()
+	state.reward_rng.state = data.reward_rng.to_int()
+	state.message = state.catalog.text("save_loaded")
+	return {"state": state, "party": party}

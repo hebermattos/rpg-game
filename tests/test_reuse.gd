@@ -44,6 +44,7 @@ func _run() -> void:
 	var main := Main.instantiate()
 	main.manifest_path = "res://tests/fixtures/reuse.json"
 	root.add_child(main)
+	main.title_view.start_button.pressed.emit()
 	check(main.party_view != null and main.party_view.selectors.size() == 2, "Unrelated package starts with two heroes")
 	var begin: Button
 	for child in main.party_view.get_children():

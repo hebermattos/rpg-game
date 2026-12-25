@@ -55,5 +55,15 @@
   "equipment_prices": "Buy: {0} G | Sell: {1} G",
   "equipment_current": "Equipped: {0}",
   "equipment_candidate": "Available: {0}",
-  "equipment_difference": "{0}: {1} -> {2} ({3})"
+  "equipment_difference": "{0}: {1} -> {2} ({3})",
+  "new_game": "New game",
+  "load_game": "Load game",
+  "save_game": "Save",
+  "return_title": "Title",
+  "save_success": "Game saved.",
+  "save_failed": "Could not save the game. Previous save preserved.",
+  "save_loaded": "Game loaded.",
+  "load_failed": "The save is damaged or incompatible.",
+  "title_confirm": "Return to the title screen? Unsaved progress will be lost.",
+  "equipment_menu": "Equipment"
 }

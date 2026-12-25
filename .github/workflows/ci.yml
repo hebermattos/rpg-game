@@ -49,6 +49,7 @@ jobs:
             tests/test_party_view.gd \
             tests/test_adventure.gd \
             tests/test_adventure_view.gd \
+            tests/test_save_game.gd \
             tests/test_random_encounters.gd \
             tests/test_pixel_atlas.gd \
             tests/test_animation.gd \

@@ -23,6 +23,7 @@ func _run() -> void:
 	release_branch.free()
 	var main := Main.instantiate()
 	root.add_child(main)
+	main.title_view.start_button.pressed.emit()
 	var version_label := main.get_node_or_null("DebugVersion") as Label
 	check(version_label != null, "Debug build shows the version label")
 	if version_label != null:

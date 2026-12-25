@@ -55,5 +55,15 @@
   "equipment_prices": "Compra: {0} G | Venda: {1} G",
   "equipment_current": "Equipado: {0}",
   "equipment_candidate": "Disponível: {0}",
-  "equipment_difference": "{0}: {1} -> {2} ({3})"
+  "equipment_difference": "{0}: {1} -> {2} ({3})",
+  "new_game": "Novo jogo",
+  "load_game": "Carregar jogo",
+  "save_game": "Salvar",
+  "return_title": "Menu",
+  "save_success": "Jogo salvo.",
+  "save_failed": "Não foi possível salvar. O progresso salvo anteriormente foi preservado.",
+  "save_loaded": "Jogo carregado.",
+  "load_failed": "O jogo salvo está danificado ou incompatível.",
+  "title_confirm": "Voltar à tela inicial? O progresso não salvo será perdido.",
+  "equipment_menu": "Equipamentos"
 }

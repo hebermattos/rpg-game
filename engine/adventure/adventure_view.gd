@@ -1,6 +1,9 @@
 extends Control
 ## Touch-friendly presentation for the map, healer and turn-based encounter.
 
+signal save_requested
+signal title_requested
+
 const Progression = preload("res://engine/party/progression.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const MapRenderer = preload("res://engine/presentation/map_renderer.gd")
@@ -38,9 +41,10 @@ var roster: Label
 var controls: Control
 var panel: Control
 var equipment_member := -1
+var title_dialog: ConfirmationDialog
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
 
-func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null) -> void:
+func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = null, shared_atlas: PixelAtlas = null, restored_state: RefCounted = null) -> void:
 	if settings != null:
 		ui = settings
 	ui.apply_theme(self)
@@ -48,7 +52,10 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	initial_config.erase("visuals")
 	initial_config = initial_config.duplicate(true)
 	initial_party = party.duplicate(true)
-	state.setup(config, party, -1, ui.catalog)
+	if restored_state == null:
+		state.setup(config, party, -1, ui.catalog)
+	else:
+		state = restored_state
 	if shared_atlas != null:
 		atlas = shared_atlas
 	else:
@@ -83,8 +90,11 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	_direction_button("←", "left", Vector2i.LEFT)
 	_direction_button("↓", "down", Vector2i.DOWN)
 	_direction_button("→", "right", Vector2i.RIGHT)
-	var equipment_button := _button(controls, "Equipment", ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, _open_equipment)
-	equipment_button.position = ui.rect("roster").end - Vector2(equipment_button.size.x, 0)
+	_button(controls, ui.text("equipment_menu"), ui.rect("equipment_menu").position, ui.rect("equipment_menu").size, _open_equipment)
+	if not save_requested.get_connections().is_empty():
+		_button(controls, ui.text("save_game"), ui.rect("save_game").position, ui.rect("save_game").size, _request_save)
+	if not title_requested.get_connections().is_empty():
+		_button(controls, ui.text("return_title"), ui.rect("return_title").position, ui.rect("return_title").size, _request_title)
 	fade_overlay = ColorRect.new()
 	fade_overlay.color = ui.color("fade")
 	fade_overlay.color.a = 0
@@ -211,7 +221,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
-	if suspended or presentation_battle != null or equipment_member >= 0:
+	if suspended or presentation_battle != null or equipment_member >= 0 or is_instance_valid(title_dialog):
 		return
 	facing = direction
 	var old_map := state.map_id
@@ -334,7 +344,7 @@ func _refresh() -> void:
 			header.text = ui.text("battle_header", [state.battle.enemy.name, state.battle.enemy_hp, int(state.battle.enemy.hp)])
 		elif (not state.healer.is_empty() or not state.shop.is_empty()):
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
-		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action)
+		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable())
 	_update_transition()
 	_redraw_map()
 	_redraw_battle()
@@ -414,3 +424,28 @@ func _equipment_action(action: String, slot: String, id: String) -> void:
 		"equip": state.equip_inventory(equipment_member, slot, id)
 		"unequip": state.unequip_inventory(equipment_member, slot)
 	_refresh()
+
+func can_save() -> bool:
+	return not suspended and presentation_battle == null and equipment_member < 0 and not is_instance_valid(title_dialog) and state.can_manage_equipment()
+
+func _request_save() -> void:
+	if can_save():
+		_stop_repeat()
+		save_requested.emit()
+
+func _request_title() -> void:
+	if suspended or presentation_battle != null or (not state.game_over and not can_save()) or is_instance_valid(title_dialog):
+		return
+	_stop_repeat()
+	var dialog := ConfirmationDialog.new()
+	title_dialog = dialog
+	dialog.dialog_text = ui.text("title_confirm")
+	dialog.ok_button_text = ui.text("return_title")
+	dialog.confirmed.connect(func():
+		if not suspended:
+			title_requested.emit()
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered()
