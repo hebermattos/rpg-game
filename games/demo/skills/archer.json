@@ -17,10 +17,20 @@
     "required_level": 5,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 10,
       "uses": 20,
-      "mp_cost": 5
+      "mp_cost": 5,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "agility",
+          "bonus": 10,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 0.8
+        }
+      ]
     }
   },
   {
@@ -29,10 +39,20 @@
     "required_level": 10,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 14,
       "uses": 20,
-      "mp_cost": 8
+      "mp_cost": 8,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "agility",
+          "bonus": 14,
+          "target": "enemy",
+          "hits": 2,
+          "multiplier": 0.65
+        }
+      ]
     }
   },
   {
@@ -41,10 +61,20 @@
     "required_level": 15,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 18,
       "uses": 20,
-      "mp_cost": 11
+      "mp_cost": 11,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "agility",
+          "bonus": 18,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 1
+        }
+      ]
     }
   },
   {
@@ -53,10 +83,20 @@
     "required_level": 20,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 22,
       "uses": 20,
-      "mp_cost": 15
+      "mp_cost": 15,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "agility",
+          "bonus": 22,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 0.85
+        }
+      ]
     }
   },
   {
@@ -65,22 +105,42 @@
     "required_level": 25,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 26,
       "uses": 20,
-      "mp_cost": 20
+      "mp_cost": 20,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "agility",
+          "bonus": 26,
+          "target": "enemy",
+          "hits": 3,
+          "multiplier": 0.5
+        }
+      ]
     }
   },
   {
     "id": "archer_skill_7",
-    "name": "Eagle Shot",
+    "name": "Eagle Guard",
     "required_level": 30,
     "combat": {
-      "kind": "damage",
-      "attribute": "strength",
+      "kind": "heal",
+      "attribute": "agility",
       "bonus": 30,
       "uses": 20,
-      "mp_cost": 26
+      "mp_cost": 26,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "agility",
+          "bonus": 30,
+          "target": "self",
+          "hits": 1,
+          "multiplier": 0.8
+        }
+      ]
     }
   },
   {
@@ -89,10 +149,20 @@
     "required_level": 35,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 34,
       "uses": 20,
-      "mp_cost": 33
+      "mp_cost": 33,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "agility",
+          "bonus": 34,
+          "target": "enemy",
+          "hits": 4,
+          "multiplier": 0.45
+        }
+      ]
     }
   },
   {
@@ -101,10 +171,20 @@
     "required_level": 40,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 38,
       "uses": 20,
-      "mp_cost": 41
+      "mp_cost": 41,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "agility",
+          "bonus": 38,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 1.2
+        }
+      ]
     }
   },
   {
@@ -113,10 +193,20 @@
     "required_level": 50,
     "combat": {
       "kind": "damage",
-      "attribute": "strength",
+      "attribute": "agility",
       "bonus": 42,
       "uses": 20,
-      "mp_cost": 50
+      "mp_cost": 50,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "agility",
+          "bonus": 42,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 1.25
+        }
+      ]
     }
   }
 ]
