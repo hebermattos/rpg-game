@@ -4,10 +4,11 @@ extends Control
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const SkillDetails = preload("res://engine/presentation/skill_details.gd")
 const ItemDetails = preload("res://engine/presentation/item_details.gd")
+const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
 
-func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable()) -> void:
+func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable(), atlas: PixelAtlas = null) -> void:
 	ui = settings
 	if state.game_over:
 		_button(ui.text("restart_adventure"), ui.rect("restart").position, ui.rect("restart").size, restart)
@@ -44,6 +45,8 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
+	elif state.shop_pending:
+		_shop_greeting(state, shop_action, atlas)
 	elif not state.shop.is_empty():
 		var formation: Dictionary = state.config.get("formation", {})
 		var scroll := ScrollContainer.new()
@@ -121,6 +124,46 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			button.pressed.connect(heal.bind(slot))
 			list.add_child(button)
 		_button(ui.text("leave_clinic"), ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, close_healer)
+
+func _shop_greeting(state: AdventureState, action: Callable, atlas: PixelAtlas) -> void:
+	var scroll := ScrollContainer.new()
+	ui.place(scroll, "clinic_list")
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 12)
+	scroll.add_child(column)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	column.add_child(row)
+	if atlas != null:
+		var texture := atlas.texture(state.shop.get("sprite", ""))
+		if texture != null:
+			var portrait := TextureRect.new()
+			portrait.texture = texture
+			portrait.custom_minimum_size = Vector2(88, 88)
+			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			row.add_child(portrait)
+	var greeting := Label.new()
+	greeting.text = state.shop.get("greeting", ui.text("shop_greeting"))
+	greeting.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	greeting.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	greeting.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(greeting)
+	var choices := HBoxContainer.new()
+	choices.add_theme_constant_override("separation", 12)
+	column.add_child(choices)
+	for choice: String in ["accept", "decline"]:
+		var button := Button.new()
+		button.text = ui.text("shop_yes" if choice == "accept" else "shop_no")
+		button.custom_minimum_size.y = 44
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.style_button(button)
+		button.pressed.connect(action.bind(choice, ""))
+		choices.add_child(button)
 
 func _skill_label(skill: Dictionary, battle: RefCounted) -> String:
 	if skill.combat.has("mp_cost"):

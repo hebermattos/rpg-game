@@ -27,6 +27,8 @@
       "x": 3,
       "y": 2,
       "name": "Merchant Alden",
+      "sprite": "merchant",
+      "greeting": "Hello, travelers! Welcome. Would you like to buy something?",
       "stock": [
         "iron_sword",
         "iron_axe",

@@ -150,6 +150,24 @@ class ManifestSchemaTest(unittest.TestCase):
         table["pool"][1]["enemy"] = table["pool"][0]["enemy"]
         self.assertTrue(adventure_errors(demo))
 
+    def test_shop_npc_content(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        area = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "equipment_shop")
+        shop = area["shops"][0]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))
+        self.assertEqual([], presentation_errors(demo))
+        shop["sprite"] = "missing"
+        self.assertTrue(any("unknown shop sprite" in error for error in visual_errors(demo)))
+        shop["sprite"] = "../invalid"
+        self.assertFalse(self.validator.is_valid(demo))
+        shop.pop("sprite")
+        shop["greeting"] = "a" * 81
+        self.assertFalse(self.validator.is_valid(demo))
+        shop.pop("greeting")
+        demo["modules"]["presentation"]["content_locales"]["pt_br"].pop("shop.equipment_shop.3.2.greeting")
+        self.assertTrue(self.validator.is_valid(demo))
+
     def test_visual_assets(self):
         demo = read_package(ROOT / "games/demo/game.json")
         self.assertEqual([], visual_errors(demo))

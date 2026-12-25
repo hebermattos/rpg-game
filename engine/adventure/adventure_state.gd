@@ -17,6 +17,7 @@ var gold := 0
 var healer: Dictionary = {}
 var shop: Dictionary = {}
 var shop_member := -1
+var shop_pending := false
 var equipment = Equipment.new()
 var battle: RefCounted
 var encounter_key := ""
@@ -164,6 +165,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	healer.clear()
 	shop.clear()
 	shop_member = -1
+	shop_pending = false
 	var items: Array = []
 	for group: Array in config.get("equipment_catalogs", []):
 		items.append_array(group)
@@ -223,7 +225,8 @@ func move(direction: Vector2i) -> bool:
 				shop_member = -1
 				shop = event.duplicate(true)
 				shop.stock = ZoneRules.stock(equipment.catalog, zone_level(), config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
-				message = shop.name
+				shop_pending = true
+				message = ""
 				return true
 		return false
 	if symbol == "H":
@@ -334,14 +337,24 @@ func combat_action(command: String) -> bool:
 		battle = null
 	return true
 
+func answer_shop(accepted: bool) -> bool:
+	if not shop_pending or shop.is_empty() or game_over or battle != null or not healer.is_empty():
+		return false
+	if accepted:
+		shop_pending = false
+		message = ""
+	else:
+		close_shop()
+	return true
+
 func select_shop_member(index: int) -> bool:
-	if shop.is_empty() or index < 0 or index >= members.size():
+	if shop_pending or shop.is_empty() or index < 0 or index >= members.size():
 		return false
 	shop_member = index
 	return true
 
 func buy_equipment(id: String, slot: String = "") -> bool:
-	if game_over or battle != null or not healer.is_empty() or shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
+	if game_over or battle != null or not healer.is_empty() or shop_pending or shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
 		return false
 	var item: Dictionary = equipment.catalog[id]
 	if shop_member < 0 or shop_member >= members.size():
@@ -360,7 +373,7 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 	return true
 
 func sell_equipment(id: String) -> bool:
-	if game_over or battle != null or not healer.is_empty() or shop.is_empty() or not equipment.catalog.has(id):
+	if game_over or battle != null or not healer.is_empty() or shop_pending or shop.is_empty() or not equipment.catalog.has(id):
 		return false
 	var price := int(equipment.catalog[id].sell_price)
 	if price < 0 or gold > 9223372036854775807 - price or not equipment.remove(id):
@@ -372,6 +385,7 @@ func sell_equipment(id: String) -> bool:
 func close_shop() -> void:
 	shop.clear()
 	shop_member = -1
+	shop_pending = false
 	message = catalog.text("shop_left")
 
 func zone_level() -> int:

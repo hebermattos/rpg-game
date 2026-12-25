@@ -90,10 +90,10 @@ func _run() -> void:
 		printerr("Treatment did not return to exploration")
 		quit(1)
 		return
-	if not _check_equipment_details(view):
+	if not _check_shop_dialogue(view) or not _check_equipment_details(view):
 		quit(1)
 		return
-	print("15 adventure UI checks passed")
+	print("Merchant dialogue and adventure UI checks passed")
 	quit(0)
 
 func _find_button(node: Node, title: String, exact: bool = true) -> Button:
@@ -106,6 +106,41 @@ func _find_button(node: Node, title: String, exact: bool = true) -> Button:
 		if found != null:
 			return found
 	return null
+
+func _check_shop_dialogue(view: Control) -> bool:
+	var state = view.state
+	state.map_id = "equipment_shop"
+	state.player = Vector2i(3, 3)
+	view.map_canvas.invalidate()
+	view._refresh()
+	var gold: int = state.gold
+	state.equipment.add("shortbow")
+	var inventory: Dictionary = state.equipment.inventory.duplicate(true)
+	view._move(Vector2i.UP)
+	var yes := _find_button(view.panel, "Yes")
+	var no := _find_button(view.panel, "No")
+	if not state.shop_pending or yes == null or no == null or view.controls.visible or not _has_label(view.panel, "Hello, travelers! Welcome. Would you like to buy something?"):
+		printerr("Merchant must greet and offer Yes/No before presenting stock")
+		return false
+	if state.player != Vector2i(3, 3) or state.move(Vector2i.DOWN) or state.can_manage_equipment() or state.select_shop_member(0) or state.buy_equipment("iron_sword", "main_hand") or state.sell_equipment("shortbow"):
+		printerr("Pending dialogue must block movement, equipment and transactions")
+		return false
+	no.pressed.emit()
+	if not state.shop.is_empty() or state.shop_pending or not view.controls.visible or state.player != Vector2i(3, 3) or state.gold != gold or state.equipment.inventory != inventory:
+		printerr("Declining a shop must return to exploration without changes")
+		return false
+	view._move(Vector2i.UP)
+	yes = _find_button(view.panel, "Yes")
+	if not state.shop_pending or yes == null:
+		printerr("Returning to the merchant must reopen the greeting")
+		return false
+	yes.pressed.emit()
+	if state.shop_pending or state.shop.is_empty() or view.controls.visible or _find_button(view.panel, "Leave shop") == null or _find_button(view.panel, "Sell Shortbow - 50 G") == null:
+		printerr("Accepting must open existing buy/sell UI")
+		return false
+	_find_button(view.panel, "Leave shop").pressed.emit()
+	state.equipment.remove("shortbow")
+	return state.shop.is_empty() and not state.shop_pending and view.controls.visible
 
 func _check_equipment_details(view: Control) -> bool:
 	var state = view.state

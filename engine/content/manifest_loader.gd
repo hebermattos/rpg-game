@@ -59,6 +59,9 @@ static func load_manifest(path: String) -> Dictionary:
 				for portal: Dictionary in map.portals:
 					if portal.has("sprite") and not visual_data.sprites.has(portal.sprite):
 						adventure_errors.append("Visuals: unknown portal sprite '%s' in %s" % [portal.sprite, map.id])
+				for shop: Dictionary in map.get("shops", []):
+					if shop.has("sprite") and not visual_data.sprites.has(shop.sprite):
+						adventure_errors.append("Visuals: unknown shop sprite '%s' in %s" % [shop.sprite, map.id])
 				for symbol: String in map.get("terrain", {}):
 					for sprite: String in map.terrain[symbol].get("sprites", []):
 						if not visual_data.sprites.has(sprite):

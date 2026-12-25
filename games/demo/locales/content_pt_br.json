@@ -1,4 +1,6 @@
 {
+  "shop.equipment_shop.3.2.name": "Mercador Alden",
+  "shop.equipment_shop.3.2.greeting": "Olá, viajantes! Boas-vindas. Gostariam de comprar alguma coisa?",
   "class.warrior.name": "Guerreiro",
   "class.warrior.role": "Tanque físico",
   "skill.warrior.heavy_strike.name": "Golpe Pesado",

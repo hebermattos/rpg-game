@@ -66,6 +66,21 @@ func _run() -> void:
 		skills_button.pressed.emit()
 		check(world.character_page == "skills", "Localized skill action opens the character skills")
 	world._close_menu()
+	var original_map: String = world.state.map_id
+	var original_position: Vector2i = world.state.player
+	world.state.map_id = "equipment_shop"
+	world.state.player = Vector2i(3, 3)
+	world._move(Vector2i.UP)
+	check(world.state.shop_pending and world.header.text == "Mercador Alden" and world.state.shop.greeting.begins_with("Olá, viajantes!"), "Merchant name and dialogue are localized")
+	var decline := _button(world.panel, "Não")
+	check(decline != null and _button(world.panel, "Sim") != null, "Merchant choices localized")
+	if decline != null:
+		decline.pressed.emit()
+	else:
+		world.state.close_shop()
+	world.state.map_id = original_map
+	world.state.player = original_position
+	world._refresh()
 	check(SaveStore.write(main.save_path, main.game_data, world.state), "Portuguese save written")
 	var snapshot := SaveStore.snapshot(main.game_data.id, world.state)
 	check(snapshot.locale == "pt_br", "Save contains selected locale")

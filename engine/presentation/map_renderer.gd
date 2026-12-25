@@ -118,6 +118,9 @@ func _draw_terrain() -> void:
 	for event: Dictionary in state.current_map().portals:
 		if event.has("sprite"):
 			portal_sprites[Vector2i(int(event.x), int(event.y))] = event.sprite
+	var shop_sprites: Dictionary = {}
+	for event: Dictionary in state.current_map().get("shops", []):
+		shop_sprites[Vector2i(int(event.x), int(event.y))] = event.get("sprite", "")
 	var ground: Dictionary = {}
 	for entry: Dictionary in state.current_map().get("layers", {}).get("ground", []):
 		ground[Vector2i(int(entry.x), int(entry.y))] = entry.sprite
@@ -151,6 +154,8 @@ func _draw_terrain() -> void:
 					_draw_map_sprite(atlas.texture(portal_sprites.get(cell, tile_theme.portal)), tile)
 				elif symbol == "H":
 					_draw_map_sprite(atlas.texture(tile_theme.healer), tile)
+				elif symbol == "S":
+					_draw_shop_npc(tile, shop_sprites.get(cell, ""))
 				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
 					_draw_map_sprite(atlas.enemy(_encounter_appearance(cell)), tile)
 				continue
@@ -164,6 +169,8 @@ func _draw_terrain() -> void:
 				terrain.draw_rect(tile.grow(-step * 0.1), Color("#e4e9df"))
 				terrain.draw_rect(Rect2(pos + Vector2(step * 0.38, step * 0.20), Vector2(step * 0.18, step * 0.60)), Color("#bd5656"))
 				terrain.draw_rect(Rect2(pos + Vector2(step * 0.17, step * 0.41), Vector2(step * 0.60, step * 0.18)), Color("#bd5656"))
+			elif symbol == "S":
+				_draw_shop_npc(tile, shop_sprites.get(cell, ""))
 			elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
 				terrain.draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
 	_draw_layer(terrain, "objects")
@@ -199,3 +206,14 @@ func _draw_actor() -> void:
 
 func _draw_map_sprite(texture: Texture2D, destination: Rect2) -> void:
 	PixelDrawing.sprite(terrain, texture, destination)
+
+## Configured merchant artwork, or a visible neutral NPC when a pack has no sprite.
+func _draw_shop_npc(tile: Rect2, sprite: String) -> void:
+	var texture := atlas.texture(sprite)
+	if texture != null:
+		_draw_map_sprite(texture, tile)
+		return
+	var step := tile.size.x
+	var origin := tile.position
+	terrain.draw_rect(Rect2(origin + Vector2(0.26, 0.42) * step, Vector2(0.48, 0.43) * step), ui.color("accent"))
+	terrain.draw_circle(origin + Vector2(0.5, 0.30) * step, step * 0.19, ui.color("text"))

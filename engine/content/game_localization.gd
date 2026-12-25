@@ -24,6 +24,10 @@ static func fields_for(game: Dictionary) -> Dictionary:
 		_field(fields, "enemy." + enemy.id, enemy, "name")
 	for area: Dictionary in adventure.get("maps", []):
 		_field(fields, "map." + area.id, area, "name")
+		for shop: Dictionary in area.get("shops", []):
+			var prefix := "shop.%s.%d.%d" % [area.id, int(shop.x), int(shop.y)]
+			_field(fields, prefix, shop, "name")
+			_field(fields, prefix, shop, "greeting")
 	for group: Array in adventure.get("equipment_catalogs", []):
 		for item: Dictionary in group:
 			_field(fields, "item." + item.id, item, "name")

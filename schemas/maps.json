@@ -391,6 +391,15 @@
             },
             "automatic_stock": {
               "type": "boolean"
+            },
+            "greeting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sprite": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
             }
           }
         }

@@ -376,7 +376,7 @@ func _refresh() -> void:
 			header.text = ui.text("battle_header", [state.battle.enemy.name, state.battle.enemy_hp, int(state.battle.enemy.hp)])
 		elif (not state.healer.is_empty() or not state.shop.is_empty()):
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
-		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable())
+		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas)
 	_update_transition()
 	_redraw_battle()
 
@@ -429,7 +429,11 @@ func _draw_roster() -> void:
 
 
 func _shop_action(action: String, id: String) -> void:
+	if suspended:
+		return
 	match action:
+		"accept": state.answer_shop(true)
+		"decline": state.answer_shop(false)
 		"select_member": state.select_shop_member(int(id))
 		"buy":
 			var parts := id.split(":", false, 1)

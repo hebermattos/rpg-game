@@ -314,6 +314,9 @@ def visual_errors(manifest):
         for portal in area["portals"]:
             if "sprite" in portal and portal["sprite"] not in sprites:
                 errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
+        for shop in area.get("shops", []):
+            if "sprite" in shop and shop["sprite"] not in sprites:
+                errors.append(f"Visuals: unknown shop sprite '{shop['sprite']}' in '{area['id']}'")
         for definition in area.get("terrain", {}).values():
             for sprite in definition.get("sprites", []):
                 if sprite not in sprites:
@@ -343,6 +346,10 @@ def presentation_errors(manifest):
         fields.update(f"skill.{job['id']}.{skill['id']}.name" for skill in job["skills"])
     fields.update(f"enemy.{enemy['id']}.name" for enemy in adventure.get("enemies", []))
     fields.update(f"map.{area['id']}.name" for area in adventure.get("maps", []))
+    for area in adventure.get("maps", []):
+        for shop in area.get("shops", []):
+            prefix = f"shop.{area['id']}.{shop['x']}.{shop['y']}"
+            fields.update(f"{prefix}.{key}" for key in ("name", "greeting") if key in shop)
     fields.update(f"item.{item['id']}.name" for group in adventure.get("equipment_catalogs", []) for item in group)
     for language in config.get("language_choices", {}):
         if language not in available:
