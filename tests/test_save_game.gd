@@ -28,10 +28,15 @@ func _run() -> void:
 	main._open_title()
 	check(main.title_view.load_button.disabled, "Load disabled with no save")
 	var has_art := false
+	var has_title := false
 	for child in main.title_view.get_children():
 		if child is TextureRect and child.texture != null:
 			has_art = true
+		if child is Label and child.text == "Last Adventure":
+			has_title = true
 	check(has_art, "Demo title includes configured art")
+	check(has_title and main.get_window().title == "Last Adventure", "Game and window use the Last Adventure title")
+	check(main.game_data.id == "demo", "Game identity remains stable for existing saves")
 	main.title_view.start_button.pressed.emit()
 	check(main.party_view != null, "New game opens party selection")
 	main._party_confirmed(main.party_view.roster.snapshot())

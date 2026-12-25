@@ -4,7 +4,7 @@ A reusable, offline-first 2D RPG engine for Android, built with Godot 4 and GDSc
 
 ## Status
 
-P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by Fernbrook Village, Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
+P0 foundation: a bootable Godot project, versioned game manifests, offline runtime validation, authoring validation and automated tests. The demo, **Last Adventure**, starts with an illustrated title screen (New game / Load game), followed by a four-hero party selection screen and eight configurable classes, followed by Fernbrook Village, Ember Isle, a fortified city district, a clinic, an equipment shop and wilderness battles. The original relic quest remains available as the legacy world module. Use the arrow keys, WASD or the on-screen directional buttons. Walk into marked doors to travel between maps, approach the doctor to open paid treatment, and walk through the forest, plains or outskirts to trigger random battles.
 
 ## Requirements
 
@@ -132,6 +132,8 @@ Prioritize stability and real-device touchscreen verification without expanding 
 
 The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test, then publishes the next patch version for the tested main revision. It does not build APKs.
 
+The demo is displayed as **Last Adventure** in-game and on Android. The engine project name, legacy Android application ID and game manifest ID remain unchanged to preserve existing installation and save identities. On desktop the window title follows the loaded game manifest.
+
 ### Public test signing
 
 The manual workflow decodes the fixed PKCS12 test keystore from
@@ -155,7 +157,7 @@ keystore in Godot Editor Settings and avoid lowering the installed version code.
 
 To generate a debug-signed Android APK, open **Actions → Android APK (Manual) → Run workflow**, select the `main` branch, and start the workflow. The separate manual workflow installs the matching Godot export templates and Android SDK, exports the APK and verifies its signature. It never runs automatically, and its job is restricted to `main`.
 
-Download the `ember-vale-android-debug-v<version>` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `ember-vale-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
+Download the `last-adventure-android-debug-v<version>` artifact from the successful manual workflow run in the repository Actions tab, unzip it and install `last-adventure-debug.apk` on Android. Artifacts are retained for 14 days. Debug signing is for testing, not Play Store distribution. Older APKs built before persistent signing may have different signing certificates.
 If the original key is unavailable, Android cannot update that installation in place.
 Back up any important app data before uninstalling the old app once and installing
 the first APK signed by the persistent key. Future builds using that key can update
@@ -165,7 +167,7 @@ For a local build, install the Godot 4.8 export templates, JDK 17, and Android S
 
 ```sh
 mkdir -p build
-godot --headless --path . --export-debug Android build/ember-vale-debug.apk
+godot --headless --path . --export-debug Android build/last-adventure-debug.apk
 ```
 
 The Android export preset includes all nested game JSON configuration files, engine presentation defaults, text catalogs and schemas, targets ARM and x86_64 Android devices, and uses the original demo's package identifier.

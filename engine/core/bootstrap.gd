@@ -107,6 +107,7 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	game_data = result.data
+	get_window().title = game_data.title
 	atlas.setup(game_data.modules.get("adventure", {}).get("visuals", {}))
 	ui = UiSettings.new(game_data.modules.get("presentation", {}))
 	%Status.text = ui.text("foundation_ready", [game_data.title])

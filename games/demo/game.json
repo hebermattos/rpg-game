@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "demo",
-  "title": "Ember Vale",
+  "title": "Last Adventure",
   "modules": {
     "world": {
       "$file": "world/legacy.json"
