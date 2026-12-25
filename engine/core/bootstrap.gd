@@ -145,7 +145,7 @@ func _open_title() -> void:
 	var view := TitleView.new()
 	title_view = view
 	_mount(view)
-	view.setup(game_data.title, ui, art, SaveStore.has_save(save_path))
+	view.setup(game_data.title, ui, art, SaveStore.has_save(save_path), game_data.modules.get("presentation", {}).get("title_music", {}))
 	view.new_game.connect(_new_game)
 	view.load_game.connect(_load_game)
 	_apply_lifecycle()
