@@ -48,6 +48,13 @@ func _run() -> void:
 	check(state.zone_level() == 1, "Village entrance is in the level-one forest")
 	check(state.move(Vector2i.LEFT) and state.map_id == "starter_village" and state.player == Vector2i(7, 5), "Village icon enters the starter settlement")
 	check(_walk(state, Vector2i.DOWN, 4) and state.map_id == "island", "Village exit works after re-entry")
+	for route: Array in [[Vector2i.UP, 5], [Vector2i.LEFT, 7], [Vector2i.RIGHT, 7], [Vector2i.DOWN, 4]]:
+		state._enter_map({"target_map": "starter_village", "target_x": 7, "target_y": 5})
+		check(_walk(state, route[0], route[1]) and state.map_id == "island", "Village edge returns to island")
+	for route: Array in [[Vector2i.LEFT, 4], [Vector2i.RIGHT, 8], [Vector2i.DOWN, 2]]:
+		state._enter_map({"target_map": "village", "target_x": 4, "target_y": 5})
+		check(_walk(state, route[0], route[1]) and state.map_id == "island", "City edge returns to island")
+	state._enter_map({"target_map": "island", "target_x": 18, "target_y": 16})
 	var island := state.current_map()
 	check(island.rows.size() == 28 and island.rows[0].length() == 38, "Island uses the expanded bounded map")
 	check(State.tile_in(island.rows, Vector2i(7, 7)) == "m" and State.tile_in(island.rows, Vector2i(10, 17)) == "t", "Mountains northwest and forest south")
@@ -125,7 +132,7 @@ func _run() -> void:
 	check(state.answer_shop(true) and not state.shop_pending and not state.shop.stock.is_empty(), "Merchant opens stock after consent")
 	state.close_shop()
 	check(_walk(state, Vector2i.DOWN, 3) and state.map_id == "village", "Shop exits to city")
-	check(_walk(state, Vector2i.RIGHT, 2) and _walk(state, Vector2i.UP, 2) and state.move(Vector2i.LEFT) and state.map_id == "island" and state.player == Vector2i(27, 9), "City gate returns to the island")
+	check(_walk(state, Vector2i.RIGHT, 5) and state.map_id == "island" and state.player == Vector2i(27, 9), "City edge returns to the island")
 	var snapshot := SaveStore.snapshot(main.game_data.id, state)
 	var restored := SaveStore.restore(snapshot, main.game_data)
 	check(not restored.is_empty() and restored.state.player == Vector2i(27, 9), "Save restores custom walkable terrain")
@@ -156,8 +163,8 @@ func _run() -> void:
 	invalid.maps[-1].terrain.w.zone_level = 3
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Blocked terrain zone level rejected")
 	invalid = config.duplicate(true)
-	invalid.maps[0].portals[-1].target_x = 0
-	invalid.maps[0].portals[-1].target_y = 0
+	invalid.maps[0].edge_exit.target_x = 0
+	invalid.maps[0].edge_exit.target_y = 0
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Portal cannot land on water")
 	# Check the entire campaign range without expanding the actual island.
 	var range_config := config.duplicate(true)
