@@ -404,3 +404,7 @@ Optional `presentation.title_music` references a package-relative JSON score. Th
 ### Exploration music
 
 Optional `presentation.exploration_music` uses the same score format as title music. The demo score is `audio/exploration_music.json`. Playback continues across map transitions and pauses during battles or game over. Omit the score for silent exploration.
+
+### Battle music
+
+Optional `presentation.battle_music` uses the shared chiptune score format. The demo uses `audio/battle_music.json`. Combat playback starts from the beginning of each encounter, continues through battle animations, and stops on return to exploration or game over. Exploration resumes from its paused position.
