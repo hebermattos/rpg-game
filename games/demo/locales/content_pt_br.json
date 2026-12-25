@@ -228,5 +228,17 @@
   "enemy.ridge_bat.name": "Morcego da Crista",
   "enemy.crag_wolf.name": "Lobo dos Rochedos",
   "enemy.crystal_beetle.name": "Besouro de Cristal",
-  "enemy.glow_mite.name": "Ácaro Luminoso"
+  "enemy.glow_mite.name": "Ácaro Luminoso",
+  "enemy.moss_toad.name": "Sapo de Musgo",
+  "enemy.briar_imp.name": "Diabrete de Espinhos",
+  "enemy.bark_crawler.name": "Rastejante de Casca",
+  "enemy.duskmoth.name": "Mariposa do Crepúsculo",
+  "enemy.tusk_boar.name": "Javali de Presas",
+  "enemy.sand_scorpion.name": "Escorpião da Areia",
+  "enemy.reed_serpent.name": "Serpente dos Juncos",
+  "enemy.wind_harpy.name": "Harpia do Vento",
+  "enemy.granite_golem.name": "Golem de Granito",
+  "enemy.frost_wisp.name": "Fogo-Fátuo Glacial",
+  "enemy.cliff_drake.name": "Draco dos Penhascos",
+  "enemy.ash_spider.name": "Aranha de Cinzas"
 }

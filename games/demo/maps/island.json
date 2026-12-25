@@ -254,6 +254,97 @@
           "glow_mite",
           "glow_mite"
         ]
+      },
+      {
+        "enemy": "moss_toad",
+        "weight": 18,
+        "min_zone_level": 1,
+        "allies": [
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "briar_imp",
+        "weight": 16,
+        "min_zone_level": 1,
+        "allies": []
+      },
+      {
+        "enemy": "bark_crawler",
+        "weight": 14,
+        "min_zone_level": 1,
+        "allies": []
+      },
+      {
+        "enemy": "duskmoth",
+        "weight": 20,
+        "min_zone_level": 1,
+        "allies": [
+          "duskmoth",
+          "duskmoth"
+        ]
+      },
+      {
+        "enemy": "tusk_boar",
+        "weight": 16,
+        "min_zone_level": 2,
+        "allies": []
+      },
+      {
+        "enemy": "sand_scorpion",
+        "weight": 15,
+        "min_zone_level": 2,
+        "allies": [
+          "sand_scorpion"
+        ]
+      },
+      {
+        "enemy": "reed_serpent",
+        "weight": 19,
+        "min_zone_level": 2,
+        "allies": [
+          "reed_serpent",
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "wind_harpy",
+        "weight": 15,
+        "min_zone_level": 2,
+        "allies": [
+          "cave_bat"
+        ]
+      },
+      {
+        "enemy": "granite_golem",
+        "weight": 11,
+        "min_zone_level": 3,
+        "allies": []
+      },
+      {
+        "enemy": "frost_wisp",
+        "weight": 15,
+        "min_zone_level": 3,
+        "allies": [
+          "frost_wisp",
+          "frost_wisp"
+        ]
+      },
+      {
+        "enemy": "cliff_drake",
+        "weight": 10,
+        "min_zone_level": 3,
+        "allies": []
+      },
+      {
+        "enemy": "ash_spider",
+        "weight": 15,
+        "min_zone_level": 3,
+        "allies": [
+          "ash_spider",
+          "ash_spider",
+          "glow_mite"
+        ]
       }
     ]
   },

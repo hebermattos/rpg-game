@@ -185,6 +185,18 @@
     "ridge_bat": "fx_enemy_wolf",
     "crag_wolf": "fx_enemy_wolf",
     "crystal_beetle": "fx_enemy_beetle",
-    "glow_mite": "fx_enemy_beetle"
+    "glow_mite": "fx_enemy_beetle",
+    "moss_toad": "fx_enemy_slime",
+    "briar_imp": "fx_enemy_wolf",
+    "bark_crawler": "fx_enemy_beetle",
+    "duskmoth": "fx_enemy_slime",
+    "tusk_boar": "fx_enemy_wolf",
+    "sand_scorpion": "fx_enemy_beetle",
+    "reed_serpent": "fx_enemy_wolf",
+    "wind_harpy": "fx_enemy_wolf",
+    "granite_golem": "fx_enemy_beetle",
+    "frost_wisp": "fx_enemy_slime",
+    "cliff_drake": "fx_enemy_wolf",
+    "ash_spider": "fx_enemy_beetle"
   }
 }

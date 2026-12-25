@@ -153,7 +153,7 @@ class ManifestSchemaTest(unittest.TestCase):
     def test_group_encounter_schema_and_references(self):
         demo = read_package(ROOT / "games/demo/game.json")
         adventure = demo["modules"]["adventure"]
-        entry = adventure["maps"][-1]["random_encounters"]["pool"][-1]
+        entry = next(entry for entry in adventure["maps"][-1]["random_encounters"]["pool"] if entry["enemy"] == "glow_mite")
         self.assertTrue(self.validator.is_valid(demo))
         entry["allies"].append("glow_mite")
         self.assertFalse(self.validator.is_valid(demo))
@@ -164,7 +164,7 @@ class ManifestSchemaTest(unittest.TestCase):
         entry["min_zone_level"] = 51
         self.assertTrue(any("invalid minimum encounter zone level" in e for e in adventure_errors(demo)))
         entry["min_zone_level"] = 3
-        adventure["enemies"][-1]["level_offset"] = 1
+        next(enemy for enemy in adventure["enemies"] if enemy["id"] == "glow_mite")["level_offset"] = 1
         self.assertFalse(self.validator.is_valid(demo))
 
     def test_roaming_npc_routes(self):

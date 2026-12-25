@@ -58,6 +58,37 @@
         "weight": 12,
         "min_zone_level": 2,
         "allies": []
+      },
+      {
+        "enemy": "tusk_boar",
+        "weight": 16,
+        "min_zone_level": 2,
+        "allies": []
+      },
+      {
+        "enemy": "sand_scorpion",
+        "weight": 15,
+        "min_zone_level": 2,
+        "allies": [
+          "sand_scorpion"
+        ]
+      },
+      {
+        "enemy": "reed_serpent",
+        "weight": 19,
+        "min_zone_level": 2,
+        "allies": [
+          "reed_serpent",
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "wind_harpy",
+        "weight": 15,
+        "min_zone_level": 2,
+        "allies": [
+          "cave_bat"
+        ]
       }
     ]
   },

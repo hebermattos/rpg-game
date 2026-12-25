@@ -18,7 +18,7 @@ func _initialize() -> void:
 	config.start_map = "village" # Exercise the existing district and outskirts route.
 	var roster := Roster.new()
 	roster.setup(data.data.modules.party)
-	check(config.enemies.size() == 12, "expanded monster catalog")
+	check(config.enemies.size() == 24, "expanded monster catalog")
 	var table: Dictionary = config.maps[2].random_encounters
 	check(int(table.chance_percent) == 15 and int(table.safe_steps) == 5, "demo frequency")
 	var first := Table.new()
@@ -99,13 +99,22 @@ func _check_groups(config: Dictionary, party: Array[Dictionary]) -> void:
 	for zone in [1, 2, 3]:
 		var largest := 0
 		var valid := true
+		var leaders := {}
 		for i in 1000:
 			var group := sampler.group_on_step(table, zone)
 			largest = maxi(largest, group.size())
+			leaders[group[0]] = true
 			for entry: Dictionary in table.pool:
 				if entry.enemy == group[0]:
 					valid = valid and int(entry.get("min_zone_level", 1)) <= zone
 		check(valid and largest == [3, 4, 9][zone - 1], "Area-specific group limits: zone %d" % zone)
+		var eligible := 0
+		for entry: Dictionary in table.pool:
+			if int(entry.get("min_zone_level", 1)) <= zone:
+				eligible += 1
+		check(leaders.size() == eligible, "Every eligible monster formation is reachable in zone %d" % zone)
+		if zone == 3:
+			check(leaders.size() == config.enemies.size(), "Every monster is available in the island pool")
 	var state := Adventure.new()
 	state.setup(config, party, 42)
 	state._start_group(["glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite"])

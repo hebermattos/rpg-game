@@ -23,11 +23,18 @@ func _initialize() -> void:
 			printerr("Missing hero art: ", id)
 			quit(1)
 			return
+	var enemy_patterns: Array = []
 	for id: String in data.enemy_sprites:
 		if atlas.enemy(id) == null or atlas.enemy(id).get_size() != Vector2(16, 16):
 			printerr("Missing monster art: ", id)
 			quit(1)
 			return
+		var pattern: Array = data.sprites[data.enemy_sprites[id]]
+		if pattern in enemy_patterns:
+			printerr("Duplicate monster art: ", id)
+			quit(1)
+			return
+		enemy_patterns.append(pattern)
 	for map: Dictionary in loaded.data.modules.adventure.maps:
 		if atlas.theme_for(map).is_empty():
 			printerr("Missing map theme")
