@@ -1,0 +1,79 @@
+[
+  {
+    "id": "health_potion",
+    "name": "Health Potion",
+    "type": "consumable",
+    "price": 12,
+    "sell_price": 6,
+    "effect": {
+      "type": "heal",
+      "amount": 30
+    }
+  },
+  {
+    "id": "greater_health_potion",
+    "name": "Greater Health Potion",
+    "type": "consumable",
+    "price": 30,
+    "sell_price": 15,
+    "effect": {
+      "type": "heal",
+      "amount": 90
+    }
+  },
+  {
+    "id": "mana_potion",
+    "name": "Mana Potion",
+    "type": "consumable",
+    "price": 18,
+    "sell_price": 9,
+    "effect": {
+      "type": "restore_mp",
+      "amount": 20
+    }
+  },
+  {
+    "id": "revival_tonic",
+    "name": "Revival Tonic",
+    "type": "consumable",
+    "price": 40,
+    "sell_price": 20,
+    "effect": {
+      "type": "revive",
+      "amount": 20
+    }
+  },
+  {
+    "id": "antidote",
+    "name": "Antidote",
+    "type": "consumable",
+    "price": 8,
+    "sell_price": 4,
+    "effect": {
+      "type": "cleanse",
+      "condition": "poison"
+    }
+  },
+  {
+    "id": "burn_salve",
+    "name": "Burn Salve",
+    "type": "consumable",
+    "price": 8,
+    "sell_price": 4,
+    "effect": {
+      "type": "cleanse",
+      "condition": "burn"
+    }
+  },
+  {
+    "id": "bandage",
+    "name": "Coagulant Bandage",
+    "type": "consumable",
+    "price": 8,
+    "sell_price": 4,
+    "effect": {
+      "type": "cleanse",
+      "condition": "bleeding"
+    }
+  }
+]

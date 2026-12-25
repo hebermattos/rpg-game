@@ -15,6 +15,15 @@ func apply(actor: int, effect: Dictionary) -> void:
 	effects[key] = {"type": effect.type, "stat": effect.stat, "percent": int(effect.percent), "rounds": int(effect.rounds)}
 	active[actor] = effects
 
+func has_condition(actor: int, condition: String) -> bool:
+	return periodic.get(actor, {}).has(condition)
+
+func clear_condition(actor: int, condition: String) -> void:
+	var effects: Dictionary = periodic.get(actor, {})
+	effects.erase(condition)
+	if effects.is_empty():
+		periodic.erase(actor)
+
 func clear_actor(actor: int) -> void:
 	active.erase(actor)
 	periodic.erase(actor)

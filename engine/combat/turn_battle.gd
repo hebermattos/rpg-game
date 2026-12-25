@@ -1,6 +1,7 @@
 extends RefCounted
 ## Minimal deterministic command-based combat. Party HP is shared with the adventure.
 
+const Consumables = preload("res://engine/party/consumables.gd")
 const EnemyTargeting = preload("res://engine/combat/enemy_targeting.gd")
 const BattleModifiers = preload("res://engine/combat/battle_modifiers.gd")
 const SkillEffects = preload("res://engine/combat/skill_effects.gd")
@@ -124,11 +125,24 @@ func can_use(skill: Dictionary) -> bool:
 		return false
 	return skill.combat.kind != "heal" or _heal_target() >= 0
 
+func can_use_item(id: String, target: int) -> bool:
+	if equipment == null or not outcome.is_empty() or turn < 0 or turn >= members.size() or target < 0 or target >= members.size():
+		return false
+	return int(equipment.inventory.get(id, 0)) > 0 and Consumables.can_use(equipment.catalog.get(id, {}), members[target], modifiers, target)
+
 func act(command: String) -> bool:
 	if not outcome.is_empty() or turn < 0 or turn >= members.size():
 		return false
 	var chosen: Dictionary = {}
-	if command.begins_with("skill:"):
+	var item_id := ""
+	var item_target := -1
+	if command.begins_with("item:"):
+		var parts := command.split(":")
+		if parts.size() != 3 or not parts[2].is_valid_int() or not can_use_item(parts[1], int(parts[2])):
+			return false
+		item_id = parts[1]
+		item_target = int(parts[2])
+	elif command.begins_with("skill:"):
 		for skill in available_skills():
 			if command == "skill:" + skill.id and can_use(skill):
 				chosen = skill
@@ -140,7 +154,14 @@ func act(command: String) -> bool:
 	last_events.clear()
 	var member := members[turn]
 	var event := {"actor": turn, "class_id": member.get("class_id", "")}
-	if not chosen.is_empty():
+	if not item_id.is_empty():
+		var result := Consumables.use(equipment, item_id, members[item_target], modifiers, item_target)
+		if result.is_empty():
+			return false
+		var hp_changed: bool = result.type in ["heal", "revive"]
+		event.merge({"kind": "heal" if hp_changed else "item_use", "target": item_target, "hp": int(members[item_target].hp)})
+		message = catalog.text("item_used", [result.name, members[item_target].class_name])
+	elif not chosen.is_empty():
 		var key := "%d:%s" % [turn, chosen.id]
 		skill_uses[key] = int(skill_uses.get(key, 0)) + 1
 		var rules: Dictionary = chosen.combat

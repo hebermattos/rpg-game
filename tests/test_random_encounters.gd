@@ -104,7 +104,7 @@ func _valid_reward(amount: int, enemy: Dictionary) -> bool:
 	return amount >= maxi(0, base - variance) and amount <= mini(99999, base + variance)
 
 func _check_groups(config: Dictionary, party: Array[Dictionary]) -> void:
-	var table: Dictionary = config.maps[-1].random_encounters.duplicate(true)
+	var table: Dictionary = config.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].random_encounters.duplicate(true)
 	table.chance_percent = 100
 	var sampler := Table.new()
 	sampler.initialize(712)

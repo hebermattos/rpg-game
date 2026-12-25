@@ -58,6 +58,7 @@ jobs:
             tests/test_skill_effects.gd \
             tests/test_battle_modifiers.gd \
             tests/test_periodic_damage.gd \
+            tests/test_consumables.gd \
             tests/test_polish.gd \
             tests/test_reuse.gd \
             tests/test_hardening.gd \

@@ -35,6 +35,8 @@ static func fields_for(game: Dictionary) -> Dictionary:
 	for group: Array in adventure.get("equipment_catalogs", []):
 		for item: Dictionary in group:
 			_field(fields, "item." + item.id, item, "name")
+	for item: Dictionary in adventure.get("consumables", []):
+		_field(fields, "item." + item.id, item, "name")
 	return fields
 
 static func apply(game: Dictionary, locale: String, include_visuals: bool = true) -> Dictionary:

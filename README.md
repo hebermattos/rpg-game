@@ -43,6 +43,7 @@ godot --headless --path . --script tests/test_animation.gd
 godot --headless --path . --script tests/test_skill_effects.gd
 godot --headless --path . --script tests/test_battle_modifiers.gd
 godot --headless --path . --script tests/test_periodic_damage.gd
+godot --headless --path . --script tests/test_consumables.gd
 godot --headless --path . --script tests/test_polish.gd
 godot --headless --path . --script tests/test_reuse.gd
 godot --headless --path . --quit-after 5
@@ -175,6 +176,12 @@ Enemy templates may declare an optional `on_hit_damage_over_time` object, for ex
 
 
 The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearances to named effects in `definitions`. Each effect references cached original pixel frames, a size and a playback mode (impact, projectile or aura). The renderer samples the ordered combat events to animate projectiles from the source to the target, impact sprites and healing auras. Skill effects override basic class effects; configurations without effects remain playable. The demo contains distinct effects for all eight classes; the twenty-four enemy appearances share three original enemy effects.
+
+### Consumables and potion shops
+
+Game packages may define an optional `adventure.consumables` array with unique item IDs (shared across equipment and consumables), name, type `consumable`, purchase and resale prices, and an effect. Supported effects are `heal`, `restore_mp`, and `revive` with a fixed positive `amount`, or `cleanse` with a package-defined `condition` ID. Items restore up to the target's missing resource; revival targets only defeated allies. Cleansing requires the matching active periodic condition in combat.
+
+A shop with `kind: "consumables"` and explicit stock sells items into the existing shared inventory, without requiring a selected equipment wearer. Default equipment shops remain equipment-only, including automatic stock. Both shops reject cross-category transactions. Item IDs and stock references are validated; resale cannot exceed purchase price. Buying or selling changes the wallet once. Inventory uses the existing save format, so existing saves need no migration. Players may select a hero's Items page in the exploration menu or select Items and a target during battle. Battle use consumes the acting hero's turn. Invalid, empty-stock or ineffective use consumes neither item nor turn. Periodic conditions are encounter-local; remedies act only during combat. The original demo's Willowbrook City contains the apothecary, not the starting village; a doorway and original potion-icon tile identify the shop.
 
 ### Lifecycle and reliability
 

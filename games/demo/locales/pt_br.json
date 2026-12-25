@@ -141,5 +141,15 @@
   "skill_effect_damage_over_time": "Aplica {1} em {0}: {2} de dano por rodada durante {3} rodadas.",
   "periodic_short": "{0}:{1}",
   "periodic_applied": " {0}: {1} ({2} de dano/rodada, {3} rodadas).",
-  "periodic_damage": " {0} sofre {1} de dano por {2}."
+  "periodic_damage": " {0} sofre {1} de dano por {2}.",
+  "items": "Itens",
+  "item_use": "Usar",
+  "items_empty": "Nenhum consumível no inventário compartilhado.",
+  "item_owned": "No inventário: {0}",
+  "shop_buy_item": "Comprar - {0} G",
+  "item_effect_heal": "Recupera até {0} PV de um aliado vivo.",
+  "item_effect_restore_mp": "Recupera até {0} PM.",
+  "item_effect_revive": "Revive um aliado derrotado com até {0} PV.",
+  "item_effect_cleanse": "Remove {0} (durante o combate).",
+  "item_used": "Usou {0} em {1}."
 }

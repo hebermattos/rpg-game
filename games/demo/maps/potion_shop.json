@@ -1,0 +1,63 @@
+{
+  "id": "potion_shop",
+  "name": "City Potion Shop",
+  "rows": [
+    "#######",
+    "#.....#",
+    "#..S..#",
+    "#.....#",
+    "#.....#",
+    "#..P..#",
+    "###D###"
+  ],
+  "portals": [
+    {
+      "x": 3,
+      "y": 6,
+      "target_map": "village",
+      "target_x": 11,
+      "target_y": 4
+    }
+  ],
+  "healers": [],
+  "encounters": [],
+  "theme": "clinic",
+  "shops": [
+    {
+      "x": 3,
+      "y": 2,
+      "name": "Alchemist Lyra",
+      "sprite": "merchant",
+      "greeting": "Welcome! Need potions or remedies for the road?",
+      "kind": "consumables",
+      "stock": [
+        "health_potion",
+        "greater_health_potion",
+        "mana_potion",
+        "revival_tonic",
+        "antidote",
+        "burn_salve",
+        "bandage"
+      ]
+    }
+  ],
+  "layers": {
+    "ground": [
+      {
+        "x": 2,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "sprite": "clinic_rug"
+      }
+    ]
+  }
+}

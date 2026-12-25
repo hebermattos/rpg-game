@@ -37,6 +37,8 @@ func can_equip(member: Dictionary, slot: String, id: String) -> bool:
 	if slot not in SLOTS or not catalog.has(id):
 		return false
 	var item: Dictionary = catalog[id]
+	if item.get("type", "") == "consumable":
+		return false
 	if member.class_id not in item.allowed_classes or int(member.get("level", 1)) < int(item.required_level):
 		return false
 	if item.slot != slot and not (item.slot == "accessory" and slot in ["accessory_1", "accessory_2"]):
@@ -94,7 +96,7 @@ func effective_attributes(member: Dictionary) -> Dictionary:
 	return result
 
 func comparison(member: Dictionary, slot: String, id: String) -> Dictionary:
-	if not catalog.has(id):
+	if not catalog.has(id) or catalog[id].get("type", "") == "consumable":
 		return {}
 	var current: Dictionary = catalog.get(member.get("equipment", {}).get(slot, ""), {})
 	var old: Dictionary = current.get("modifiers", {})

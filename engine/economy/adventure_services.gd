@@ -1,6 +1,7 @@
 extends RefCounted
 ## Session-local wallet, treatment and merchant operations. No map or UI dependency.
 
+const Consumables = preload("res://engine/party/consumables.gd")
 const Currency = preload("res://engine/economy/currency.gd")
 const PartyResources = preload("res://engine/party/party_resources.gd")
 const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
@@ -31,7 +32,15 @@ func setup(party: Array[Dictionary], rules: Dictionary, inventory: RefCounted, l
 func open_shop(event: Dictionary, zone: int) -> void:
 	shop_member = -1
 	shop = event.duplicate(true)
-	shop.stock = ZoneRules.stock(equipment.catalog, zone, config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
+	var stock_catalog: Dictionary = {}
+	var consumable_shop: bool = shop.get("kind", "equipment") == "consumables"
+	for id: String in equipment.catalog:
+		if Consumables.is_consumable(equipment.catalog[id]) == consumable_shop:
+			stock_catalog[id] = equipment.catalog[id]
+	if consumable_shop:
+		shop.stock = stock_catalog.keys() if shop.get("automatic_stock", false) else shop.stock.filter(func(id): return stock_catalog.has(id))
+	else:
+		shop.stock = ZoneRules.stock(stock_catalog, zone, config.get("shop_rules", {}), shop.stock, shop.get("automatic_stock", false))
 	shop_pending = true
 	message = ""
 
@@ -74,13 +83,13 @@ func answer_shop(accepted: bool) -> bool:
 	return true
 
 func select_shop_member(index: int) -> bool:
-	if shop_pending or shop.is_empty() or index < 0 or index >= members.size():
+	if shop_pending or shop.is_empty() or shop.get("kind", "equipment") != "equipment" or index < 0 or index >= members.size():
 		return false
 	shop_member = index
 	return true
 
 func buy_equipment(id: String, slot: String = "") -> bool:
-	if not healer.is_empty() or shop_pending or shop.is_empty() or id not in shop.stock or not equipment.catalog.has(id):
+	if not healer.is_empty() or shop_pending or shop.is_empty() or shop.get("kind", "equipment") != "equipment" or id not in shop.stock or not equipment.catalog.has(id):
 		return false
 	var item: Dictionary = equipment.catalog[id]
 	if shop_member < 0 or shop_member >= members.size():
@@ -98,8 +107,20 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 	message = catalog.text("shop_purchased", [item.name])
 	return true
 
+func buy_consumable(id: String) -> bool:
+	if not healer.is_empty() or shop_pending or shop.is_empty() or shop.get("kind", "equipment") != "consumables" or id not in shop.stock:
+		return false
+	var item: Dictionary = equipment.catalog.get(id, {})
+	if not Consumables.is_consumable(item) or int(item.price) < 1 or gold < int(item.price) or not equipment.add(id):
+		return false
+	gold -= int(item.price)
+	message = catalog.text("shop_purchased", [item.name])
+	return true
+
 func sell_equipment(id: String) -> bool:
 	if not healer.is_empty() or shop_pending or shop.is_empty() or not equipment.catalog.has(id):
+		return false
+	if Consumables.is_consumable(equipment.catalog[id]) != (shop.get("kind", "equipment") == "consumables"):
 		return false
 	var price := int(equipment.catalog[id].sell_price)
 	if not Currency.can_credit(gold, price) or not equipment.remove(id):

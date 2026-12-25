@@ -494,6 +494,7 @@ func _shop_action(action: String, id: String) -> void:
 			var parts := id.split(":", false, 1)
 			if parts.size() == 2:
 				state.buy_equipment(parts[0], parts[1])
+		"buy_consumable": state.buy_consumable(id)
 		"sell": state.sell_equipment(id)
 		"leave": state.close_shop()
 	_refresh()
@@ -540,12 +541,13 @@ func _equipment_action(action: String, slot: String, id: String) -> void:
 			else:
 				character_page = "menu"
 		"page":
-			if character_page == "menu" and id in ["character_sheet", "skills", "equipment_menu"]:
+			if character_page == "menu" and id in ["character_sheet", "skills", "equipment_menu", "items"]:
 				character_page = id
 		"select": equipment_member = clampi(int(id), 0, state.members.size() - 1)
 		"formation": state.swap_formation(equipment_member, int(id))
 		"equip": state.equip_inventory(equipment_member, slot, id)
 		"unequip": state.unequip_inventory(equipment_member, slot)
+		"use_item": state.use_consumable(id, equipment_member)
 	_refresh()
 
 func can_save() -> bool:

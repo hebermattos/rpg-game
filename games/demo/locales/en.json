@@ -135,5 +135,15 @@
   "skill_effect_damage_over_time": "Inflict {1} on {0}: {2} damage per round for {3} rounds.",
   "periodic_short": "{0}:{1}",
   "periodic_applied": " {0}: {1} ({2} damage/round, {3} rounds).",
-  "periodic_damage": " {0} takes {1} damage from {2}."
+  "periodic_damage": " {0} takes {1} damage from {2}.",
+  "items": "Items",
+  "item_use": "Use",
+  "items_empty": "No consumables in the shared inventory.",
+  "item_owned": "Owned: {0}",
+  "shop_buy_item": "Buy - {0} G",
+  "item_effect_heal": "Restores up to {0} HP to a living ally.",
+  "item_effect_restore_mp": "Restores up to {0} MP.",
+  "item_effect_revive": "Revives a defeated ally with up to {0} HP.",
+  "item_effect_cleanse": "Removes {0} (during battle).",
+  "item_used": "Used {0} on {1}."
 }

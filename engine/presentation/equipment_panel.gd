@@ -41,7 +41,7 @@ func setup(state: RefCounted, ui: RefCounted, index: int, action: Callable) -> v
 			_button(list, ui.text("equipment_equip"), action.bind("equip", slot, id))
 	_label(list, ui.text("equipment_shared"))
 	for id: String in state.equipment.inventory:
-		if int(state.equipment.inventory[id]) > 0:
+		if int(state.equipment.inventory[id]) > 0 and state.equipment.catalog[id].get("type", "") != "consumable":
 			_label(list, "%s x%d" % [state.equipment.catalog[id].name, int(state.equipment.inventory[id])])
 			_label(list, ItemDetails.describe(state.equipment.catalog[id], ui, formation))
 	var close := Button.new()

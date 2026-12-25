@@ -1,6 +1,7 @@
 extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
+const Consumables = preload("res://engine/party/consumables.gd")
 const AdventureServices = preload("res://engine/economy/adventure_services.gd")
 const PartyResources = preload("res://engine/party/party_resources.gd")
 const AdventureEvents = preload("res://engine/adventure/adventure_events.gd")
@@ -80,6 +81,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	var items: Array = []
 	for group: Array in config.get("equipment_catalogs", []):
 		items.append_array(group)
+	items.append_array(config.get("consumables", []))
 	equipment.setup(items)
 	battle = null
 	encounter_key = ""
@@ -311,6 +313,26 @@ func buy_equipment(id: String, slot: String = "") -> bool:
 		return false
 	message = services.message
 	_notify_balance(before)
+	return true
+
+func buy_consumable(id: String) -> bool:
+	if game_over or battle != null:
+		return false
+	var before := gold
+	if not services.buy_consumable(id):
+		return false
+	message = services.message
+	_notify_balance(before)
+	return true
+
+func use_consumable(id: String, slot: int) -> bool:
+	if not can_manage_equipment() or slot < 0 or slot >= members.size():
+		return false
+	var member := members[slot]
+	var result := Consumables.use(equipment, id, member)
+	if result.is_empty():
+		return false
+	message = catalog.text("item_used", [result.name, member.class_name])
 	return true
 
 func sell_equipment(id: String) -> bool:

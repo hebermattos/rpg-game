@@ -32,6 +32,9 @@
     },
     {
       "$file": "maps/island.json"
+    },
+    {
+      "$file": "maps/potion_shop.json"
     }
   ],
   "visuals": {
@@ -91,5 +94,8 @@
     "ranged_enemies": [
       "mire_slime"
     ]
+  },
+  "consumables": {
+    "$file": "items/potions.json"
   }
 }

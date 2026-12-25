@@ -11,9 +11,19 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 	var loadout_service := Equipment.new()
 	var items: Array = []
 	for group: Array in data.get("equipment_catalogs", []):
-		items.append_array(group)
+		for item: Dictionary in group:
+			if item.get("type", "") == "consumable":
+				errors.append("Adventure: consumables must be in the consumable catalog")
+			items.append(item)
+	for item: Dictionary in data.get("consumables", []):
+		var effect: Dictionary = item.effect
+		if int(item.sell_price) > int(item.price):
+			errors.append("Adventure: consumable resale exceeds price")
+		if (effect.type == "cleanse" and (not effect.has("condition") or effect.has("amount"))) or (effect.type != "cleanse" and (not effect.has("amount") or effect.has("condition"))):
+			errors.append("Adventure: invalid consumable effect for %s" % item.id)
+		items.append(item)
 	if not loadout_service.setup(items):
-		errors.append("Adventure: duplicate equipment ID")
+		errors.append("Adventure: duplicate inventory item ID")
 	for job: Dictionary in party.classes:
 		var member := {"class_id": job.id, "attributes": job.attributes, "level": 1}
 		var loadout: Dictionary = job.get("starting_equipment", {})
@@ -115,6 +125,11 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 						errors.append("Adventure: invalid portal destination tile")
 				elif collection == "encounters" and not enemy_index.has(event.enemy):
 					errors.append("Adventure: unknown encounter enemy")
+		for shop: Dictionary in map.get("shops", []):
+			for id: String in shop.stock:
+				var item: Dictionary = loadout_service.catalog.get(id, {})
+				if item.is_empty() or (item.get("type", "") == "consumable") != (shop.get("kind", "equipment") == "consumables"):
+					errors.append("Adventure: incompatible or unknown shop stock %s" % id)
 		var npc_ids: Dictionary = {}
 		var patrol_cells: Dictionary = {}
 		for npc: Dictionary in map.get("npcs", []):

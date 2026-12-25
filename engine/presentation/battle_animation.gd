@@ -30,6 +30,8 @@ func start_group(player_hp: Array[int], initial_enemy_health: Array[int], events
 				phases.append({"clip": impact, "actor": event.target, "hp": event.hp, "source": event.actor, "target": event.target, "effect": effect, "stage": "impact"})
 				if event.hp == 0 and event.kind == "attack":
 					phases.append({"clip": "defeat", "actor": event.target})
+			"item_use":
+				phases.append({"clip": "heal", "actor": event.target})
 			"periodic_damage":
 				# No attack launch: damage belongs to an already active condition.
 				phases.append({"clip": "hit", "actor": event.target, "hp": event.hp})

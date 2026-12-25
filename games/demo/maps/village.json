@@ -4,8 +4,8 @@
   "rows": [
     ".............",
     ".............",
-    "..###.##.....",
-    "..#D#.#D#....",
+    "..###.##..###",
+    "..#D#.#D#.#D#",
     ".............",
     "....P........",
     ".............",
@@ -25,6 +25,14 @@
       "target_map": "equipment_shop",
       "target_x": 3,
       "target_y": 5
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "target_map": "potion_shop",
+      "target_x": 3,
+      "target_y": 5,
+      "sprite": "cottage_1_1"
     }
   ],
   "healers": [],
@@ -71,6 +79,11 @@
         "x": 5,
         "y": 4,
         "sprite": "dirt"
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "sprite": "dirt"
       }
     ],
     "objects": [
@@ -112,14 +125,49 @@
       {
         "x": 10,
         "y": 2,
+        "sprite": "cottage_0_0"
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "sprite": "cottage_0_1"
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "sprite": "cottage_0_2"
+      },
+      {
+        "x": 10,
+        "y": 3,
+        "sprite": "cottage_1_0"
+      },
+      {
+        "x": 11,
+        "y": 3,
+        "sprite": "cottage_1_1"
+      },
+      {
+        "x": 12,
+        "y": 3,
+        "sprite": "cottage_1_2"
+      },
+      {
+        "x": 11,
+        "y": 6,
         "sprite": "tree_trunk"
       }
     ],
     "foreground": [
       {
-        "x": 10,
-        "y": 1,
+        "x": 11,
+        "y": 5,
         "sprite": "tree_canopy"
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "sprite": "potion_sign"
       }
     ]
   },

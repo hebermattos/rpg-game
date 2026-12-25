@@ -150,17 +150,17 @@ func _run() -> void:
 	view._refresh()
 	check(view.header.text.contains("1"), "Exploration header updates on regional change")
 	var invalid := config.duplicate(true)
-	invalid.maps[-1].terrain.erase("w")
+	invalid.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].terrain.erase("w")
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Undeclared terrain is rejected")
 	invalid = config.duplicate(true)
-	invalid.maps[-1].terrain.w.encounters = true
+	invalid.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].terrain.w.encounters = true
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Blocked encounter terrain is rejected")
 	for level in [0, 1.5, 51]:
 		invalid = config.duplicate(true)
-		invalid.maps[-1].terrain.f.zone_level = level
+		invalid.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].terrain.f.zone_level = level
 		check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Invalid terrain zone level rejected")
 	invalid = config.duplicate(true)
-	invalid.maps[-1].terrain.w.zone_level = 3
+	invalid.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].terrain.w.zone_level = 3
 	check(not State.validate_config(invalid, main.game_data.modules.party).is_empty(), "Blocked terrain zone level rejected")
 	invalid = config.duplicate(true)
 	invalid.maps[0].edge_exit.target_x = 0
@@ -172,7 +172,7 @@ func _run() -> void:
 	check(maximum == 50, "Demo character and zone maximum is fifty")
 	for level in range(1, maximum + 1):
 		range_config.zones[0].level = level
-		range_config.maps[-1].terrain.f.zone_level = level
+		range_config.maps.filter(func(area: Dictionary) -> bool: return area.id == "island")[0].terrain.f.zone_level = level
 		check(State.validate_config(range_config, main.game_data.modules.party).is_empty(), "Map and terrain accept zone level %d" % level)
 	range_config.zones[0].level = 51
 	check(not State.validate_config(range_config, main.game_data.modules.party).is_empty(), "Map zone above character cap rejected")

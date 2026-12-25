@@ -214,6 +214,29 @@ def adventure_errors(manifest):
     if adventure["start_map"] not in maps:
         errors.append("Adventure: unknown starting map")
 
+    items = {}
+    for group in adventure.get("equipment_catalogs", []):
+        for item in group:
+            if item.get("type") == "consumable":
+                errors.append("Adventure: consumables must be in the consumable catalog")
+            if item["id"] in items:
+                errors.append("Adventure: duplicate inventory item ID")
+            items[item["id"]] = item
+    for item in adventure.get("consumables", []):
+        if item["id"] in items:
+            errors.append("Adventure: duplicate inventory item ID")
+        items[item["id"]] = item
+        effect = item["effect"]
+        if item["sell_price"] > item["price"]:
+            errors.append("Adventure: consumable resale exceeds price")
+        if (effect["type"] == "cleanse" and ("condition" not in effect or "amount" in effect) or
+                effect["type"] != "cleanse" and ("amount" not in effect or "condition" in effect)):
+            errors.append("Adventure: invalid consumable effect")
+    for area in adventure["maps"]:
+        for shop in area.get("shops", []):
+            for item_id in shop["stock"]:
+                if item_id not in items or ((items[item_id].get("type") == "consumable") != (shop.get("kind", "equipment") == "consumables")):
+                    errors.append("Adventure: incompatible or unknown shop stock")
     max_zone_level = min(999, adventure.get("progression", {}).get("max_level", 999))
 
     def valid_zone_level(level):
@@ -417,6 +440,7 @@ def presentation_errors(manifest):
             prefix = f"shop.{area['id']}.{shop['x']}.{shop['y']}"
             fields.update(f"{prefix}.{key}" for key in ("name", "greeting") if key in shop)
     fields.update(f"item.{item['id']}.name" for group in adventure.get("equipment_catalogs", []) for item in group)
+    fields.update(f"item.{item['id']}.name" for item in adventure.get("consumables", []))
     for language in config.get("language_choices", {}):
         if language not in available:
             errors.append(f"Presentation: unavailable language choice '{language}'")

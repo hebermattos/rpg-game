@@ -104,7 +104,7 @@ class ManifestSchemaTest(unittest.TestCase):
 
     def test_terrain_zone_levels(self):
         demo = read_package(ROOT / "games/demo/game.json")
-        island = demo["modules"]["adventure"]["maps"][-1]
+        island = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "island")
         terrain = island["terrain"]
         self.assertEqual([1, 2, 3], [terrain[s]["zone_level"] for s in "fph"])
         for level in [0, 1.5, True, 1000]:
@@ -122,7 +122,7 @@ class ManifestSchemaTest(unittest.TestCase):
         adventure = demo["modules"]["adventure"]
         self.assertEqual(50, adventure["progression"]["max_level"])
         zone = adventure["zones"][0]
-        terrain = adventure["maps"][-1]["terrain"]["f"]
+        terrain = next(area for area in adventure["maps"] if area["id"] == "island")["terrain"]["f"]
         for level in range(1, 51):
             zone["level"] = level
             terrain["zone_level"] = level
@@ -153,7 +153,7 @@ class ManifestSchemaTest(unittest.TestCase):
     def test_group_encounter_schema_and_references(self):
         demo = read_package(ROOT / "games/demo/game.json")
         adventure = demo["modules"]["adventure"]
-        entry = next(entry for entry in adventure["maps"][-1]["random_encounters"]["pool"] if entry["enemy"] == "glow_mite")
+        entry = next(entry for entry in next(area for area in adventure["maps"] if area["id"] == "island")["random_encounters"]["pool"] if entry["enemy"] == "glow_mite")
         self.assertTrue(self.validator.is_valid(demo))
         entry["allies"].append("glow_mite")
         self.assertFalse(self.validator.is_valid(demo))
@@ -267,6 +267,33 @@ class ManifestSchemaTest(unittest.TestCase):
         mod["rounds"] = 3
         mod["type"] = "damage"
         self.assertTrue(party_errors(demo))
+
+    def test_consumable_shop_and_validation(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        maps = {area["id"]: area for area in adventure["maps"]}
+        city, village, potion_shop = maps["village"], maps["starter_village"], maps["potion_shop"]
+        self.assertTrue(any(portal["target_map"] == "potion_shop" for portal in city["portals"]))
+        self.assertFalse(any(portal["target_map"] == "potion_shop" for portal in village["portals"]))
+        self.assertEqual({"heal", "restore_mp", "revive", "cleanse"}, {item["effect"]["type"] for item in adventure["consumables"]})
+        self.assertEqual([], adventure_errors(demo))
+        shop = potion_shop["shops"][0]
+        self.assertEqual("consumables", shop["kind"])
+        shop["stock"].append("iron_sword")
+        self.assertTrue(adventure_errors(demo))
+        shop["stock"].pop()
+        item = adventure["consumables"][0]
+        item["price"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+        item["price"] = 12
+        item["sell_price"] = 13
+        self.assertTrue(adventure_errors(demo))
+        item["sell_price"] = 6
+        amount = item["effect"].pop("amount")
+        self.assertTrue(adventure_errors(demo))
+        item["effect"]["amount"] = amount
+        item["id"] = "iron_sword"
+        self.assertTrue(adventure_errors(demo))
 
     def test_periodic_damage_validation(self):
         demo = read_package(ROOT / "games/demo/game.json")

@@ -247,5 +247,15 @@
   "term.condition.bleeding": "Sangramento",
   "term.condition_short.poison": "VEN",
   "term.condition_short.burn": "QUE",
-  "term.condition_short.bleeding": "SAN"
+  "term.condition_short.bleeding": "SAN",
+  "map.potion_shop.name": "Loja de Poções da Cidade",
+  "shop.potion_shop.3.2.name": "Alquimista Lyra",
+  "shop.potion_shop.3.2.greeting": "Boas-vindas! Precisam de poções ou remédios para a viagem?",
+  "item.health_potion.name": "Poção de Cura",
+  "item.greater_health_potion.name": "Poção de Cura Maior",
+  "item.mana_potion.name": "Poção de Mana",
+  "item.revival_tonic.name": "Tônico de Reviver",
+  "item.antidote.name": "Antídoto",
+  "item.burn_salve.name": "Pomada para Queimaduras",
+  "item.bandage.name": "Bandagem Coagulante"
 }
