@@ -103,8 +103,12 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	var menu_region := ui.rect("explore_menu" if ui.fullscreen_exploration else "equipment_menu")
 	var menu_button := _button(controls, ui.text("explore_menu"), menu_region.position, menu_region.size, _open_menu)
 	overlay_buttons["menu"] = menu_button
+	var action_region := ui.rect("explore_action" if ui.fullscreen_exploration else "action")
+	var action_button := _button(controls, ui.text("explore_action"), action_region.position, action_region.size, _interact)
+	overlay_buttons["action"] = action_button
 	if ui.fullscreen_exploration:
 		ui.style_overlay_button(menu_button)
+		ui.style_overlay_button(action_button)
 	fade_overlay = ColorRect.new()
 	fade_overlay.color = ui.color("fade")
 	fade_overlay.color.a = 0
@@ -244,7 +248,7 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if not suspended and state.npc_dialogue_active and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]:
+	if not suspended and not event.echo and state.npc_dialogue_active and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]:
 		_dismiss_dialogue()
 		get_viewport().set_input_as_handled()
 		return
@@ -255,8 +259,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_DOWN, KEY_S: _move(Vector2i.DOWN)
 		KEY_LEFT, KEY_A: _move(Vector2i.LEFT)
 		KEY_RIGHT, KEY_D: _move(Vector2i.RIGHT)
+		KEY_ENTER, KEY_SPACE, KEY_E:
+			if not event.echo:
+				_interact()
 		_: return
 	get_viewport().set_input_as_handled()
+
+func _interact() -> void:
+	if suspended or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog) or not controls.visible:
+		return
+	_stop_repeat()
+	if state.interact(facing):
+		_reset_walk()
+		_refresh()
 
 func _move(direction: Vector2i) -> void:
 	if suspended or state.npc_dialogue_active or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog):
@@ -265,7 +280,7 @@ func _move(direction: Vector2i) -> void:
 	var old_map := state.map_id
 	var old_cell := state.player
 	if state.move(direction):
-		if old_map != state.map_id or state.npc_dialogue_active:
+		if old_map != state.map_id:
 			_stop_repeat()
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty() and state.shop.is_empty():
 			walk_from = Vector2(old_cell)
@@ -578,10 +593,14 @@ func _resize_exploration() -> void:
 		for key: String in overlay_buttons:
 			var button: Button = overlay_buttons[key]
 			var layout := ui.rect("explore_" + key)
-			var offset := layout.position - Vector2(640, 0)
-			if key != "menu":
-				offset.y -= 360
-			button.position = Vector2(map_region.end.x, map_region.position.y if key == "menu" else map_region.end.y) + offset
+			if key == "action":
+				# Opposite the existing right-hand D-pad, anchored to the bottom-left.
+				button.position = Vector2(map_region.position.x, map_region.end.y) + layout.position - Vector2(0, 360)
+			else:
+				var offset := layout.position - Vector2(640, 0)
+				if key != "menu":
+					offset.y -= 360
+				button.position = Vector2(map_region.end.x, map_region.position.y if key == "menu" else map_region.end.y) + offset
 			button.size = layout.size
 	else:
 		ui.place(map_canvas, "map")

@@ -257,13 +257,12 @@ func advance_npcs() -> bool:
 	active_npcs()
 	return roaming_npcs.advance(player)
 
-func move(direction: Vector2i) -> bool:
-	if not maps.has(map_id) or game_over or battle != null or npc_dialogue_active or not healer.is_empty() or not shop.is_empty() or abs(direction.x) + abs(direction.y) != 1:
+## Interact only with a directly adjacent target; never move or roll an encounter.
+func interact(direction: Vector2i) -> bool:
+	if not maps.has(map_id) or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
-	if not is_walkable(current_map(), symbol):
-		return false
 	active_npcs()
 	var npc := roaming_npcs.at(destination)
 	if not npc.is_empty():
@@ -286,6 +285,18 @@ func move(direction: Vector2i) -> bool:
 				healer = event.duplicate(true)
 				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
 				return true
+	return false
+
+func move(direction: Vector2i) -> bool:
+	if not maps.has(map_id) or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
+		return false
+	var destination := player + direction
+	var symbol := tile_in(current_map().rows, destination)
+	if not is_walkable(current_map(), symbol) or symbol in ["H", "S"]:
+		return false
+	active_npcs()
+	if not roaming_npcs.at(destination).is_empty():
+		return false
 	var rows: Array = current_map().rows
 	if is_ground(current_map(), symbol) and current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
 		var exit: Dictionary = current_map().edge_exit

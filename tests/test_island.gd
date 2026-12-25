@@ -39,7 +39,7 @@ func _run() -> void:
 	check(state.zone_level() == 1 and not state.current_map().has("random_encounters"), "Clinic remains safe and level one")
 	var clinic_save := SaveStore.restore(SaveStore.snapshot(main.game_data.id, state), main.game_data)
 	check(not clinic_save.is_empty() and clinic_save.state.map_id == "starter_clinic", "Save restores the house interior")
-	check(_walk(state, Vector2i.UP, 3) and not state.healer.is_empty(), "Starter village healer is inside the house")
+	check(_walk(state, Vector2i.UP, 2) and state.interact(Vector2i.UP) and not state.healer.is_empty(), "Starter village healer is inside the house")
 	state.members[0].hp -= 1
 	check(state.heal(0), "Starter village healer restores health")
 	state.close_healer()
@@ -115,13 +115,13 @@ func _run() -> void:
 	check(state.zone_level() == 2, "City district is level two")
 	check(state.player == Vector2i(4, 5), "City entrance uses the existing district spawn")
 	check(state.move(Vector2i.LEFT) and _walk(state, Vector2i.UP, 2) and state.map_id == "clinic", "City clinic remains reachable")
-	check(_walk(state, Vector2i.UP, 3) and not state.healer.is_empty(), "Doctor still opens treatment")
+	check(_walk(state, Vector2i.UP, 2) and state.interact(Vector2i.UP) and not state.healer.is_empty(), "Doctor still opens treatment")
 	state.members[0].hp -= 1
 	check(state.heal(0), "Doctor still restores health")
 	state.close_healer()
 	check(_walk(state, Vector2i.DOWN, 3) and state.map_id == "village", "Clinic exits to city")
 	check(_walk(state, Vector2i.RIGHT, 4) and state.move(Vector2i.UP) and state.map_id == "equipment_shop", "City equipment shop remains reachable")
-	check(_walk(state, Vector2i.UP, 3) and not state.shop.is_empty() and state.shop_pending, "Merchant opens greeting before stock")
+	check(_walk(state, Vector2i.UP, 2) and state.interact(Vector2i.UP) and not state.shop.is_empty() and state.shop_pending, "Merchant opens greeting before stock")
 	check(state.answer_shop(true) and not state.shop_pending and not state.shop.stock.is_empty(), "Merchant opens stock after consent")
 	state.close_shop()
 	check(_walk(state, Vector2i.DOWN, 3) and state.map_id == "village", "Shop exits to city")
@@ -232,7 +232,9 @@ func _check_villagers(view: Control, state: State) -> void:
 	actors[1].position = Vector2i(9, 4)
 	state.player = first + Vector2i.DOWN
 	view._move(Vector2i.UP)
-	check(state.player == first + Vector2i.DOWN and state.npc_dialogue_active and view.status.text.begins_with("Mira:"), "Walking toward a villager displays dialogue without entering its tile")
+	check(not state.npc_dialogue_active and state.player == first + Vector2i.DOWN, "Walking into a villager only turns the party")
+	view.overlay_buttons.action.pressed.emit()
+	check(state.player == first + Vector2i.DOWN and state.npc_dialogue_active and view.status.text.begins_with("Mira:"), "Action opens the villager dialogue without entering its tile")
 	check(not view.controls.visible and view.map_canvas.visible and not view.status.visible and view.panel.dialogue != null, "Villager dialogue opens a bubble over the map")
 	var bubble: PanelContainer = view.panel.dialogue
 	var style := bubble.get_theme_stylebox("panel") as StyleBoxFlat

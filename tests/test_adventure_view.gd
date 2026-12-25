@@ -70,6 +70,11 @@ func _run() -> void:
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
 		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		view._move(direction)
+	if not view.state.healer.is_empty():
+		printerr("Movement must not open treatment")
+		quit(1)
+		return
+	view.overlay_buttons.action.pressed.emit()
 	if view.state.healer.is_empty() or view.panel == null or view.panel.dialogue == null or not view.map_canvas.visible or view.status.visible:
 		printerr("Treatment UI not visible")
 		quit(1)
@@ -124,6 +129,10 @@ func _check_shop_dialogue(view: Control) -> bool:
 	state.equipment.add("shortbow")
 	var inventory: Dictionary = state.equipment.inventory.duplicate(true)
 	view._move(Vector2i.UP)
+	if state.shop_pending or state.player != Vector2i(3, 3):
+		printerr("Movement must not start a merchant conversation")
+		return false
+	view.overlay_buttons.action.pressed.emit()
 	var yes := _find_button(view.panel, "Yes")
 	var no := _find_button(view.panel, "No")
 	if not state.shop_pending or yes == null or no == null or view.controls.visible or not view.map_canvas.visible or view.panel.dialogue == null or view.status.visible or not _has_label(view.panel, "Hello, travelers! Welcome. Would you like to buy something?"):
@@ -136,7 +145,7 @@ func _check_shop_dialogue(view: Control) -> bool:
 	if not state.shop.is_empty() or state.shop_pending or not view.controls.visible or state.player != Vector2i(3, 3) or state.gold != gold or state.equipment.inventory != inventory:
 		printerr("Declining a shop must return to exploration without changes")
 		return false
-	view._move(Vector2i.UP)
+	view.overlay_buttons.action.pressed.emit()
 	yes = _find_button(view.panel, "Yes")
 	if not state.shop_pending or yes == null:
 		printerr("Returning to the merchant must reopen the greeting")

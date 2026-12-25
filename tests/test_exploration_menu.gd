@@ -33,12 +33,14 @@ func _run() -> void:
 	check(not view.roster.visible and view.controls.visible, "Party sidebar is hidden during fullscreen exploration")
 	var menu: Button = view.overlay_buttons.menu
 	var down: Button = view.overlay_buttons.down
+	var action: Button = view.overlay_buttons.action
 	for key: String in view.overlay_buttons:
 		var button: Button = view.overlay_buttons[key]
 		var style := button.get_theme_stylebox("normal") as StyleBoxFlat
 		check(style.bg_color.a < 1.0 and style.bg_color.a >= 0.0 and view.get_viewport_rect().encloses(button.get_global_rect()), "Transparent, accessible touch control: " + key)
 	var initial_menu := menu.get_global_rect()
 	var initial_down := down.get_global_rect()
+	var initial_action := action.get_global_rect()
 	root.size = Vector2i(960, 360)
 	await process_frame
 	await process_frame
@@ -46,7 +48,39 @@ func _run() -> void:
 	check(view.map_canvas.terrain.size.x >= view.map_canvas.size.x and view.map_canvas.terrain.size.y >= view.map_canvas.size.y, "Starter village terrain covers the wide display")
 	check(view.map_canvas.tile_size <= view.map_canvas.base_tile_size * 2.0, "Fullscreen zoom remains bounded")
 	check(is_equal_approx(menu.get_global_rect().end.x, initial_menu.end.x + 320) and is_equal_approx(down.get_global_rect().end.x, initial_down.end.x + 320), "Controls follow right edge when viewport widens")
+	check(is_equal_approx(action.get_global_rect().position.x, initial_action.position.x), "Action stays anchored to the left on wide displays")
 	var old_position: Vector2i = view.state.player
+	var encounter_rng: int = view.state.random_encounters.rng.state
+	action.pressed.emit()
+	check(view.state.player == old_position and view.panel == null and view.state.random_encounters.rng.state == encounter_rng, "Action without a target does not move or roll an encounter")
+	# Exercise the new button through the actual viewport input path.
+	var villagers: Array = view.state.active_npcs()
+	villagers[0].position = Vector2i(5, 4)
+	villagers[1].position = Vector2i(9, 4)
+	view.state.player = Vector2i(5, 5)
+	view._move(Vector2i.UP)
+	var action_click := InputEventMouseButton.new()
+	action_click.button_index = MOUSE_BUTTON_LEFT
+	action_click.position = action.get_global_rect().get_center()
+	action_click.pressed = true
+	root.push_input(action_click)
+	action_click = action_click.duplicate()
+	action_click.pressed = false
+	root.push_input(action_click)
+	check(view.state.npc_dialogue_active and not view.controls.visible and view.state.player == Vector2i(5, 5), "Touch action opens dialogue with the faced NPC without moving")
+	view._dismiss_dialogue()
+	# Keyboard uses the same interaction path.
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.pressed = true
+	view._unhandled_key_input(key)
+	check(view.state.npc_dialogue_active, "Keyboard action opens dialogue")
+	view._dismiss_dialogue()
+	view.state.player = old_position
+	view.state.roaming_npcs.map_id = ""
+	view.facing = Vector2i.DOWN
+	view._reset_walk()
+	view._refresh()
 	view._start_repeat(Vector2i.RIGHT)
 	menu.pressed.emit()
 	check(view.panel is PartyMenu and view.menu_open and not view.controls.visible and not view.map_canvas.visible, "Menu opens party overview and hides exploration controls")
@@ -99,7 +133,8 @@ func _run() -> void:
 	view._refresh()
 	check(not view.controls.visible and not view.map_canvas.visible and view.roster.visible, "Combat retains contextual interface")
 	menu.pressed.emit()
-	check(not view.menu_open, "Menu cannot open during battle")
+	action.pressed.emit()
+	check(not view.menu_open and view.state.battle != null, "Exploration controls cannot act during battle")
 	main.queue_free()
 	await process_frame
 	print("%d fullscreen exploration and menu checks, %d failures" % [checks, failures])

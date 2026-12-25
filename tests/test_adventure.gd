@@ -50,9 +50,12 @@ func _initialize() -> void:
 	for direction: Vector2i in [Vector2i.LEFT, Vector2i.UP, Vector2i.UP]:
 		check(state.move(direction), "clinic route")
 	check(state.map_id == "clinic", "enter building")
-	for i in 3:
+	for i in 2:
 		check(state.move(Vector2i.UP), "approach doctor")
-	check(not state.healer.is_empty(), "doctor interaction")
+	check(not state.move(Vector2i.UP) and state.healer.is_empty(), "Movement cannot open treatment")
+	var doctor_position := state.player
+	check(not state.interact(Vector2i.DOWN) and not state.interact(Vector2i(1, 1)), "Action requires a cardinal adjacent target")
+	check(state.interact(Vector2i.UP) and not state.healer.is_empty() and state.player == doctor_position, "Doctor interaction via action")
 	check(not state.heal(0) and state.gold == int(config.starting_gold), "no charge for healthy member")
 	state.close_healer()
 	for i in 3:
@@ -91,8 +94,9 @@ func _initialize() -> void:
 	for direction: Vector2i in [Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		check(state.move(direction), "return to doctor")
 	check(state.map_id == "clinic", "clinic re-entry")
-	for i in 3:
+	for i in 2:
 		check(state.move(Vector2i.UP), "approach doctor again")
+	check(state.interact(Vector2i.UP), "Action reopens treatment")
 	var gold_before_healing := state.gold
 	var treatment_cost := int(state.healer.cost)
 	check(state.heal(0) and state.gold == gold_before_healing - treatment_cost and state.members[0].hp == state.members[0].max_hp, "paid healing")

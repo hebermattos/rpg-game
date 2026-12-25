@@ -137,6 +137,7 @@ func _run() -> void:
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
 		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		view._move(direction)
+	view.overlay_buttons.action.pressed.emit()
 	check(not view.state.healer.is_empty(), "Clinic remains reachable after combat")
 	var gold_before_healing := int(view.state.gold)
 	var treatment_cost := int(view.state.healer.cost)

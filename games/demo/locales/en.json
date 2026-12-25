@@ -116,5 +116,6 @@
   "skill_unlocked": "Unlocked",
   "skill_locked": "Locked",
   "enemy_group_appears": "{0} enemies appear!",
-  "dialogue_continue": "Continue"
+  "dialogue_continue": "Continue",
+  "explore_action": "Action"
 }

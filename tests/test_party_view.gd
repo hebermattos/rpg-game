@@ -73,6 +73,8 @@ func _run() -> void:
 	world.state.map_id = "equipment_shop"
 	world.state.player = Vector2i(3, 3)
 	world._move(Vector2i.UP)
+	check(world.overlay_buttons.action.text == "Ação" and not world.state.shop_pending, "Localized action button is required to talk")
+	world.overlay_buttons.action.pressed.emit()
 	check(world.state.shop_pending and world.header.text == "Mercador Alden" and world.state.shop.greeting.begins_with("Olá, viajantes!"), "Merchant name and dialogue are localized")
 	var decline := _button(world.panel, "Não")
 	check(decline != null and _button(world.panel, "Sim") != null, "Merchant choices localized")

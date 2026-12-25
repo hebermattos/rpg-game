@@ -122,5 +122,6 @@
   "skill_unlocked": "Desbloqueada",
   "skill_locked": "Bloqueada",
   "enemy_group_appears": "{0} inimigos aparecem!",
-  "dialogue_continue": "Continuar"
+  "dialogue_continue": "Continuar",
+  "explore_action": "Ação"
 }
