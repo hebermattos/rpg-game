@@ -2,7 +2,7 @@
   "enabled": true,
   "clips": {
     "walk": {
-      "duration_ms": 230,
+      "duration_ms": 350,
       "poses": [
         {},
         {
