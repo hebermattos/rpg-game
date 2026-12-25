@@ -122,5 +122,6 @@
         "sprite": "tree_canopy"
       }
     ]
-  }
+  },
+  "npc_step_interval_ms": 3000
 }
