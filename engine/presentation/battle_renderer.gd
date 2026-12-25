@@ -97,7 +97,7 @@ func _draw_fallback(battle: RefCounted) -> void:
 		draw_rect(Rect2(Vector2(154, 178), Vector2(128.0 * battle.enemy_hp / int(battle.enemy.hp), 8)), ui.color("accent"))
 
 func _draw_arena() -> void:
-	if atlas.textures.is_empty() or state.maps.is_empty():
+	if atlas.textures.is_empty() or not state.has_active_map():
 		return
 	var theme := atlas.theme_for(state.current_map())
 	if not theme.is_empty():

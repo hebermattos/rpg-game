@@ -11,6 +11,7 @@
   "enemies": {
     "$file": "combat/enemies.json"
   },
+  "map_directory": "areas",
   "maps": [
     {
       "$file": "maps/village.json"

@@ -23,21 +23,45 @@ static func fields_for(game: Dictionary) -> Dictionary:
 	for enemy: Dictionary in adventure.get("enemies", []):
 		_field(fields, "enemy." + enemy.id, enemy, "name")
 	for area: Dictionary in adventure.get("maps", []):
-		_field(fields, "map." + area.id, area, "name")
-		for npc: Dictionary in area.get("npcs", []):
-			var prefix := "npc.%s.%s" % [area.id, npc.id]
-			_field(fields, prefix, npc, "name")
-			_field(fields, prefix, npc, "dialogue")
-		for shop: Dictionary in area.get("shops", []):
-			var prefix := "shop.%s.%d.%d" % [area.id, int(shop.x), int(shop.y)]
-			_field(fields, prefix, shop, "name")
-			_field(fields, prefix, shop, "greeting")
+		fields.merge(map_fields(area))
 	for group: Array in adventure.get("equipment_catalogs", []):
 		for item: Dictionary in group:
 			_field(fields, "item." + item.id, item, "name")
 	for item: Dictionary in adventure.get("consumables", []):
 		_field(fields, "item." + item.id, item, "name")
 	return fields
+
+static func map_fields(area: Dictionary) -> Dictionary:
+	var fields := {}
+	_field(fields, "map." + area.id, area, "name")
+	for npc: Dictionary in area.get("npcs", []):
+		var prefix := "npc.%s.%s" % [area.id, npc.id]
+		_field(fields, prefix, npc, "name")
+		_field(fields, prefix, npc, "dialogue")
+	for shop: Dictionary in area.get("shops", []):
+		var prefix := "shop.%s.%d.%d" % [area.id, int(shop.x), int(shop.y)]
+		_field(fields, prefix, shop, "name")
+		_field(fields, prefix, shop, "greeting")
+	return fields
+
+static func validate_map(area: Dictionary, languages: Array) -> Array[String]:
+	var errors: Array[String] = []
+	var fields := map_fields(area)
+	for locale: String in area.get("translations", {}):
+		if locale not in languages:
+			errors.append("Presentation: unavailable map locale '%s'" % locale)
+		for key: String in area.translations[locale]:
+			if not fields.has(key):
+				errors.append("Presentation: unknown map text '%s'" % key)
+	return errors
+
+static func localize_map(area: Dictionary, locale: String) -> void:
+	var translations: Dictionary = area.get("translations", {}).get(locale, {})
+	var fields := map_fields(area)
+	for key: String in translations:
+		if fields.has(key):
+			var field: Array = fields[key]
+			field[0][field[1]] = translations[key]
 
 static func apply(game: Dictionary, locale: String, include_visuals: bool = true) -> Dictionary:
 	var source := game
@@ -59,12 +83,17 @@ static func apply(game: Dictionary, locale: String, include_visuals: bool = true
 		if fields.has(key):
 			var field: Array = fields[key]
 			field[0][field[1]] = presentation.content_locales[locale][key]
+	for area: Dictionary in result.modules.get("adventure", {}).get("maps", []):
+		localize_map(area, locale)
 	return result
 
 static func validate(game: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var presentation: Dictionary = game.get("modules", {}).get("presentation", {})
 	var fields := fields_for(game)
+	var languages: Array = ["en"] + presentation.get("locales", {}).keys()
+	for area: Dictionary in game.get("modules", {}).get("adventure", {}).get("maps", []):
+		errors.append_array(validate_map(area, languages))
 	for locale: String in presentation.get("language_choices", {}):
 		if not supports(presentation, locale):
 			errors.append("Presentation: unavailable language choice '%s'" % locale)

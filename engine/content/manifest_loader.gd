@@ -7,7 +7,8 @@ const Validator = preload("res://engine/content/schema_validator.gd")
 const GridWorld = preload("res://engine/world/grid_world.gd")
 const PartyRoster = preload("res://engine/party/party_roster.gd")
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
-const AdventureState = preload("res://engine/adventure/adventure_state.gd")
+const AdventureValidator = preload("res://engine/adventure/adventure_validator.gd")
+const MapRepository = preload("res://engine/content/map_repository.gd")
 const SCHEMA_PATH := "res://schemas/game.schema.json"
 static var bundled_schema: Dictionary = {}
 
@@ -39,6 +40,10 @@ static func load_manifest(path: String) -> Dictionary:
 			presentation_errors.append("Presentation: missing title background '%s'" % art)
 		if not presentation_errors.is_empty():
 			return {"ok": false, "data": {}, "errors": presentation_errors}
+	else:
+		var localization_errors := GameLocalization.validate(data)
+		if not localization_errors.is_empty():
+			return {"ok": false, "data": {}, "errors": localization_errors}
 	if data.modules.has("world"):
 		var world_errors := GridWorld.validate_rows(data.modules.world.rows)
 		if not world_errors.is_empty():
@@ -50,39 +55,42 @@ static func load_manifest(path: String) -> Dictionary:
 	if data.modules.has("adventure"):
 		if not data.modules.has("party"):
 			return _failure("Adventure requires a party module")
-		var adventure_errors := AdventureState.validate_config(data.modules.adventure, data.modules.party)
-		if data.modules.adventure.has("visuals"):
+		var adventure: Dictionary = data.modules.adventure
+		var adventure_errors: Array[String] = []
+		if not adventure.has("maps") and not adventure.has("map_directory"):
+			return _failure("Adventure requires inline maps or a map directory")
+		if adventure.has("visuals"):
 			var visual_data: Dictionary = data.modules.adventure.visuals
 			var catalog_errors := PixelAtlas.normalize_catalog(visual_data)
 			if not catalog_errors.is_empty():
 				return {"ok": false, "data": {}, "errors": catalog_errors}
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
 			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
-			for map: Dictionary in data.modules.adventure.maps:
-				for portal: Dictionary in map.portals:
-					if portal.has("sprite") and not visual_data.sprites.has(portal.sprite):
-						adventure_errors.append("Visuals: unknown portal sprite '%s' in %s" % [portal.sprite, map.id])
-				for npc: Dictionary in map.get("npcs", []):
-					if npc.has("sprite") and not visual_data.sprites.has(npc.sprite):
-						adventure_errors.append("Visuals: unknown NPC sprite '%s' in %s" % [npc.sprite, map.id])
-				for shop: Dictionary in map.get("shops", []):
-					if shop.has("sprite") and not visual_data.sprites.has(shop.sprite):
-						adventure_errors.append("Visuals: unknown shop sprite '%s' in %s" % [shop.sprite, map.id])
-				for symbol: String in map.get("terrain", {}):
-					for sprite: String in map.terrain[symbol].get("sprites", []):
-						if not visual_data.sprites.has(sprite):
-							adventure_errors.append("Visuals: unknown terrain sprite '%s' in %s" % [sprite, map.id])
-				for layer: String in map.get("layers", {}):
-					var occupied: Dictionary = {}
-					for cell: Dictionary in map.layers[layer]:
-						var at := Vector2i(int(cell.x), int(cell.y))
-						if at.y >= map.rows.size() or at.x >= map.rows[at.y].length() or occupied.has(at):
-							adventure_errors.append("Visuals: invalid or duplicate layer cell in %s/%s" % [map.id, layer])
-						occupied[at] = true
-						if not visual_data.sprites.has(cell.sprite):
-							adventure_errors.append("Visuals: unknown layer sprite %s" % cell.sprite)
-				if map.has("theme") and not visual_data.themes.has(map.theme):
-					adventure_errors.append("Visuals: unknown theme '%s'" % map.theme)
+			for map: Dictionary in data.modules.adventure.get("maps", []):
+				adventure_errors.append_array(PixelAtlas.validate_map(map, visual_data))
+		var lookup := Callable()
+		var repository: MapRepository
+		if adventure.has("map_directory"):
+			# Only the trusted entry path selects the filesystem root. Internal
+			# metadata is injected after schema validation, never read from JSON.
+			adventure["_map_root"] = path.get_base_dir()
+			adventure["_map_languages"] = ["en"] + data.modules.get("presentation", {}).get("locales", {}).keys()
+			if adventure.has("visuals"):
+				var refs := {"sprites": {}, "themes": {}}
+				for sprite: String in adventure.visuals.sprites:
+					refs.sprites[sprite] = true
+				for theme: String in adventure.visuals.themes:
+					refs.themes[theme] = true
+				adventure["_map_visual_refs"] = refs
+			repository = MapRepository.new()
+			repository.setup(adventure)
+			for map: Dictionary in adventure.get("maps", []):
+				if repository.contains_external(map.id):
+					adventure_errors.append("Adventure: duplicate inline and external map '%s'" % map.id)
+			lookup = repository.lookup
+		adventure_errors.append_array(AdventureValidator.validate_config(adventure, data.modules.party, lookup))
+		if repository != null and not adventure_errors.is_empty():
+			adventure_errors.append_array(repository.errors)
 		if not adventure_errors.is_empty():
 			return {"ok": false, "data": {}, "errors": adventure_errors}
 	data["schema_version"] = int(data["schema_version"])

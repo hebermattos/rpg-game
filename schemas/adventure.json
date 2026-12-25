@@ -7,8 +7,7 @@
     "vitality_attribute",
     "attack_attributes",
     "defense_attribute",
-    "enemies",
-    "maps"
+    "enemies"
   ],
   "additionalProperties": false,
   "properties": {
@@ -48,6 +47,10 @@
     },
     "maps": {
       "$ref": "maps.json"
+    },
+    "map_directory": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
     },
     "visuals": {
       "$ref": "visuals.json"

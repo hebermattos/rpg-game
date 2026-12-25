@@ -64,6 +64,7 @@ MAX_PACKAGE_BYTES = 524288
 MAX_PACKAGE_FILES = 64
 MAX_PACKAGE_DEPTH = 64
 MAX_SPRITES = 512
+MAP_ID_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 REFERENCE_PATTERN = re.compile(r"[a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)*[.]json")
 
 
@@ -109,6 +110,46 @@ def read_package(path, reference_key="$file"):
         return value
 
     return load(root / path.name, 0)
+
+
+def read_external_maps(manifest_path, manifest, schema):
+    """Validate each independent map package; no runtime world-wide index exists."""
+    adventure = manifest.get("modules", {}).get("adventure", {})
+    directory = adventure.get("map_directory")
+    if directory is None:
+        return []
+    if not MAP_ID_PATTERN.fullmatch(directory):
+        raise ValueError("Invalid map directory")
+    root = manifest_path.parent / directory
+    if root.is_symlink():
+        raise ValueError(f"Symlink map directory is not allowed: {root}")
+    if not root.exists():
+        return []
+    if not root.is_dir():
+        raise ValueError(f"Map directory is not a directory: {root}")
+    map_schema = schema["properties"]["modules"]["properties"]["adventure"]["properties"]["maps"]["items"]
+    validator = Draft202012Validator(map_schema)
+    maps = []
+    for folder in sorted(root.iterdir()):
+        if folder.is_symlink():
+            raise ValueError(f"Symlink map package is not allowed: {folder}")
+        if not folder.is_dir():
+            continue  # Documentation and other non-package files
+        if not MAP_ID_PATTERN.fullmatch(folder.name):
+            raise ValueError(f"Invalid map directory ID: {folder}")
+        entry = folder / "map.json"
+        if entry.is_symlink():
+            raise ValueError(f"Symlink map entry is not allowed: {entry}")
+        area = read_package(entry)
+        error = next(validator.iter_errors(area), None)
+        if error is not None:
+            raise ValueError(f"{entry}: {error.json_path}: {error.message}")
+        if area["id"] != folder.name:
+            raise ValueError(f"Map ID does not match directory: {folder}")
+        if "zone_level" not in area:
+            raise ValueError(f"External map requires zone_level: {entry}")
+        maps.append(area)
+    return maps
 
 
 def world_errors(manifest):
@@ -194,7 +235,7 @@ def party_errors(manifest):
     return errors
 
 
-def adventure_errors(manifest):
+def adventure_errors(manifest, external_maps=()):
     modules = manifest.get("modules", {})
     adventure = modules.get("adventure")
     if adventure is None:
@@ -206,9 +247,13 @@ def adventure_errors(manifest):
     for key in [adventure["vitality_attribute"], adventure["defense_attribute"], *adventure["attack_attributes"]]:
         if key not in attributes:
             errors.append(f"Adventure: unknown combat attribute '{key}'")
-    maps = {area["id"]: area for area in adventure["maps"]}
+    inline = adventure.get("maps", [])
+    areas = [*inline, *external_maps]
+    maps = {area["id"]: area for area in areas}
+    if "maps" not in adventure and "map_directory" not in adventure:
+        errors.append("Adventure requires inline maps or a map directory")
     enemies = {enemy["id"] for enemy in adventure["enemies"]}
-    if len(maps) != len(adventure["maps"]):
+    if len(maps) != len(areas):
         errors.append("Adventure: duplicate map")
     if len(enemies) != len(adventure["enemies"]):
         errors.append("Adventure: duplicate enemy")
@@ -233,7 +278,7 @@ def adventure_errors(manifest):
         if (effect["type"] == "cleanse" and ("condition" not in effect or "amount" in effect) or
                 effect["type"] != "cleanse" and ("amount" not in effect or "condition" in effect)):
             errors.append("Adventure: invalid consumable effect")
-    for area in adventure["maps"]:
+    for area in areas:
         for shop in area.get("shops", []):
             for item_id in shop["stock"]:
                 if item_id not in items or ((items[item_id].get("type") == "consumable") != (shop.get("kind", "equipment") == "consumables")):
@@ -245,6 +290,7 @@ def adventure_errors(manifest):
                 and 1 <= level <= max_zone_level and level % 1 == 0)
 
     zone_ids = set()
+    inline_ids = {area["id"] for area in inline}
     assigned = set()
     for zone in adventure.get("zones", []):
         if zone["id"] in zone_ids:
@@ -253,10 +299,10 @@ def adventure_errors(manifest):
         if not valid_zone_level(zone["level"]):
             errors.append(f"Adventure: invalid zone level for {zone['id']} (outside character progression range)")
         for map_id in zone["maps"]:
-            if map_id not in maps or map_id in assigned:
+            if map_id not in inline_ids or map_id in assigned:
                 errors.append(f"Adventure: unknown or duplicate zone map {map_id}")
             assigned.add(map_id)
-    if "zones" in adventure and assigned != maps.keys():
+    if "zones" in adventure and assigned != inline_ids:
         errors.append("Adventure: all maps must belong to a zone")
 
     def tile(rows, x, y):
@@ -274,7 +320,9 @@ def adventure_errors(manifest):
         symbol = tile(rows, x, y)
         return symbol != "P" and symbol not in "DHMS#" and ground(area, symbol)
 
-    for area in adventure["maps"]:
+    for area in areas:
+        if "zone_level" in area and not valid_zone_level(area["zone_level"]):
+            errors.append(f"Adventure: invalid map zone level in '{area['id']}'")
         pool_ids = set()
         for entry in area.get("random_encounters", {}).get("pool", []):
             enemy = entry["enemy"]
@@ -351,7 +399,7 @@ def adventure_errors(manifest):
     return errors
 
 
-def visual_errors(manifest):
+def visual_errors(manifest, external_maps=()):
     adventure = manifest.get("modules", {}).get("adventure", {})
     visuals = adventure.get("visuals")
     if visuals is None:
@@ -404,7 +452,7 @@ def visual_errors(manifest):
     for ref in refs:
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")
-    for area in adventure["maps"]:
+    for area in [*adventure.get("maps", []), *external_maps]:
         for portal in area["portals"]:
             if "sprite" in portal and portal["sprite"] not in sprites:
                 errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
@@ -419,18 +467,48 @@ def visual_errors(manifest):
                 if sprite not in sprites:
                     errors.append(f"Visuals: unknown terrain sprite '{sprite}' in '{area['id']}'")
         for cells in area.get("layers", {}).values():
+            occupied = set()
             for cell in cells:
+                x, y = int(cell["x"]), int(cell["y"])
+                if y >= len(area["rows"]) or x >= len(area["rows"][y]) or (x, y) in occupied:
+                    errors.append(f"Visuals: invalid or duplicate layer cell in '{area['id']}'")
+                occupied.add((x, y))
                 if cell["sprite"] not in sprites:
                     errors.append(f"Visuals: unknown layer sprite '{cell['sprite']}' in '{area['id']}'")
         if "theme" in area and area["theme"] not in visuals["themes"]:
             errors.append(f"Visuals: unknown theme '{area['theme']}'")
     return errors
 
-def presentation_errors(manifest):
-    config = manifest.get("modules", {}).get("presentation")
-    if config is None:
-        return []
+def map_text_fields(area):
+    fields = {f"map.{area['id']}.name"}
+    for npc in area.get("npcs", []):
+        fields.update(f"npc.{area['id']}.{npc['id']}.{key}" for key in ("name", "dialogue"))
+    for shop in area.get("shops", []):
+        prefix = f"shop.{area['id']}.{int(shop['x'])}.{int(shop['y'])}"
+        fields.update(f"{prefix}.{key}" for key in ("name", "greeting") if key in shop)
+    return fields
+
+
+def map_translation_errors(manifest, external_maps):
+    modules = manifest.get("modules", {})
+    adventure = modules.get("adventure", {})
+    available = {"en", *modules.get("presentation", {}).get("locales", {}).keys()}
     errors = []
+    for area in [*adventure.get("maps", []), *external_maps]:
+        fields = map_text_fields(area)
+        for locale, translations in area.get("translations", {}).items():
+            if locale not in available:
+                errors.append(f"Presentation: unavailable map locale '{locale}'")
+            for key in translations.keys() - fields:
+                errors.append(f"Presentation: unknown map text '{key}'")
+    return errors
+
+
+def presentation_errors(manifest, external_maps=()):
+    config = manifest.get("modules", {}).get("presentation")
+    errors = map_translation_errors(manifest, external_maps)
+    if config is None:
+        return errors
     defaults = read_json(ROOT / "engine/presentation/ui_defaults.json")
     strings = read_json(ROOT / "engine/content/strings.json")
     locales = config.get("locales", {})
@@ -446,13 +524,8 @@ def presentation_errors(manifest):
         fields.update(f"class.{job['id']}.{key}" for key in ("name", "role"))
         fields.update(f"skill.{job['id']}.{skill['id']}.name" for skill in job["skills"])
     fields.update(f"enemy.{enemy['id']}.name" for enemy in adventure.get("enemies", []))
-    fields.update(f"map.{area['id']}.name" for area in adventure.get("maps", []))
     for area in adventure.get("maps", []):
-        for npc in area.get("npcs", []):
-            fields.update(f"npc.{area['id']}.{npc['id']}.{key}" for key in ("name", "dialogue"))
-        for shop in area.get("shops", []):
-            prefix = f"shop.{area['id']}.{shop['x']}.{shop['y']}"
-            fields.update(f"{prefix}.{key}" for key in ("name", "greeting") if key in shop)
+        fields.update(map_text_fields(area))
     fields.update(f"item.{item['id']}.name" for group in adventure.get("equipment_catalogs", []) for item in group)
     fields.update(f"item.{item['id']}.name" for item in adventure.get("consumables", []))
     for language in config.get("language_choices", {}):
@@ -510,7 +583,16 @@ def main():
         if errors:
             failed = True
             continue
-        semantic_errors = world_errors(manifest) + party_errors(manifest) + adventure_errors(manifest) + visual_errors(manifest) + presentation_errors(manifest)
+        try:
+            external_maps = read_external_maps(path, manifest, schema)
+        except (OSError, ValueError) as error:
+            print(f"{relative}: {error}", file=sys.stderr)
+            failed = True
+            continue
+        semantic_errors = (world_errors(manifest) + party_errors(manifest)
+                           + adventure_errors(manifest, external_maps)
+                           + visual_errors(manifest, external_maps)
+                           + presentation_errors(manifest, external_maps))
         if semantic_errors:
             for error in semantic_errors:
                 print(f"{relative}: {error}", file=sys.stderr)

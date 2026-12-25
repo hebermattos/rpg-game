@@ -119,7 +119,7 @@ func _variant_index(cell: Vector2i, count: int) -> int:
 
 
 func _draw_terrain() -> void:
-	if state.maps.is_empty():
+	if not state.has_active_map():
 		return
 	var rows: Array = state.current_map().rows
 	var step := tile_size
@@ -189,7 +189,7 @@ func _draw_terrain() -> void:
 	_draw_layer(terrain, "objects")
 	for event: Dictionary in state.current_map().portals:
 		var pos := origin + Vector2(int(event.x), int(event.y)) * step
-		var target: String = state.maps[event.target_map].name
+		var target: String = state.map_for(event.target_map).get("name", event.target_map)
 		terrain.draw_string(font, pos + Vector2(0, -3), target, HORIZONTAL_ALIGNMENT_LEFT, -1, ui.font("portal"), ui.color("accent"))
 
 
@@ -199,11 +199,11 @@ func _draw_layer(canvas: Control, layer: String) -> void:
 		PixelDrawing.sprite(canvas, atlas.texture(entry.sprite), Rect2(at, Vector2.ONE * tile_size))
 
 func _draw_foreground() -> void:
-	if not state.maps.is_empty():
+	if state.has_active_map():
 		_draw_layer(foreground, "foreground")
 
 func _draw_actor() -> void:
-	if state.maps.is_empty():
+	if not state.has_active_map():
 		return
 	for npc: Dictionary in state.active_npcs():
 		var cell: Vector2 = npc_visual_positions.get(npc.definition.id, Vector2(npc.position))

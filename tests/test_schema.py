@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from tools.validate_content import party_errors, adventure_errors, visual_errors, read_package, presentation_errors
+from tools.validate_content import party_errors, adventure_errors, visual_errors, read_package, read_external_maps, presentation_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +19,57 @@ class ManifestSchemaTest(unittest.TestCase):
         for path in ["games/demo/game.json", "tests/fixtures/alternate.json", "tests/fixtures/reuse.json"]:
             with self.subTest(path=path):
                 self.assertTrue(self.validator.is_valid(read_package(ROOT / path)))
+
+    def test_independent_world_map_packages(self):
+        manifest = read_package(ROOT / "tests/fixtures/reuse.json")
+        adventure = manifest["modules"]["adventure"]
+        adventure.pop("maps")
+        adventure["map_directory"] = "areas"
+        adventure["start_map"] = "city_000"
+        self.assertTrue(self.validator.is_valid(manifest))
+        schema = self.validator.schema
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = root / "game.json"
+            entry.write_text(json.dumps(manifest))
+            for n in range(128):
+                id_ = f"city_{n:03}"
+                folder = root / "areas" / id_
+                folder.mkdir(parents=True)
+                area = {
+                    "id": id_, "name": id_, "zone_level": 2,
+                    "rows": {"$file": "rows.json"},
+                    "portals": [{"x": 2, "y": 1, "target_map": f"city_{(n+1)%128:03}",
+                                 "target_x": 1, "target_y": 1}],
+                    "healers": [], "encounters": [],
+                    "translations": {"test": {f"map.{id_}.name": "Local name"}}
+                }
+                (folder / "rows.json").write_text(json.dumps(["#####", "#PD.#", "#####"]))
+                (folder / "map.json").write_text(json.dumps(area) + " " * 5000)
+            areas = read_external_maps(entry, manifest, schema)
+            self.assertEqual(128, len(areas))
+            self.assertEqual([], adventure_errors(manifest, areas))
+            self.assertEqual([], presentation_errors(manifest, areas))
+            areas[-1]["portals"][0]["target_map"] = "missing"
+            self.assertTrue(any("invalid portal destination" in error for error in adventure_errors(manifest, areas)))
+            areas[-1]["portals"][0]["target_map"] = "city_000"
+            areas[-1]["translations"]["test"]["npc.unknown.name"] = "Unknown"
+            self.assertTrue(any("unknown map text" in error for error in presentation_errors(manifest, areas)))
+            adventure["maps"] = [areas[0]]
+            self.assertIn("Adventure: duplicate map", adventure_errors(manifest, areas))
+            adventure.pop("maps")
+            last = root / "areas/city_127/map.json"
+            invalid = json.loads(last.read_text())
+            invalid["id"] = "wrong"
+            last.write_text(json.dumps(invalid))
+            with self.assertRaisesRegex(ValueError, "ID does not match"):
+                read_external_maps(entry, manifest, schema)
+            invalid["id"] = "city_127"
+            last.write_text(json.dumps(invalid))
+            last.unlink()
+            last.symlink_to(root / "areas/city_000/map.json")
+            with self.assertRaisesRegex(ValueError, "Symlink"):
+                read_external_maps(entry, manifest, schema)
 
     def test_grouped_sprite_catalog(self):
         demo = read_package(ROOT / "games/demo/game.json")

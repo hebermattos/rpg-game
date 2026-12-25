@@ -275,6 +275,7 @@ func _move(direction: Vector2i) -> void:
 	facing = direction
 	var old_map := state.map_id
 	var old_cell := state.player
+	var old_message := state.message
 	if state.move(direction):
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty() and state.shop.is_empty():
 			walk_from = Vector2(old_cell)
@@ -290,6 +291,8 @@ func _move(direction: Vector2i) -> void:
 		else:
 			_refresh()
 	else:
+		if state.message != old_message:
+			status.text = state.message
 		_redraw_map()
 
 func _reset_walk() -> void:
@@ -472,7 +475,7 @@ func _refresh() -> void:
 
 func _draw() -> void:
 	draw_rect(ui.rect("canvas"), ui.color("background"))
-	if state.maps.is_empty() or menu_open or equipment_member >= 0 or (ui.fullscreen_exploration and map_canvas != null and map_canvas.visible):
+	if not state.has_active_map() or menu_open or equipment_member >= 0 or (ui.fullscreen_exploration and map_canvas != null and map_canvas.visible):
 		return
 	draw_rect(ui.rect("sidebar"), ui.color("sidebar"))
 	if not atlas.textures.is_empty():

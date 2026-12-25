@@ -7,6 +7,7 @@ const PartyResources = preload("res://engine/party/party_resources.gd")
 const AdventureEvents = preload("res://engine/adventure/adventure_events.gd")
 const AdventureValidator = preload("res://engine/adventure/adventure_validator.gd")
 const MapRules = preload("res://engine/adventure/map_rules.gd")
+const MapRepository = preload("res://engine/content/map_repository.gd")
 const RoamingNpcs = preload("res://engine/adventure/roaming_npcs.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Equipment = preload("res://engine/party/equipment.gd")
@@ -16,6 +17,8 @@ const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
 var config: Dictionary
 var maps: Dictionary = {}
+var map_repository := MapRepository.new()
+var active_area: Dictionary = {}
 var enemies: Dictionary = {}
 var map_id: String
 var player: Vector2i
@@ -73,6 +76,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	config.erase("visuals")
 	config = config.duplicate(true)
 	maps.clear()
+	active_area = {}
 	enemies.clear()
 	defeated.clear()
 	roaming_npcs = RoamingNpcs.new()
@@ -105,11 +109,16 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 		if config.has("mana"):
 			member.max_mp = PartyResources.mana_max(member, config, equipment)
 			member.mp = member.max_mp
-	for map: Dictionary in config.maps:
+	for map: Dictionary in config.get("maps", []):
 		maps[map.id] = map
+	map_repository.setup(config, catalog.locale)
 	for enemy: Dictionary in config.enemies:
 		enemies[enemy.id] = enemy
 	map_id = config.start_map
+	if current_map().is_empty():
+		game_over = true
+		message = catalog.text("map_unavailable")
+		return
 	random_encounters.reset(current_map().get("random_encounters", {}))
 	for y in current_map().rows.size():
 		var x: int = current_map().rows[y].find("P")
@@ -122,23 +131,37 @@ func _mana_max(member: Dictionary) -> int:
 	return PartyResources.mana_max(member, config, equipment)
 
 func current_map() -> Dictionary:
-	return maps[map_id]
+	if maps.has(map_id):
+		return maps[map_id]
+	if active_area.get("id") != map_id:
+		active_area = map_repository.lookup(map_id)
+	return active_area
+
+func map_for(id: String) -> Dictionary:
+	if id == map_id:
+		return current_map()
+	if maps.has(id):
+		return maps[id]
+	return map_repository.lookup(id)
+
+func has_active_map() -> bool:
+	return not current_map().is_empty()
 
 func active_npcs() -> Array[Dictionary]:
-	if not maps.has(map_id):
+	if not has_active_map():
 		return []
 	roaming_npcs.sync(current_map(), player)
 	return roaming_npcs.actors
 
 func advance_npcs() -> bool:
-	if not maps.has(map_id) or not can_manage_equipment():
+	if not has_active_map() or not can_manage_equipment():
 		return false
 	active_npcs()
 	return roaming_npcs.advance(player)
 
 ## Interact only with a directly adjacent target; never move or roll an encounter.
 func interact(direction: Vector2i) -> bool:
-	if not maps.has(map_id) or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
+	if not has_active_map() or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
@@ -167,7 +190,7 @@ func interact(direction: Vector2i) -> bool:
 	return false
 
 func move(direction: Vector2i) -> bool:
-	if not maps.has(map_id) or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
+	if not has_active_map() or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
@@ -179,15 +202,14 @@ func move(direction: Vector2i) -> bool:
 	var rows: Array = current_map().rows
 	if is_ground(current_map(), symbol) and current_map().has("edge_exit") and MapRules.is_edge(rows, destination):
 		var exit: Dictionary = current_map().edge_exit
-		_enter_map(exit)
-		return true
-	player = destination
+		return _enter_map(exit)
 	if symbol == "D":
 		for event: Dictionary in current_map().portals:
 			if Vector2i(int(event.x), int(event.y)) == destination:
-				_enter_map(event)
-				break
-	elif symbol == "M":
+				return _enter_map(event)
+		return false
+	player = destination
+	if symbol == "M":
 		var key := "%s:%d:%d" % [map_id, player.x, player.y]
 		if not defeated.has(key):
 			for event: Dictionary in current_map().encounters:
@@ -200,14 +222,20 @@ func move(direction: Vector2i) -> bool:
 			_start_group(group)
 	return true
 
-func _enter_map(destination: Dictionary) -> void:
+func _enter_map(destination: Dictionary) -> bool:
+	var target := map_for(destination.target_map)
+	if target.is_empty() or not AdventureValidator.valid_arrival(target, destination):
+		message = catalog.text("map_unavailable")
+		return false
 	var previous := map_id
 	map_id = destination.target_map
+	active_area = target
 	roaming_npcs.map_id = ""
 	player = Vector2i(int(destination.target_x), int(destination.target_y))
 	random_encounters.reset(current_map().get("random_encounters", {}))
 	message = catalog.text("entered", [current_map().name])
 	events.map_entered.emit(previous, map_id)
+	return true
 
 func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
 	_start_group([enemy_id], fixed_key)
@@ -354,7 +382,10 @@ func close_shop() -> void:
 
 func zone_level() -> int:
 	var symbol := tile_in(current_map().rows, player)
-	return ZoneRules.level_for(config, map_id, current_map().get("terrain", {}).get(symbol, {}))
+	var terrain: Dictionary = current_map().get("terrain", {}).get(symbol, {})
+	if current_map().has("zone_level"):
+		return int(terrain.get("zone_level", current_map().zone_level))
+	return ZoneRules.level_for(config, map_id, terrain)
 
 func can_manage_equipment() -> bool:
 	return battle == null and not game_over and not npc_dialogue_active and healer.is_empty() and shop.is_empty()

@@ -61,6 +61,35 @@ static func validate(data: Dictionary) -> Array[String]:
 			errors.append("Visuals: missing sprite '%s'" % id)
 	return errors
 
+## Map-local references use the same catalog for inline and streamed maps.
+static func validate_map(map: Dictionary, visual_data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	for portal: Dictionary in map.portals:
+		if portal.has("sprite") and not visual_data.sprites.has(portal.sprite):
+			errors.append("Visuals: unknown portal sprite '%s' in %s" % [portal.sprite, map.id])
+	for npc: Dictionary in map.get("npcs", []):
+		if npc.has("sprite") and not visual_data.sprites.has(npc.sprite):
+			errors.append("Visuals: unknown NPC sprite '%s' in %s" % [npc.sprite, map.id])
+	for shop: Dictionary in map.get("shops", []):
+		if shop.has("sprite") and not visual_data.sprites.has(shop.sprite):
+			errors.append("Visuals: unknown shop sprite '%s' in %s" % [shop.sprite, map.id])
+	for symbol: String in map.get("terrain", {}):
+		for sprite: String in map.terrain[symbol].get("sprites", []):
+			if not visual_data.sprites.has(sprite):
+				errors.append("Visuals: unknown terrain sprite '%s' in %s" % [sprite, map.id])
+	for layer: String in map.get("layers", {}):
+		var occupied: Dictionary = {}
+		for cell: Dictionary in map.layers[layer]:
+			var at := Vector2i(int(cell.x), int(cell.y))
+			if at.y >= map.rows.size() or at.x >= map.rows[at.y].length() or occupied.has(at):
+				errors.append("Visuals: invalid or duplicate layer cell in %s/%s" % [map.id, layer])
+			occupied[at] = true
+			if not visual_data.sprites.has(cell.sprite):
+				errors.append("Visuals: unknown layer sprite %s" % cell.sprite)
+	if map.has("theme") and not visual_data.themes.has(map.theme):
+		errors.append("Visuals: unknown theme '%s'" % map.theme)
+	return errors
+
 static func validate_bindings(data: Dictionary, party: Dictionary, enemies: Array) -> Array[String]:
 	var errors: Array[String] = []
 	var classes: Dictionary = {}

@@ -1,4 +1,5 @@
 {
+  "map_unavailable": "This area is unavailable.",
   "configuration_error": "Configuration error",
   "foundation_ready": "{0}\nEngine foundation ready",
   "party_heading": "{0}  |  Form your party",

@@ -136,24 +136,33 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	state.setup(config, party, -1, localization)
 	var map_id: Variant = data.get("map_id")
 	var position: Variant = data.get("position")
-	if not map_id is String or not state.maps.has(map_id) or not position is Array or position.size() != 2:
+	if not map_id is String or not position is Array or position.size() != 2:
 		return {}
 	if not _integer(position[0], 0, 100000) or not _integer(position[1], 0, 100000):
 		return {}
 	var cell := Vector2i(int(position[0]), int(position[1]))
-	var map: Dictionary = state.maps[map_id]
+	var map := state.map_for(map_id)
+	if map.is_empty():
+		return {}
 	var symbol := State.tile_in(map.rows, cell)
 	if not State.is_ground(map, symbol) and symbol != "M":
 		return {}
 	var defeated: Variant = data.get("defeated")
 	if not defeated is Array:
 		return {}
-	var valid_encounters := {}
-	for definition: Dictionary in config.maps:
-		for event: Dictionary in definition.get("encounters", []):
-			valid_encounters["%s:%d:%d" % [definition.id, int(event.x), int(event.y)]] = true
 	for key: Variant in defeated:
-		if not key is String or not valid_encounters.has(key) or state.defeated.has(key):
+		if not key is String or state.defeated.has(key):
+			return {}
+		var parts: PackedStringArray = key.split(":")
+		if parts.size() != 3:
+			return {}
+		var definition := state.map_for(parts[0])
+		var valid := false
+		for event: Dictionary in definition.get("encounters", []):
+			if key == "%s:%d:%d" % [definition.id, int(event.x), int(event.y)]:
+				valid = true
+				break
+		if not valid:
 			return {}
 		state.defeated[key] = true
 	if State.tile_in(map.rows, cell) == "M" and not state.defeated.has("%s:%d:%d" % [map_id, cell.x, cell.y]):
@@ -214,6 +223,7 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	if not _rng_value(data.get("encounter_rng")) or not _rng_value(data.get("reward_rng")):
 		return {}
 	state.map_id = map_id
+	state.active_area = map
 	state.player = cell
 	state.gold = int(data.gold)
 	state.random_encounters.safe_steps_remaining = int(data.safe_steps)

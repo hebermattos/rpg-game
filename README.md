@@ -82,7 +82,8 @@ games/demo/
   skills/                   # One JSON file per class
   adventure/
     rules.json              # Starting area, economy and combat rules
-  maps/                     # Starter village, island, city district, clinic, shop and outskirts
+  maps/                     # Existing inline maps (legacy-compatible)
+  areas/                    # New independently loaded map packages
   combat/
     enemies.json            # Enemy definitions, stats and rewards
   visuals/
@@ -101,7 +102,71 @@ games/demo/
     legacy.json             # Legacy relic quest map
 ```
 
-Edit the file corresponding to the intended feature. The engine still receives the same resolved module objects; no gameplay data changes are required when moving a value into a file.
+Edit the file corresponding to the intended feature. For regular root-manifest references, the engine still receives the same resolved module objects; no gameplay data changes are required when moving a value into a file. Independent world areas use the on-demand mechanism described below.
+
+
+### Expanding the world
+
+The optional `modules.adventure.map_directory` enables an unlimited-by-schema
+collection of independent map packages, addressed by globally unique map IDs.
+The demo uses `areas`. Add a city, district, shop, clinic, dungeon or interior
+as its own directory without registering it in the root manifest:
+
+```text
+games/demo/areas/
+  new_city/
+    map.json
+    terrain.json          # Optional bounded local $file reference
+  new_city_inn/
+    map.json
+```
+
+A minimal map entry is:
+
+```json
+{
+  "id": "new_city",
+  "name": "New City",
+  "zone_level": 5,
+  "rows": ["#####", "#P..#", "#####"],
+  "portals": [],
+  "healers": [],
+  "encounters": [],
+  "translations": {
+    "pt_br": {"map.new_city.name": "Nova Cidade"}
+  }
+}
+```
+
+Connect maps using existing portal or edge-exit definitions with the destination
+map ID and arrival coordinates. IDs must match directory names. Every external
+map requires a difficulty level within character progression bounds; terrain
+may override it. NPCs, shops, encounters, and local
+translations belong to their own area. Map text uses the existing
+`map.<id>.name`, `npc.<map-id>.<npc-id>.name/dialogue` and
+`shop.<map-id>.<x>.<y>.name/greeting` keys inside the area's
+`translations` dictionary, not the shared locale file. Missing translations
+fall back to the authored content. Any `$file` references inside an independent
+map package are relative to that area's directory.
+
+The original `maps` list and zone groups remain supported for existing content
+and may link to independent maps. New packages can omit inline maps entirely.
+The runtime resolves the starting/current area and requested destinations by
+ID, not by scanning a world index. It keeps at most four external map
+definitions in its LRU cache plus a pinned active map. Portal labels may read
+neighboring definitions as needed. Invalid or missing destinations leave the
+party in its original position. The Python content validator checks all
+external packages and cross-map references before publication, including
+unvisited maps.
+
+The existing 64 KiB/file, 64 files, 512 KiB and nesting limits apply separately
+to the shared manifest and each area's package. There is no fixed world-wide
+map count in this mode. The existing map-size, per-map event and NPC limits
+still apply. Geographic growth is achieved through connected districts and
+interiors, not one enormous grid. The shared item/enemy/sprite catalogs and
+single-file save are still bounded and require separate scaling work before
+large-scale unique content or permanent world state is introduced. No Android
+device memory or loading-time benchmark is claimed.
 
 ### Party creation
 
