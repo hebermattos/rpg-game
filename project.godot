@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Last Adventure"
-config/version="0.1.9"
+config/version="0.1.10"
 run/main_scene="res://games/demo/main.tscn"
 
 [display]
