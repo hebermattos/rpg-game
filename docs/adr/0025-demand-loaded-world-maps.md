@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+Accepted. The subsequent art and persistence work is specified in ADRs 0026 and 0027.
 
 ## Context
 

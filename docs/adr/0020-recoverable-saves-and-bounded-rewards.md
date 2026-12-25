@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+Accepted. ADR 0027 extends the save format to version 2 while preserving version-1 import and the generation recovery rules.
 
 ## Context
 

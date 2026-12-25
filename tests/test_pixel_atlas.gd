@@ -18,6 +18,34 @@ func _initialize() -> void:
 		printerr("Missing cached textures")
 		quit(1)
 		return
+	# The city-only potion sign is no longer resident in the shared atlas.
+	if atlas.texture("potion_sign") != null:
+		printerr("Local city sprite loaded at startup")
+		quit(1)
+		return
+	var city: Dictionary = loaded.data.modules.adventure.maps.filter(func(area: Dictionary) -> bool: return area.id == "village")[0]
+	atlas.activate_map(city)
+	if atlas.texture("potion_sign") == null or atlas.area_textures.size() != 1:
+		printerr("City sprite not loaded on arrival")
+		quit(1)
+		return
+	atlas.clear_area()
+	if atlas.texture("potion_sign") != null:
+		printerr("Local city sprite retained after leaving")
+		quit(1)
+		return
+	var invalid_city := city.duplicate(true)
+	invalid_city.art.sprite_groups = [{"grass": data.sprites.grass}]
+	if Atlas.validate_map(invalid_city, data).is_empty():
+		printerr("Invalid local/shared ID collision accepted")
+		quit(1)
+		return
+	invalid_city = city.duplicate(true)
+	invalid_city.art.sprite_groups = [{"potion_sign": invalid_city.art.sprites.potion_sign}]
+	if Atlas.validate_map(invalid_city, data).is_empty():
+		printerr("Duplicate local sprite accepted")
+		quit(1)
+		return
 	for id: String in data.hero_sprites:
 		if atlas.hero(id) == null or atlas.hero(id).get_size() != Vector2(16, 16):
 			printerr("Missing hero art: ", id)

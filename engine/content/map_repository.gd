@@ -87,8 +87,7 @@ func lookup(id: String) -> Dictionary:
 		errors.append("Adventure: external map '%s' requires zone_level" % id)
 	errors.append_array(AdventureValidator.validate_map(map, config, enemy_index, item_index))
 	var visuals: Dictionary = config.get("_map_visual_refs", {})
-	if not visuals.is_empty():
-		errors.append_array(PixelAtlas.validate_map(map, visuals))
+	errors.append_array(PixelAtlas.validate_map(map, visuals))
 	errors.append_array(Localization.validate_map(map, config.get("_map_languages", ["en"])))
 	if not errors.is_empty():
 		return {}

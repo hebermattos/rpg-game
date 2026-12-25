@@ -67,7 +67,7 @@ func _run() -> void:
 	# Persist a real fixed encounter marker if present.
 	for map: Dictionary in state.config.maps:
 		for event: Dictionary in map.get("encounters", []):
-			state.defeated["%s:%d:%d" % [map.id, int(event.x), int(event.y)]] = true
+			state.mark_defeated("%s:%d:%d" % [map.id, int(event.x), int(event.y)])
 	var before := SaveStore.snapshot(main.game_data.id, state)
 	view.overlay_buttons.menu.pressed.emit()
 	var save_button: Button
@@ -167,7 +167,7 @@ func _run() -> void:
 	other.combat_action("skill:burst")
 	var alternate_save := SaveStore.snapshot(alternate.id, other)
 	var alternate_restore := SaveStore.restore(alternate_save, alternate)
-	check(not alternate_restore.is_empty() and alternate_restore.state.defeated == other.defeated and not other.defeated.is_empty(), "Fixed encounters persist in alternate package without mana or progression")
+	check(not alternate_restore.is_empty() and alternate_restore.state.world_progress.all_keys() == other.world_progress.all_keys() and not other.world_progress.all_keys().is_empty(), "Fixed encounters persist in alternate package without mana or progression")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(backup)
 	main.queue_free()

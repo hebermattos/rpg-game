@@ -74,6 +74,8 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 		atlas = shared_atlas
 	else:
 		atlas.setup(config.get("visuals", {}))
+	atlas.clear_area()
+	atlas.activate_map(state.current_map())
 	motion.setup(config.get("visuals", {}))
 	_reset_walk()
 	set_process(false)
@@ -150,6 +152,7 @@ func _repeat_move() -> void:
 # so combat playback can finish before the next screen is presented.
 func _on_map_entered(_previous: String, _current: String) -> void:
 	_stop_repeat()
+	atlas.activate_map(state.current_map())
 
 func _on_interaction_changed(_kind: String, opened: bool) -> void:
 	if opened:
@@ -403,7 +406,7 @@ func _sync_music() -> void:
 
 func _refresh_location() -> void:
 	header.text = state.current_map().name
-	if state.config.has("zones") or state.current_map().has("terrain"):
+	if state.config.has("zones") or state.current_map().has("terrain") or state.current_map().has("zone_level"):
 		header.text = ui.text("zone_header", [header.text, state.zone_level()])
 	status.text = state.message
 

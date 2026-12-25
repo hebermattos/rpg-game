@@ -163,10 +163,38 @@ The existing 64 KiB/file, 64 files, 512 KiB and nesting limits apply separately
 to the shared manifest and each area's package. There is no fixed world-wide
 map count in this mode. The existing map-size, per-map event and NPC limits
 still apply. Geographic growth is achieved through connected districts and
-interiors, not one enormous grid. The shared item/enemy/sprite catalogs and
-single-file save are still bounded and require separate scaling work before
-large-scale unique content or permanent world state is introduced. No Android
-device memory or loading-time benchmark is claimed.
+interiors, not one enormous grid. Area-specific art and permanent fixed-encounter
+progress use independent storage as described below. Shared hero, enemy,
+equipment and item catalogs are still bounded; additional shared catalog
+partitioning will be needed for massive growth in unique combat content. No
+Android device memory or loading-time benchmark is claimed.
+
+### Map-local pixel art
+
+Add optional `art` to any map, including an independent area package. It
+accepts a local `palette`, `sprites`, optional `sprite_groups` and optional
+`themes`, using the same 16×16 pixel format as the shared visual catalog.
+For an independent map, authors can reference a local `art.json` and further
+local sprite-group files with the usual bounded `$file` syntax. For example:
+
+```json
+"art": {"$file": "art.json"}
+```
+
+Map terrain, layers, portals, shops, NPCs and local themes can reference both
+shared and area-local sprite IDs. Local themes can mix the two catalogs; local
+sprites and themes cannot overwrite shared IDs. Different areas may reuse
+the same local ID with independent pixel patterns and palettes. Each map-local
+catalog has its own 512-sprite aggregate limit (and up to eight optional groups).
+There is no world-wide limit on the number of scoped sprites.
+
+The shared atlas remains resident for common hero and combat art. The active
+map's textures are constructed once on entry and dropped on exit; inactive
+definitions are kept only within the bounded map cache. Portal-name lookups
+do not create textures. The demo's city potion-shop sign uses local art; the
+original pixels and palette colors have not changed. See
+[ADR 0026](docs/adr/0026-scoped-area-visuals.md).
+
 
 ### Party creation
 
@@ -364,17 +392,44 @@ is enabled when the primary or previous-generation local save exists. The option
 theme background is used. The title and menu positions come from presentation settings.
 
 During normal exploration, open **Menu → Save** to replace a single local save slot scoped to the
-package ID (`user://save_<game-id>.json`). The snapshot includes party class selections,
-formation, attributes, HP/MP, levels, XP, equipment, inventory, gold, map and grid cell,
-defeated fixed encounters and random encounter/reward RNG state. New game does not
-delete a previous save. Returning to the title requires confirmation. Loading prefers the primary save, then the previous validated generation
-(`.bak`) if the primary is missing, invalid or incompatible. Recovery displays
-a localized message; if neither generation can load, the title remains usable.
-Saving during combat, animations, shops, healing, defeat or equipment management
-is blocked. The slot is local to the installation: no cloud sync or autosave. Each successful
-replacement preserves the previous valid primary atomically. Recovery can lose
-the most recent unsalvageable progress; it does not rewrite the primary until
-the next explicit save. See [ADR 0020](docs/adr/0020-recoverable-saves-and-bounded-rewards.md).
+package ID (`user://save_<game-id>.json`). Version 2 stores party selections,
+formation, attributes, HP/MP, levels, XP, equipment, inventory, gold, map and
+grid cell, RNG state and a world-progress root hash in the bounded header.
+Fixed-encounter completion is stored in independent map-keyed immutable
+objects in the adjacent `.world/` directory. A bounded radix tree addresses
+these objects by SHA-256 without a growing index in the header. Each node has
+two independently written copies; a damaged copy can be read from its mirror.
+Only modified map records and their index ancestors are written at checkpoint
+time. The runtime retains a small map-progress cache and the maps changed
+since the last save, not all previously completed encounters.
+
+Version-1 saves with inline defeated encounter lists remain readable and
+migrate on the next successful explicit save. Copy the whole slot when making
+a manual backup: the primary header, its `.bak` header and the `.world/`
+directory belong together. Version 2 requires the matching objects; it cannot
+be read by older versions of the engine.
+
+New game does not delete a previous save. Returning to the title requires
+confirmation. Loading prefers the primary save, then the previous validated
+generation (`.bak`) if the primary is missing, invalid or incompatible.
+Checkpoint headers and their referenced objects are validated before publishing
+or rotating a generation. Recovery displays a localized message; if neither
+generation can load, the title remains usable. Saving during combat, animations,
+shops, healing, defeat or equipment management is blocked. The slot is local
+to the installation: no cloud sync or autosave. An interrupted checkpoint can
+leave unreferenced objects but cannot publish a partial root. Recovery can
+lose the most recent unsalvageable progress; it does not rewrite the primary
+until the next explicit save.
+
+Complete generation validation has I/O cost proportional to saved progress,
+but traverses it without retaining a global encounter list. Obsolete objects
+are currently retained; safe garbage collection remains a maintenance
+improvement. Pending unsaved changes consume memory proportional to changed
+maps, so save periodically during very long sessions. This implementation
+segments the existing permanent state (fixed encounters); future quest and
+persistent NPC state need explicit map-record schemas. See
+[ADR 0027](docs/adr/0027-segmented-world-progress.md), which extends
+[ADR 0020](docs/adr/0020-recoverable-saves-and-bounded-rewards.md).
 
 The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork
 generated for this project using OpenAI ImageGen, encoded to a 960×540 WebP for mobile

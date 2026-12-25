@@ -126,6 +126,7 @@ func _ready() -> void:
 	print("Loaded game package: ", game_data.id)
 
 func _clear_active() -> void:
+	atlas.clear_area()
 	if is_instance_valid(active_view):
 		active_view.hide()
 		remove_child(active_view)

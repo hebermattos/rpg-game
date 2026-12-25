@@ -68,6 +68,7 @@ func camera_origin(position: Vector2) -> Vector2:
 func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, clock: float) -> void:
 	if not visible:
 		return
+	atlas.activate_map(state.current_map())
 	if npc_render_map != state.map_id:
 		_clear_npc_motion()
 		npc_render_map = state.map_id
@@ -94,7 +95,7 @@ func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, 
 	foreground.position = terrain.position
 	foreground.size = dimensions
 	# Map IDs, tiles and theme are immutable during an adventure; fixed encounter removal changes this key.
-	var key := state.map_id + ":" + str(state.defeated.size())
+	var key := state.map_id + ":" + str(state.world_progress.revision)
 	if key != terrain_key:
 		terrain_key = key
 		terrain_rebuilds += 1
@@ -169,22 +170,30 @@ func _draw_terrain() -> void:
 					_draw_map_sprite(atlas.texture(tile_theme.healer), tile)
 				elif symbol == "S":
 					_draw_shop_npc(tile, shop_sprites.get(cell, ""))
-				elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
-					_draw_map_sprite(atlas.enemy(_encounter_appearance(cell)), tile)
+				elif symbol == "M" and not state.encounter_defeated(state.map_id, x, y):
+					var enemy_texture := atlas.enemy(_encounter_appearance(cell))
+					if enemy_texture != null:
+						_draw_map_sprite(enemy_texture, tile)
+					else:
+						terrain.draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
 				continue
 			terrain.draw_rect(tile, ui.color("wall") if symbol == "#" else ui.color("floor"))
 			if symbol == "#":
 				terrain.draw_rect(Rect2(pos + Vector2(2, 2), Vector2(step - 5, 3)), Color("#68806a"))
 			elif symbol == "D":
-				terrain.draw_rect(tile.grow(-step * 0.14), Color("#b68b54"))
-				terrain.draw_string(font, pos + Vector2(step * 0.18, step * 0.76), "↕", HORIZONTAL_ALIGNMENT_LEFT, -1, int(step * 0.7), ui.color("background"))
+				var portal_texture := atlas.texture(portal_sprites.get(cell, ""))
+				if portal_texture != null:
+					_draw_map_sprite(portal_texture, tile)
+				else:
+					terrain.draw_rect(tile.grow(-step * 0.14), Color("#b68b54"))
+					terrain.draw_string(font, pos + Vector2(step * 0.18, step * 0.76), "↕", HORIZONTAL_ALIGNMENT_LEFT, -1, int(step * 0.7), ui.color("background"))
 			elif symbol == "H":
 				terrain.draw_rect(tile.grow(-step * 0.1), Color("#e4e9df"))
 				terrain.draw_rect(Rect2(pos + Vector2(step * 0.38, step * 0.20), Vector2(step * 0.18, step * 0.60)), Color("#bd5656"))
 				terrain.draw_rect(Rect2(pos + Vector2(step * 0.17, step * 0.41), Vector2(step * 0.60, step * 0.18)), Color("#bd5656"))
 			elif symbol == "S":
 				_draw_shop_npc(tile, shop_sprites.get(cell, ""))
-			elif symbol == "M" and not state.defeated.has("%s:%d:%d" % [state.map_id, x, y]):
+			elif symbol == "M" and not state.encounter_defeated(state.map_id, x, y):
 				terrain.draw_circle(pos + Vector2.ONE * step * 0.5, step * 0.35, Color("#b5d967"))
 	_draw_layer(terrain, "objects")
 	for event: Dictionary in state.current_map().portals:
@@ -216,7 +225,7 @@ func _draw_actor() -> void:
 			actor_layer.draw_rect(Rect2(npc_tile.position + Vector2(0.26, 0.42) * tile_size, Vector2(0.48, 0.43) * tile_size), ui.color("accent"))
 			actor_layer.draw_circle(npc_tile.position + Vector2(0.5, 0.30) * tile_size, tile_size * 0.19, ui.color("text"))
 	var destination := Rect2((player_position * tile_size).round(), Vector2.ONE * tile_size)
-	if not atlas.theme_for(state.current_map()).is_empty():
+	if not atlas.theme_for(state.current_map()).is_empty() and atlas.hero(state.members[0].class_id) != null:
 		var base := motion.facing_sprite(atlas.hero_id(state.members[0].class_id), facing)
 		var sprite := motion.walk_sprite(base, progress) if progress < 1.0 else base
 		_draw_actor_shadow(actor_layer, destination)

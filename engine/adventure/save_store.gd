@@ -9,12 +9,14 @@ const State = preload("res://engine/adventure/adventure_state.gd")
 const Progression = preload("res://engine/party/progression.gd")
 const PartyResources = preload("res://engine/party/party_resources.gd")
 const Currency = preload("res://engine/economy/currency.gd")
-const VERSION = 1
+const WorldStore = preload("res://engine/adventure/world_store.gd")
+const VERSION = 2
+const LEGACY_VERSION = 1
 
 static func path_for(game_id: String) -> String:
 	return "user://save_%s.json" % game_id
 
-static func snapshot(game_id: String, state: State) -> Dictionary:
+static func _header(game_id: String, state: State) -> Dictionary:
 	var heroes: Array = []
 	for member: Dictionary in state.members:
 		var hero := {}
@@ -29,11 +31,17 @@ static func snapshot(game_id: String, state: State) -> Dictionary:
 		"version": VERSION, "game_id": game_id, "map_id": state.map_id, "locale": state.catalog.locale,
 		"position": [state.player.x, state.player.y], "gold": state.gold,
 		"members": heroes, "inventory": state.equipment.inventory,
-		"defeated": state.defeated.keys(),
 		"safe_steps": state.random_encounters.safe_steps_remaining,
 		"encounter_rng": str(state.random_encounters.rng.state),
 		"reward_rng": str(state.reward_rng.state)
 	}.duplicate(true)
+
+## Legacy diagnostic snapshot; normal checkpoints never flatten world progress.
+static func snapshot(game_id: String, state: State) -> Dictionary:
+	var data := _header(game_id, state)
+	data.version = LEGACY_VERSION
+	data.defeated = state.world_progress.all_keys()
+	return data
 
 ## The backup is the last validated primary generation, never an unvalidated temp file.
 static func backup_path(path: String) -> String:
@@ -45,21 +53,34 @@ static func has_save(path: String) -> bool:
 static func write(path: String, game: Dictionary, state: State) -> bool:
 	if not state.can_manage_equipment():
 		return false
-	var data := snapshot(game.id, state)
-	# Validate before changing either generation.
-	if restore(data, game).is_empty():
+	for id: String in state.world_progress.dirty:
+		if not state.validate_progress_records(id, state.world_progress.dirty[id]):
+			return false
+	var storage := WorldStore.new(path)
+	# Produce immutable objects first, without changing the live root.
+	var result := state.world_progress.checkpoint(storage)
+	if not result.ok:
+		return false
+	var data := _header(game.id, state)
+	data["world_root"] = result.root
+	# Validate the full new generation (header, hashes and map references)
+	# before changing either published header.
+	if restore(data, game, null, path).is_empty():
 		return false
 	var encoded := JSON.stringify(data)
 	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:
 		return false
-	# Rotate only a valid primary. If a damaged primary was recovered from
-	# backup, keep the known-good backup intact while replacing the primary.
+	# Rotate only a fully validated primary. A bad referenced object is
+	# treated just like a damaged header.
 	if FileAccess.file_exists(path):
 		var previous := Reader.read_json(path, true)
-		if previous.ok and not restore(previous.data, game).is_empty():
+		if previous.ok and not restore(previous.data, game, null, path).is_empty():
 			if not _write_atomic(backup_path(path), previous.source):
 				return false
-	return _write_atomic(path, encoded)
+	if not _write_atomic(path, encoded):
+		return false
+	state.world_progress.attach(storage, result.root)
+	return true
 
 static func _write_atomic(path: String, encoded: String) -> bool:
 	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:
@@ -80,17 +101,17 @@ static func _write_atomic(path: String, encoded: String) -> bool:
 		DirAccess.remove_absolute(temp)
 	return error == OK
 
-static func _read_one(path: String, game: Dictionary, localization: RefCounted) -> Dictionary:
+static func _read_one(path: String, game: Dictionary, localization: RefCounted, slot: String) -> Dictionary:
 	var result := Reader.read_json(path)
 	if not result.ok:
 		return {}
-	return restore(result.data, game, localization)
+	return restore(result.data, game, localization, slot)
 
 static func read(path: String, game: Dictionary, localization: RefCounted = null) -> Dictionary:
-	var result := _read_one(path, game, localization)
+	var result := _read_one(path, game, localization, path)
 	if not result.is_empty():
 		return result
-	result = _read_one(backup_path(path), game, localization)
+	result = _read_one(backup_path(path), game, localization, path)
 	if not result.is_empty():
 		result.state.message = result.state.catalog.text("save_recovered")
 		result["recovered"] = true
@@ -104,8 +125,8 @@ static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
 static func _rng_value(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
 
-static func restore(data: Variant, game: Dictionary, localization: RefCounted = null) -> Dictionary:
-	if not data is Dictionary or not _integer(data.get("version"), VERSION, VERSION) or data.get("game_id") != game.id:
+static func restore(data: Variant, game: Dictionary, localization: RefCounted = null, save_path: String = "") -> Dictionary:
+	if not data is Dictionary or not _integer(data.get("version"), LEGACY_VERSION, VERSION) or data.get("game_id") != game.id:
 		return {}
 	var presentation: Dictionary = game.modules.get("presentation", {})
 	var locale = data.get("locale", presentation.get("locale", "en"))
@@ -134,6 +155,8 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	var party := roster.snapshot()
 	var state := State.new()
 	state.setup(config, party, -1, localization)
+	if not state.has_active_map():
+		return {}
 	var map_id: Variant = data.get("map_id")
 	var position: Variant = data.get("position")
 	if not map_id is String or not position is Array or position.size() != 2:
@@ -147,25 +170,24 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 	var symbol := State.tile_in(map.rows, cell)
 	if not State.is_ground(map, symbol) and symbol != "M":
 		return {}
-	var defeated: Variant = data.get("defeated")
-	if not defeated is Array:
+	if int(data.version) == LEGACY_VERSION:
+		if data.has("world_root") or not data.get("defeated") is Array:
+			return {}
+		var seen_keys := {}
+		for key: Variant in data.defeated:
+			if not key is String or seen_keys.has(key) or not state.mark_defeated(key):
+				return {}
+			seen_keys[key] = true
+	else:
+		if save_path.is_empty() or data.has("defeated") or not data.get("world_root") is String:
+			return {}
+		var storage := WorldStore.new(save_path)
+		if not storage.verify(data.world_root, state.validate_progress_records):
+			return {}
+		state.world_progress.attach(storage, data.world_root)
+	if state.world_progress.records_for(map_id) == null:
 		return {}
-	for key: Variant in defeated:
-		if not key is String or state.defeated.has(key):
-			return {}
-		var parts: PackedStringArray = key.split(":")
-		if parts.size() != 3:
-			return {}
-		var definition := state.map_for(parts[0])
-		var valid := false
-		for event: Dictionary in definition.get("encounters", []):
-			if key == "%s:%d:%d" % [definition.id, int(event.x), int(event.y)]:
-				valid = true
-				break
-		if not valid:
-			return {}
-		state.defeated[key] = true
-	if State.tile_in(map.rows, cell) == "M" and not state.defeated.has("%s:%d:%d" % [map_id, cell.x, cell.y]):
+	if symbol == "M" and not state.encounter_defeated(map_id, cell.x, cell.y):
 		return {}
 	var inventory: Variant = data.get("inventory")
 	if not inventory is Dictionary or not _integer(data.get("gold"), 0, Currency.MAX_BALANCE):

@@ -66,8 +66,8 @@ static func load_manifest(path: String) -> Dictionary:
 				return {"ok": false, "data": {}, "errors": catalog_errors}
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
 			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
-			for map: Dictionary in data.modules.adventure.get("maps", []):
-				adventure_errors.append_array(PixelAtlas.validate_map(map, visual_data))
+		for map: Dictionary in adventure.get("maps", []):
+			adventure_errors.append_array(PixelAtlas.validate_map(map, adventure.get("visuals", {})))
 		var lookup := Callable()
 		var repository: MapRepository
 		if adventure.has("map_directory"):

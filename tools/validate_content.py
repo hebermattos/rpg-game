@@ -399,11 +399,7 @@ def adventure_errors(manifest, external_maps=()):
     return errors
 
 
-def visual_errors(manifest, external_maps=()):
-    adventure = manifest.get("modules", {}).get("adventure", {})
-    visuals = adventure.get("visuals")
-    if visuals is None:
-        return []
+def sprite_catalog(visuals):
     errors = []
     palette = visuals["palette"]
     # The schema validates each group before semantic validation. Enforce the
@@ -412,9 +408,9 @@ def visual_errors(manifest, external_maps=()):
     for group in visuals.get("sprite_groups", []):
         for sprite_id, rows in group.items():
             if sprite_id in sprites:
-                return [f"Visuals: duplicate sprite ID '{sprite_id}'"]
+                return {}, [f"Visuals: duplicate sprite ID '{sprite_id}'"]
             if len(sprites) >= MAX_SPRITES:
-                return [f"Visuals: combined catalog exceeds {MAX_SPRITES} sprites"]
+                return {}, [f"Visuals: combined catalog exceeds {MAX_SPRITES} sprites"]
             sprites[sprite_id] = rows
     for symbol in palette:
         if len(symbol) != 1 or symbol == ".":
@@ -422,62 +418,103 @@ def visual_errors(manifest, external_maps=()):
     for name, rows in sprites.items():
         if any(char != "." and char not in palette for row in rows for char in row):
             errors.append(f"Visuals: unknown palette symbol in '{name}'")
-    refs = [visuals["default_hero"], visuals["default_enemy"],
-            *visuals["hero_sprites"].values(), *visuals["enemy_sprites"].values()]
-    for theme in visuals["themes"].values():
-        refs.extend(theme["floor"])
-        refs.extend(theme[key] for key in ("wall", "portal", "healer", "battle_floor"))
-        if "interior_wall" in theme:
-            refs.append(theme["interior_wall"])
-    for base, frames in visuals.get("animation", {}).get("walk_frames", {}).items():
-        refs.extend([base, *frames])
-    for base, directions in visuals.get("animation", {}).get("directional_sprites", {}).items():
-        refs.extend([base, *directions.values()])
-    effects = visuals.get("effects", {})
-    definitions = effects.get("definitions", {})
-    for effect in definitions.values():
-        refs.extend(effect["frames"])
-    for mapping in ("attacks", "skills", "enemies"):
-        for ref in effects.get(mapping, {}).values():
-            if ref not in definitions:
-                errors.append(f"Visuals: missing effect '{ref}'")
-    classes = {job["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", [])}
-    skills = {skill["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", []) for skill in job["skills"]}
-    appearances = {enemy.get("appearance", "slime") for enemy in adventure["enemies"]}
-    for mapping, known in ((visuals["hero_sprites"], classes), (visuals["enemy_sprites"], appearances),
-                           (effects.get("attacks", {}), classes), (effects.get("skills", {}), skills),
-                           (effects.get("enemies", {}), appearances)):
-        for key in mapping.keys() - known:
-            errors.append(f"Visuals: unknown binding '{key}'")
-    for ref in refs:
-        if ref not in sprites:
-            errors.append(f"Visuals: missing sprite '{ref}'")
-    for area in [*adventure.get("maps", []), *external_maps]:
-        for portal in area["portals"]:
-            if "sprite" in portal and portal["sprite"] not in sprites:
-                errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
-        for npc in area.get("npcs", []):
-            if "sprite" in npc and npc["sprite"] not in sprites:
-                errors.append(f"Visuals: unknown NPC sprite '{npc['sprite']}' in '{area['id']}'")
-        for shop in area.get("shops", []):
-            if "sprite" in shop and shop["sprite"] not in sprites:
-                errors.append(f"Visuals: unknown shop sprite '{shop['sprite']}' in '{area['id']}'")
-        for definition in area.get("terrain", {}).values():
-            for sprite in definition.get("sprites", []):
+    return sprites, errors
+
+
+def theme_sprite_refs(theme):
+    return [*theme["floor"], *(theme[key] for key in ("wall", "portal", "healer", "battle_floor")),
+            *([theme["interior_wall"]] if "interior_wall" in theme else [])]
+
+
+def map_visual_errors(area, shared_sprites, shared_themes):
+    errors = []
+    sprites = set(shared_sprites)
+    themes = set(shared_themes)
+    art = area.get("art")
+    if art is not None:
+        local, local_errors = sprite_catalog(art)
+        errors.extend(local_errors)
+        for sprite in local.keys() & sprites:
+            errors.append(f"Visuals: local sprite '{sprite}' collides with a shared sprite in '{area['id']}'")
+        sprites.update(local)
+        for theme, definition in art.get("themes", {}).items():
+            if theme in themes:
+                errors.append(f"Visuals: local theme '{theme}' collides with a shared theme in '{area['id']}'")
+            themes.add(theme)
+            for sprite in theme_sprite_refs(definition):
                 if sprite not in sprites:
-                    errors.append(f"Visuals: unknown terrain sprite '{sprite}' in '{area['id']}'")
-        for cells in area.get("layers", {}).values():
-            occupied = set()
-            for cell in cells:
-                x, y = int(cell["x"]), int(cell["y"])
-                if y >= len(area["rows"]) or x >= len(area["rows"][y]) or (x, y) in occupied:
-                    errors.append(f"Visuals: invalid or duplicate layer cell in '{area['id']}'")
-                occupied.add((x, y))
-                if cell["sprite"] not in sprites:
-                    errors.append(f"Visuals: unknown layer sprite '{cell['sprite']}' in '{area['id']}'")
-        if "theme" in area and area["theme"] not in visuals["themes"]:
-            errors.append(f"Visuals: unknown theme '{area['theme']}'")
+                    errors.append(f"Visuals: unknown local theme sprite '{sprite}' in '{area['id']}'")
+    for portal in area["portals"]:
+        if "sprite" in portal and portal["sprite"] not in sprites:
+            errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
+    for npc in area.get("npcs", []):
+        if "sprite" in npc and npc["sprite"] not in sprites:
+            errors.append(f"Visuals: unknown NPC sprite '{npc['sprite']}' in '{area['id']}'")
+    for shop in area.get("shops", []):
+        if "sprite" in shop and shop["sprite"] not in sprites:
+            errors.append(f"Visuals: unknown shop sprite '{shop['sprite']}' in '{area['id']}'")
+    for definition in area.get("terrain", {}).values():
+        for sprite in definition.get("sprites", []):
+            if sprite not in sprites:
+                errors.append(f"Visuals: unknown terrain sprite '{sprite}' in '{area['id']}'")
+    for cells in area.get("layers", {}).values():
+        occupied = set()
+        for cell in cells:
+            x, y = int(cell["x"]), int(cell["y"])
+            if y >= len(area["rows"]) or x >= len(area["rows"][y]) or (x, y) in occupied:
+                errors.append(f"Visuals: invalid or duplicate layer cell in '{area['id']}'")
+            occupied.add((x, y))
+            if cell["sprite"] not in sprites:
+                errors.append(f"Visuals: unknown layer sprite '{cell['sprite']}' in '{area['id']}'")
+    if "theme" in area and area["theme"] not in themes:
+        errors.append(f"Visuals: unknown theme '{area['theme']}'")
     return errors
+
+def visual_errors(manifest, external_maps=()):
+    adventure = manifest.get("modules", {}).get("adventure", {})
+    visuals = adventure.get("visuals")
+    errors = []
+    sprites = {}
+    themes = {}
+    if visuals is not None:
+        sprites, errors = sprite_catalog(visuals)
+        if not sprites and errors:
+            return errors
+        themes = visuals["themes"]
+        refs = [visuals["default_hero"], visuals["default_enemy"],
+                *visuals["hero_sprites"].values(), *visuals["enemy_sprites"].values()]
+        for theme in visuals["themes"].values():
+            refs.extend(theme["floor"])
+            refs.extend(theme[key] for key in ("wall", "portal", "healer", "battle_floor"))
+            if "interior_wall" in theme:
+                refs.append(theme["interior_wall"])
+        for base, frames in visuals.get("animation", {}).get("walk_frames", {}).items():
+            refs.extend([base, *frames])
+        for base, directions in visuals.get("animation", {}).get("directional_sprites", {}).items():
+            refs.extend([base, *directions.values()])
+        effects = visuals.get("effects", {})
+        definitions = effects.get("definitions", {})
+        for effect in definitions.values():
+            refs.extend(effect["frames"])
+        for mapping in ("attacks", "skills", "enemies"):
+            for ref in effects.get(mapping, {}).values():
+                if ref not in definitions:
+                    errors.append(f"Visuals: missing effect '{ref}'")
+        classes = {job["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", [])}
+        skills = {skill["id"] for job in manifest.get("modules", {}).get("party", {}).get("classes", []) for skill in job["skills"]}
+        appearances = {enemy.get("appearance", "slime") for enemy in adventure["enemies"]}
+        for mapping, known in ((visuals["hero_sprites"], classes), (visuals["enemy_sprites"], appearances),
+                               (effects.get("attacks", {}), classes), (effects.get("skills", {}), skills),
+                               (effects.get("enemies", {}), appearances)):
+            for key in mapping.keys() - known:
+                errors.append(f"Visuals: unknown binding '{key}'")
+        for ref in refs:
+            if ref not in sprites:
+                errors.append(f"Visuals: missing sprite '{ref}'")
+    for area in [*adventure.get("maps", []), *external_maps]:
+        errors.extend(map_visual_errors(area, sprites, themes))
+    return errors
+
 
 def map_text_fields(area):
     fields = {f"map.{area['id']}.name"}

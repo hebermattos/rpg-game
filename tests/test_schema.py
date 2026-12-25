@@ -110,6 +110,36 @@ class ManifestSchemaTest(unittest.TestCase):
         groups.extend({} for _ in range(9 - len(groups)))
         self.assertFalse(self.validator.is_valid(demo))
 
+    def test_map_local_art_scope_and_bounds(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        area = next(area for area in adventure["maps"] if area["id"] == "village")
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))
+        self.assertIn("potion_sign", area["art"]["sprites"])
+        self.assertNotIn("potion_sign", adventure["visuals"]["sprites"])
+        area["art"]["sprite_groups"] = [{"grass": ["." * 16] * 16}]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertTrue(any("collides with a shared sprite" in error for error in visual_errors(demo)))
+        area["art"]["sprite_groups"] = [{"potion_sign": ["." * 16] * 16}]
+        self.assertTrue(any("duplicate sprite ID" in error for error in visual_errors(demo)))
+        area["art"]["sprite_groups"] = [{"extra_%d" % i: ["." * 16] * 16 for i in range(512)}]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertTrue(any("combined catalog exceeds" in error for error in visual_errors(demo)))
+        area["art"]["sprite_groups"] = [{"local": ["?" * 16] * 16}]
+        self.assertTrue(any("unknown palette symbol" in error for error in visual_errors(demo)))
+        area["art"]["sprite_groups"] = []
+        area["art"]["themes"] = {
+            "local": {"floor": ["potion_sign"], "wall": "grass", "portal": "potion_sign",
+                      "healer": "doctor", "battle_floor": "missing"}
+        }
+        self.assertTrue(any("unknown local theme sprite" in error for error in visual_errors(demo)))
+        area["art"]["themes"]["local"]["battle_floor"] = "grass"
+        self.assertEqual([], visual_errors(demo))
+        area["theme"] = "local"
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], visual_errors(demo))
+
     def test_game_language_choices_and_content(self):
         demo = read_package(ROOT / "games/demo/game.json")
         config = demo["modules"]["presentation"]

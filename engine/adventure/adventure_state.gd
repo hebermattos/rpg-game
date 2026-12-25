@@ -15,6 +15,7 @@ const BattleRewards = preload("res://engine/combat/battle_rewards.gd")
 const TurnBattle = preload("res://engine/combat/turn_battle.gd")
 const ZoneRules = preload("res://engine/adventure/zone_rules.gd")
 const EncounterTable = preload("res://engine/adventure/encounter_table.gd")
+const WorldProgress = preload("res://engine/adventure/world_progress.gd")
 var config: Dictionary
 var maps: Dictionary = {}
 var map_repository := MapRepository.new()
@@ -48,7 +49,7 @@ var battle: RefCounted
 var encounter_key := ""
 var random_encounters := EncounterTable.new()
 var reward_rng := RandomNumberGenerator.new()
-var defeated: Dictionary = {}
+var world_progress := WorldProgress.new()
 var message := ""
 var catalog: RefCounted = TextCatalog.new()
 var game_over := false
@@ -78,7 +79,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	maps.clear()
 	active_area = {}
 	enemies.clear()
-	defeated.clear()
+	world_progress.reset()
 	roaming_npcs = RoamingNpcs.new()
 	roaming_npcs.initialize(random_seed)
 	npc_dialogue_active = false
@@ -147,6 +148,30 @@ func map_for(id: String) -> Dictionary:
 func has_active_map() -> bool:
 	return not current_map().is_empty()
 
+func validate_progress_records(id: String, records: Array) -> bool:
+	var map := map_for(id)
+	if map.is_empty():
+		return false
+	var valid := {}
+	for event: Dictionary in map.get("encounters", []):
+		valid["%d:%d" % [int(event.x), int(event.y)]] = true
+	var seen := {}
+	for cell: Variant in records:
+		if not cell is String or not valid.has(cell) or seen.has(cell):
+			return false
+		seen[cell] = true
+	return true
+
+func mark_defeated(key: String) -> bool:
+	var parts := key.split(":")
+	if parts.size() != 3:
+		return false
+	var cell := parts[1] + ":" + parts[2]
+	return validate_progress_records(parts[0], [cell]) and world_progress.mark(parts[0], cell)
+
+func encounter_defeated(id: String, x: int, y: int) -> bool:
+	return world_progress.has_record(id, "%d:%d" % [x, y])
+
 func active_npcs() -> Array[Dictionary]:
 	if not has_active_map():
 		return []
@@ -192,6 +217,9 @@ func interact(direction: Vector2i) -> bool:
 func move(direction: Vector2i) -> bool:
 	if not has_active_map() or not can_manage_equipment() or absi(direction.x) + absi(direction.y) != 1:
 		return false
+	if world_progress.records_for(map_id) == null:
+		message = catalog.text("map_unavailable")
+		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
 	if not is_walkable(current_map(), symbol) or symbol in ["H", "S"]:
@@ -211,7 +239,7 @@ func move(direction: Vector2i) -> bool:
 	player = destination
 	if symbol == "M":
 		var key := "%s:%d:%d" % [map_id, player.x, player.y]
-		if not defeated.has(key):
+		if not encounter_defeated(map_id, player.x, player.y):
 			for event: Dictionary in current_map().encounters:
 				if Vector2i(int(event.x), int(event.y)) == destination:
 					_start_battle(event.enemy, key)
@@ -224,7 +252,7 @@ func move(direction: Vector2i) -> bool:
 
 func _enter_map(destination: Dictionary) -> bool:
 	var target := map_for(destination.target_map)
-	if target.is_empty() or not AdventureValidator.valid_arrival(target, destination):
+	if target.is_empty() or not AdventureValidator.valid_arrival(target, destination) or world_progress.records_for(destination.target_map) == null:
 		message = catalog.text("map_unavailable")
 		return false
 	var previous := map_id
@@ -298,6 +326,14 @@ func combat_action(command: String) -> bool:
 		return false
 	message = battle.message
 	if battle.outcome == "victory":
+		# Record a fixed encounter before granting its reward. The active
+		# progress shard was already verified when entering the area.
+		if not encounter_key.is_empty() and not mark_defeated(encounter_key):
+			encounter_key = ""
+			battle = null
+			message = catalog.text("map_unavailable")
+			events.battle_finished.emit("victory")
+			return true
 		var totals := BattleRewards.collect(battle.enemies, reward_rng)
 		var before := gold
 		var reward := services.credit_reward(totals.gold)
@@ -307,8 +343,6 @@ func combat_action(command: String) -> bool:
 				progression_message += catalog.text("xp_reward", [gain.name, gain.xp])
 			if gain.levels > 0:
 				progression_message += catalog.text("level_up", [gain.name, gain.level])
-		if not encounter_key.is_empty():
-			defeated[encounter_key] = true
 		encounter_key = ""
 		random_encounters.reset(current_map().get("random_encounters", {}))
 		message += catalog.text("reward", [reward]) + progression_message

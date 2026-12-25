@@ -75,7 +75,7 @@ func _initialize() -> void:
 	var first_enemy: Dictionary = state.battle.enemy.duplicate(true)
 	while state.battle != null:
 		state.combat_action("attack")
-	check(_valid_reward(state.gold - first_balance, first_enemy) and state.defeated.is_empty(), "reward without marking fixed monsters defeated")
+	check(_valid_reward(state.gold - first_balance, first_enemy) and state.world_progress.all_keys().is_empty(), "reward without marking fixed monsters defeated")
 	for i in 5:
 		check(state.move(Vector2i.LEFT if i % 2 == 0 else Vector2i.RIGHT) and state.battle == null, "safe steps after combat")
 	check(state.move(Vector2i.RIGHT) and state.battle != null, "repeated random encounters")
@@ -83,7 +83,7 @@ func _initialize() -> void:
 	var second_enemy: Dictionary = state.battle.enemy.duplicate(true)
 	while state.battle != null:
 		state.combat_action("attack")
-	check(_valid_reward(state.gold - second_balance, second_enemy) and state.defeated.is_empty(), "repeated reward")
+	check(_valid_reward(state.gold - second_balance, second_enemy) and state.world_progress.all_keys().is_empty(), "repeated reward")
 	var invalid: Dictionary = config.duplicate(true)
 	invalid.maps[2].random_encounters.pool[0].enemy = "missing"
 	check(not Adventure.validate_config(invalid, data.data.modules.party).is_empty(), "unknown pool enemy rejected")

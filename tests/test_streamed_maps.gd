@@ -9,6 +9,7 @@ const State = preload("res://engine/adventure/adventure_state.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
 const Catalog = preload("res://engine/content/text_catalog.gd")
 const View = preload("res://engine/adventure/adventure_view.gd")
+const Atlas = preload("res://engine/presentation/pixel_atlas.gd")
 const COUNT := 128
 var checks := 0
 var failures := 0
@@ -48,21 +49,33 @@ func _run() -> void:
 		var path := folder.path_join("areas").path_join(id)
 		DirAccess.make_dir_recursive_absolute(path)
 		_write(path.path_join("rows.json"), ["#####", "#PDM#", "#..S#", "#####"])
+		var pixels: Array = []
+		for row in 16:
+			pixels.append("a".repeat(16))
+		_write(path.path_join("art.json"), {
+			"palette": {"a": "#%02x8040" % i},
+			"sprites": {"local_guide": pixels, "local_shop": pixels, "local_gate": pixels,
+				"local_wall": pixels, "local_floor": pixels},
+			"sprite_groups": [{id + "_unique": pixels}],
+			"themes": {"local_theme": {"floor": ["local_floor"], "wall": "local_wall",
+				"portal": "local_gate", "healer": "local_guide", "battle_floor": "local_floor"}}
+		})
 		var map := {
 			"id": id, "name": id, "zone_level": 2,
 			"rows": {"$file": "rows.json"},
-			"portals": [{"x": 2, "y": 1, "target_map": _id(i + 1), "target_x": 1, "target_y": 1}],
+			"art": {"$file": "art.json"}, "theme": "local_theme",
+			"portals": [{"x": 2, "y": 1, "target_map": _id(i + 1), "target_x": 1, "target_y": 1, "sprite": "local_gate"}],
 			"healers": [],
 			"encounters": [{"x": 3, "y": 1, "enemy": "sentinel"}],
-			"npcs": [{"id": "guide", "name": "Guide", "dialogue": "Hello", "spawn": [1, 2]}],
-			"shops": [{"x": 3, "y": 2, "name": "Shop", "kind": "consumables", "stock": ["potion"]}],
+			"npcs": [{"id": "guide", "name": "Guide", "dialogue": "Hello", "spawn": [1, 2], "sprite": "local_guide"}],
+			"shops": [{"x": 3, "y": 2, "name": "Shop", "kind": "consumables", "stock": ["potion"], "sprite": "local_shop"}],
 			"translations": {"test": {"map.%s.name" % id: "Localized %s" % id,
 				"npc.%s.guide.dialogue" % id: "Local greeting",
 				"shop.%s.3.2.name" % id: "Local shop"}}
 		}
 		_write(path.path_join("map.json"), map, 5000)
 	var loaded := Loader.load_manifest(folder.path_join("game.json"))
-	check(loaded.ok, "Campaign with 256 map JSON files and over 512 KiB loads")
+	check(loaded.ok, "Campaign with 384 map JSON files and over 512 KiB loads")
 	if not loaded.ok:
 		printerr(loaded.errors)
 		_cleanup()
@@ -75,8 +88,18 @@ func _run() -> void:
 	check(state.maps.is_empty() and state.has_active_map() and state.map_repository.reads == 1, "Only the starting map loads during setup")
 	check(state.current_map().name == "Localized city_000" and state.zone_level() == 2, "Per-map localization and difficulty")
 	check(state.map_for("../outside").is_empty(), "Unsafe map IDs rejected")
+	var atlas := Atlas.new()
+	atlas.setup({})
+	atlas.activate_map(state.current_map())
+	check(atlas.area_textures.size() == 6 and atlas.textures.is_empty() and atlas.texture("city_000_unique") != null, "Local art loaded without shared atlas")
+	var first_color := atlas.texture("local_floor").get_image().get_pixel(0, 0)
 	for i in range(1, COUNT):
 		check(state.move(Vector2i.RIGHT) and state.map_id == _id(i), "Travel to " + _id(i))
+		atlas.activate_map(state.current_map())
+		check(atlas.area_textures.size() == 6 and atlas.texture(_id(i) + "_unique") != null and atlas.texture(_id(i - 1) + "_unique") == null, "Release prior art in " + _id(i))
+	check(atlas.area_builds == COUNT and first_color != atlas.texture("local_floor").get_image().get_pixel(0, 0), "768 scoped sprites across world; repeated local ID has area-specific pixels")
+	atlas.activate_map(state.current_map())
+	check(atlas.area_builds == COUNT, "No texture rebuild on same map")
 	check(state.map_repository.cache.size() <= MapRepository.CACHE_LIMIT and state.map_repository.reads == COUNT, "Bounded cache without loading unrelated maps")
 	check(state.current_map().id == _id(COUNT - 1), "Active map stays pinned")
 	var previous := state.player
@@ -88,10 +111,10 @@ func _run() -> void:
 	check(state.interact(Vector2i.RIGHT) and state.shop.name == "Local shop" and state.answer_shop(true), "Localized shop opens on distant map")
 	check(state.buy_consumable("potion") and state.equipment.inventory.potion == 1 and state.gold == 38, "Purchase uses shared inventory")
 	state.close_shop()
-	state.defeated["city_000:3:1"] = true
+	state.mark_defeated("city_000:3:1")
 	var saved := SaveStore.snapshot(loaded.data.id, state)
 	var restored := SaveStore.restore(saved, loaded.data)
-	check(not restored.is_empty() and restored.state.map_id == _id(COUNT - 1) and restored.state.equipment.inventory.potion == 1 and restored.state.defeated.has("city_000:3:1"), "Save restores distant map, inventory and past encounter")
+	check(not restored.is_empty() and restored.state.map_id == _id(COUNT - 1) and restored.state.equipment.inventory.potion == 1 and restored.state.encounter_defeated("city_000", 3, 1), "Save restores distant map, inventory and past encounter")
 	saved.defeated.append("city_999:3:1")
 	check(SaveStore.restore(saved, loaded.data).is_empty(), "Save rejects unknown external encounter")
 	# Actual renderer works with no inline maps; the active area remains pinned
@@ -102,6 +125,7 @@ func _run() -> void:
 	view._redraw_map()
 	await process_frame
 	check(view.state.has_active_map() and view.header.text.contains("Localized"), "Streamed map renders in exploration")
+	check(view.atlas.texture("local_guide") != null and view.atlas.area_textures.size() == 6, "Actual exploration view activates the local atlas")
 	view.queue_free()
 	await process_frame
 	# An existing inline town can connect to a new external district and back.
@@ -145,6 +169,7 @@ func _cleanup() -> void:
 	for i in COUNT:
 		var path := folder.path_join("areas").path_join(_id(i))
 		DirAccess.remove_absolute(path.path_join("rows.json"))
+		DirAccess.remove_absolute(path.path_join("art.json"))
 		DirAccess.remove_absolute(path.path_join("map.json"))
 		DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(folder.path_join("areas"))
