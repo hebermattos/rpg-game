@@ -81,7 +81,7 @@ func _run() -> void:
 	view._move(Vector2i.RIGHT)
 	view._process(motion.duration("walk") * 0.5)
 	check(view.facing == Vector2i.RIGHT and is_equal_approx(view._walk_position().x, 4.5), "Smooth directional walk")
-	view._process(0.08)
+	view._process(motion.duration("walk") * 0.5)
 	check(not view.is_processing(), "Frame updates stop after movement")
 	view._start_repeat(Vector2i.RIGHT)
 	check(view.held_direction == Vector2i.RIGHT and not view.repeat_timer.is_stopped(), "Hold starts repeat timer")
