@@ -174,6 +174,8 @@ func _show_slot(slot: int) -> void:
 		cards[i].add_theme_stylebox_override("panel", _card_style(i == slot))
 	var job: Dictionary = roster.classes_by_id[roster.choices[slot]]
 	details.clear()
+	_accent_line(ui.text("party_formation_heading"))
+	details.add_text(ui.text("party_formation_help") + "\n\n")
 	_accent_line(job.name)
 	details.add_text(job.role + "\n\n")
 	_accent_line(ui.text("party_attributes"))
