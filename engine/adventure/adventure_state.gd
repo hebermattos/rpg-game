@@ -161,14 +161,20 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 			if npc_ids.has(npc.id):
 				errors.append("Adventure: duplicate NPC ID in '%s'" % map.id)
 			npc_ids[npc.id] = true
+			if npc.has("spawn") == npc.has("route"):
+				errors.append("Adventure: NPC must define exactly one spawn or route in '%s'" % map.id)
+				continue
 			var previous := Vector2i(-1, -1)
-			for point: Array in npc.route:
+			var points: Array = [npc.spawn] if npc.has("spawn") else npc.route
+			for point: Array in points:
 				var at := Vector2i(int(point[0]), int(point[1]))
 				var symbol := tile_in(rows, at)
 				if symbol == "P" or not is_ground(map, symbol) or patrol_cells.has(at):
 					errors.append("Adventure: invalid or overlapping NPC patrol cell in '%s'" % map.id)
 				if previous.x >= 0 and (absi(at.x - previous.x) + absi(at.y - previous.y)) != 1:
 					errors.append("Adventure: non-adjacent NPC patrol cells in '%s'" % map.id)
+				if npc.has("spawn") and (not RoamingNpcs.can_roam(map, at) or RoamingNpcs.neighbors(map, at).is_empty()):
+					errors.append("Adventure: NPC spawn must have accessible wandering terrain in '%s'" % map.id)
 				patrol_cells[at] = true
 				previous = at
 		for y in rows.size():
@@ -191,6 +197,7 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	shop_member = -1
 	shop_pending = false
 	roaming_npcs = RoamingNpcs.new()
+	roaming_npcs.initialize(random_seed)
 	npc_dialogue_active = false
 	var items: Array = []
 	for group: Array in config.get("equipment_catalogs", []):

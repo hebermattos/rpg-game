@@ -167,18 +167,27 @@ class ManifestSchemaTest(unittest.TestCase):
         next(enemy for enemy in adventure["enemies"] if enemy["id"] == "glow_mite")["level_offset"] = 1
         self.assertFalse(self.validator.is_valid(demo))
 
-    def test_roaming_npc_routes(self):
+    def test_roaming_npc_spawns_and_legacy_routes(self):
         demo = read_package(ROOT / "games/demo/game.json")
         area = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "starter_village")
         first, second = area["npcs"]
         self.assertEqual([], adventure_errors(demo))
         self.assertEqual([], visual_errors(demo))
         self.assertEqual([], presentation_errors(demo))
+        first["spawn"] = [3, 3]
+        self.assertTrue(any("NPC spawn" in error for error in adventure_errors(demo)))
+        first["spawn"] = second["spawn"]
+        self.assertTrue(any("invalid or overlapping NPC" in error for error in adventure_errors(demo)))
+        first["spawn"] = [5, 4]
+        first["route"] = [[5, 4], [6, 4]]
+        self.assertTrue(any("exactly one spawn or route" in error for error in adventure_errors(demo)))
+        del first["spawn"]
+        self.assertEqual([], adventure_errors(demo))
         first["route"] = [[5, 4], [7, 4]]
         self.assertTrue(any("non-adjacent NPC" in error for error in adventure_errors(demo)))
         first["route"] = [[7, 5], [7, 6]]
         self.assertTrue(any("invalid or overlapping NPC" in error for error in adventure_errors(demo)))
-        first["route"] = second["route"]
+        first["route"] = [second["spawn"], [9, 3]]
         self.assertTrue(any("invalid or overlapping NPC" in error for error in adventure_errors(demo)))
         first["sprite"] = "missing"
         self.assertTrue(any("unknown NPC sprite" in error for error in visual_errors(demo)))

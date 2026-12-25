@@ -217,6 +217,15 @@ def adventure_errors(manifest):
     def ground(area, symbol):
         return symbol in ".P" or area.get("terrain", {}).get(symbol, {}).get("walkable", False)
 
+    def can_roam(area, x, y):
+        rows = area["rows"]
+        if not 0 <= y < len(rows) or not 0 <= x < len(rows[y]):
+            return False
+        if "edge_exit" in area and (x == 0 or y == 0 or y == len(rows) - 1 or x == len(rows[y]) - 1):
+            return False
+        symbol = tile(rows, x, y)
+        return symbol != "P" and symbol not in "DHMS#" and ground(area, symbol)
+
     for area in adventure["maps"]:
         pool_ids = set()
         for entry in area.get("random_encounters", {}).get("pool", []):
@@ -257,14 +266,21 @@ def adventure_errors(manifest):
             if npc["id"] in npc_ids:
                 errors.append(f"Adventure: duplicate NPC ID in '{area['id']}'")
             npc_ids.add(npc["id"])
+            if ("spawn" in npc) == ("route" in npc):
+                errors.append(f"Adventure: NPC must define exactly one spawn or route in '{area['id']}'")
+                continue
             previous = None
-            for point in npc["route"]:
+            points = [npc["spawn"]] if "spawn" in npc else npc["route"]
+            for point in points:
                 at = tuple(map(int, point))
                 symbol = tile(rows, *at)
                 if symbol == "P" or not ground(area, symbol) or at in patrol_cells:
                     errors.append(f"Adventure: invalid or overlapping NPC patrol cell in '{area['id']}'")
                 if previous is not None and sum(abs(a - b) for a, b in zip(at, previous)) != 1:
                     errors.append(f"Adventure: non-adjacent NPC patrol cells in '{area['id']}'")
+                if "spawn" in npc and (not can_roam(area, *at) or not any(
+                        can_roam(area, at[0] + dx, at[1] + dy) for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)))):
+                    errors.append(f"Adventure: NPC spawn must have accessible wandering terrain in '{area['id']}'")
                 patrol_cells.add(at)
                 previous = at
         used = set()

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Main = preload("res://games/demo/main.tscn")
 const State = preload("res://engine/adventure/adventure_state.gd")
+const Roaming = preload("res://engine/adventure/roaming_npcs.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
 
@@ -30,6 +31,7 @@ func _run() -> void:
 	check(state.map_id == "starter_village" and state.player == Vector2i(7, 5), "New game starts inside Fernbrook Village")
 	check(state.zone_level() == 1 and not state.current_map().has("random_encounters"), "Starter village is level one and encounter-free")
 	_check_villagers(view, state)
+	_check_random_wandering(state.current_map())
 	var starter_save := SaveStore.restore(SaveStore.snapshot(main.game_data.id, state), main.game_data)
 	check(not starter_save.is_empty() and starter_save.state.map_id == "starter_village", "Save restores starter village")
 	check(state.current_map().healers.is_empty(), "No healer stands outdoors")
@@ -214,6 +216,7 @@ func _check_villagers(view: Control, state: State) -> void:
 	if actors.size() != 2:
 		return
 	check(view.atlas.texture(actors[0].definition.sprite) != null and view.atlas.texture(actors[1].definition.sprite) != null, "Both villagers have original sprites")
+	state.roaming_npcs.initialize(12345)
 	var first: Vector2i = actors[0].position
 	var second: Vector2i = actors[1].position
 	view._tick_npcs()
@@ -223,6 +226,10 @@ func _check_villagers(view: Control, state: State) -> void:
 	view._tick_npcs()
 	check(actors[0].position == first and view.npc_timer.is_stopped(), "Patrols pause in the party menu")
 	view._close_menu()
+	# Fix positions for the interaction test, independently of random movement.
+	first = Vector2i(5, 4)
+	actors[0].position = first
+	actors[1].position = Vector2i(9, 4)
 	state.player = first + Vector2i.DOWN
 	view._move(Vector2i.UP)
 	check(state.player == first + Vector2i.DOWN and state.npc_dialogue_active and view.status.text.begins_with("Mira:"), "Walking toward a villager displays dialogue without entering its tile")
@@ -234,12 +241,56 @@ func _check_villagers(view: Control, state: State) -> void:
 	check(not state.move(Vector2i.DOWN) and not state.can_manage_equipment() and view.npc_timer.is_stopped(), "Dialogue pauses movement, menu and patrols")
 	bubble.content.get_child(1).pressed.emit()
 	check(not state.npc_dialogue_active and view.controls.visible and view.panel == null, "Continue closes dialogue without a conversational response")
-	state.player = Vector2i(6, 3)
+	state.player = Vector2i(6, 4)
 	state.advance_npcs()
-	check(actors[0].position == first, "Patrol waits rather than walking into the party")
+	check(actors[0].position != state.player and actors[1].position != state.player, "Wanderers avoid the party")
 	state.player = Vector2i(7, 5)
 	state.npc_dialogue_active = false
 	state.message = state.catalog.text("explore")
 	state.roaming_npcs.map_id = ""
 	view._reset_walk()
 	view._refresh()
+
+func _check_random_wandering(area: Dictionary) -> void:
+	var first := Roaming.new()
+	var second := Roaming.new()
+	first.initialize(712)
+	second.initialize(712)
+	var player := Vector2i(7, 5)
+	first.sync(area, player)
+	second.sync(area, player)
+	var visited: Array[Dictionary] = [{}, {}]
+	var valid := true
+	var reproducible := true
+	for tick in 600:
+		var previous: Array[Vector2i] = []
+		for actor: Dictionary in first.actors:
+			previous.append(actor.position)
+		first.advance(player)
+		second.advance(player)
+		var occupied := {}
+		for i in first.actors.size():
+			var cell: Vector2i = first.actors[i].position
+			visited[i][cell] = true
+			valid = valid and Roaming.can_roam(area, cell) and cell != player and not occupied.has(cell)
+			valid = valid and (absi(cell.x - previous[i].x) + absi(cell.y - previous[i].y)) <= 1
+			reproducible = reproducible and cell == second.actors[i].position
+			occupied[cell] = true
+	check(valid, "Random wandering respects terrain, events and occupancy")
+	check(reproducible, "Seeded wandering is reproducible")
+	check(visited[0].size() > 15 and visited[1].size() > 15, "Both NPCs explore beyond their previous patrol routes")
+	var arrival := Roaming.new()
+	arrival.initialize(12)
+	var spawn := Vector2i(5, 4)
+	arrival.sync(area, spawn)
+	check(arrival.actors.size() == 2 and arrival.at(spawn).is_empty(), "Loading on an NPC spawn relocates it safely")
+	var corridor := {"id": "test", "rows": ["#####", "#P..#", "#####"], "npcs": [{"id": "walker", "spawn": [2, 1]}]}
+	var blocked := Roaming.new()
+	blocked.initialize(12)
+	blocked.sync(corridor, Vector2i(3, 1))
+	check(not blocked.advance(Vector2i(3, 1)) and blocked.actors[0].position == Vector2i(2, 1), "A trapped wanderer waits")
+	check(blocked.advance(Vector2i(1, 1)) and blocked.actors[0].position == Vector2i(3, 1), "Wandering resumes when a tile becomes free")
+	var legacy := Roaming.new()
+	corridor.npcs = [{"id": "patrol", "route": [[2, 1], [3, 1]]}]
+	legacy.sync(corridor, Vector2i(1, 1))
+	check(legacy.advance(Vector2i(1, 1)) and legacy.actors[0].position == Vector2i(3, 1) and legacy.advance(Vector2i(1, 1)) and legacy.actors[0].position == Vector2i(2, 1), "Legacy patrol definitions still work")

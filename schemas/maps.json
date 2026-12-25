@@ -383,8 +383,7 @@
           "required": [
             "id",
             "name",
-            "dialogue",
-            "route"
+            "dialogue"
           ],
           "additionalProperties": false,
           "properties": {
@@ -420,6 +419,16 @@
                   "minimum": 0,
                   "maximum": 47
                 }
+              }
+            },
+            "spawn": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 47
               }
             }
           }

@@ -109,13 +109,17 @@ Random encounter pool entries may specify `min_zone_level` (default 1) and `alli
 ### Roaming NPCs
 
 Maps can define up to 16 optional `npcs`. Each has a stable map-local ID, name,
-dialogue, optional atlas sprite and a two-to-32-cell `route`. Patrols move back and
-forth on adjacent walkable non-event tiles; duplicate and overlapping route cells
-are rejected. NPCs wait rather than move onto the party. Approach and move toward
+dialogue, optional atlas sprite and either a `spawn` cell or an existing
+two-to-32-cell legacy `route`. New NPCs with a spawn choose a random free
+adjacent walkable tile every configured interval and explore their connected
+area. They never occupy event tiles, the player spawn or edge exits, and never
+move onto occupied cells. If no eligible direction exists, they wait. Existing
+route-based packages retain their fixed patrol behavior. Duplicate initial
+cells and invalid or isolated wandering spawns are rejected. Approach and move toward
 an NPC to read a short message in a centered speech bubble over the map.
 Continue closes the bubble without requiring a conversational answer. NPCs move on the configured map
 `npc_step_interval_ms` (1200 by default); patrols pause while menus, battles or
-service screens or dialogue bubbles are open. Patrol positions are transient and reset on map entry
+service screens or dialogue bubbles are open. NPC positions are transient and reset on map entry
 or load. Translate names and dialogue with
 `npc.<map-id>.<npc-id>.name` and `npc.<map-id>.<npc-id>.dialogue`.
 The demo defines two original villagers in Fernbrook Village.
