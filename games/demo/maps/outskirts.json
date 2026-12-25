@@ -36,6 +36,28 @@
       {
         "enemy": "stone_beetle",
         "weight": 20
+      },
+      {
+        "enemy": "amber_slime",
+        "weight": 18,
+        "min_zone_level": 2,
+        "allies": [
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "brush_wolf",
+        "weight": 15,
+        "min_zone_level": 2,
+        "allies": [
+          "cave_bat"
+        ]
+      },
+      {
+        "enemy": "iron_beetle",
+        "weight": 12,
+        "min_zone_level": 2,
+        "allies": []
       }
     ]
   },

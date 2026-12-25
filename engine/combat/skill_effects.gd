@@ -1,5 +1,5 @@
 extends RefCounted
-## Composable effects for the current single-enemy battle model.
+## Composable effects for the current combat model (enemy effects use the selected target).
 
 static func targets(effect: Dictionary, members: Array[Dictionary], actor: int) -> Array[int]:
 	var result: Array[int] = []

@@ -83,6 +83,32 @@ func _run() -> void:
 	check(view.state.player == cell, "Movement locked during terminal animation")
 	view._process(3.0)
 	check(view.presentation_battle == null and view.controls.visible, "Victory restores exploration")
+	# A nine-enemy formation exposes all targets and independent sprite slots.
+	var group: Array[String] = []
+	for i in 9:
+		group.append("glow_mite")
+	view.state._start_group(group)
+	view._refresh()
+	var selector: OptionButton
+	for child in view.panel.get_children():
+		if child is OptionButton:
+			selector = child
+	check(selector != null and selector.item_count == 9, "All nine targets are selectable")
+	if selector != null:
+		selector.item_selected.emit(8)
+	check(view.state.battle.selected_enemy == 8, "Target selector changes the battle target")
+	var slots_valid := true
+	for i in 9:
+		var rect: Rect2 = view.battle_renderer._enemy_rect(i, 9)
+		slots_valid = slots_valid and Rect2(16, 35, 408, 151).encloses(rect)
+		for j in i:
+			slots_valid = slots_valid and not rect.intersects(view.battle_renderer._enemy_rect(j, 9))
+	check(slots_valid, "Nine enemy sprites fit without overlap")
+	view._combat("attack")
+	check(view.presentation_battle != null and view.state.battle != null, "Partial victory preserves combat during animation")
+	view._process(3.0)
+	check(view.presentation_battle == null and view.state.battle != null, "Partial victory returns to battle controls")
+	view.state.battle = null
 	# Verify defeat likewise retains the battlefield and later shows restart.
 	for i in view.state.members.size():
 		view.state.members[i].hp = 1 if i == 0 else 0

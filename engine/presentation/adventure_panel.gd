@@ -21,6 +21,19 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 		ui.place(turn_label, "turn")
 		turn_label.add_theme_font_size_override("font_size", ui.font("turn"))
 		add_child(turn_label)
+		if battle.enemies.size() > 1:
+			var region := ui.rect("turn")
+			turn_label.size.x = region.size.x * 0.42
+			var selector := OptionButton.new()
+			selector.position = region.position + Vector2(region.size.x * 0.43, 0)
+			selector.size = Vector2(region.size.x * 0.57, region.size.y)
+			for i in battle.enemies.size():
+				var foe: Dictionary = battle.enemies[i]
+				selector.add_item("#%d %s (%s)" % [i + 1, foe.name, ui.text("member_level", [foe.get("level", 1)])], i)
+				selector.set_item_disabled(i, battle.enemy_health[i] <= 0)
+			selector.select(battle.selected_enemy)
+			selector.item_selected.connect(func(i: int) -> void: combat.call("target:%d" % i))
+			add_child(selector)
 		var skills: Array[Dictionary] = battle.available_skills()
 		if skills.is_empty():
 			_button(ui.text("attack"), ui.rect("attack").position, ui.rect("attack").size, combat.bind("attack"))

@@ -169,6 +169,91 @@
       {
         "enemy": "stone_beetle",
         "weight": 20
+      },
+      {
+        "enemy": "sporeling",
+        "weight": 30,
+        "min_zone_level": 1,
+        "allies": [
+          "sporeling",
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "cave_bat",
+        "weight": 25,
+        "min_zone_level": 1,
+        "allies": [
+          "cave_bat"
+        ]
+      },
+      {
+        "enemy": "amber_slime",
+        "weight": 28,
+        "min_zone_level": 2,
+        "allies": [
+          "sporeling",
+          "sporeling",
+          "sporeling"
+        ]
+      },
+      {
+        "enemy": "brush_wolf",
+        "weight": 22,
+        "min_zone_level": 2,
+        "allies": [
+          "brush_wolf"
+        ]
+      },
+      {
+        "enemy": "iron_beetle",
+        "weight": 18,
+        "min_zone_level": 2,
+        "allies": [
+          "cave_bat"
+        ]
+      },
+      {
+        "enemy": "ridge_bat",
+        "weight": 15,
+        "min_zone_level": 3,
+        "allies": [
+          "ridge_bat",
+          "ridge_bat",
+          "cave_bat",
+          "cave_bat"
+        ]
+      },
+      {
+        "enemy": "crag_wolf",
+        "weight": 18,
+        "min_zone_level": 3,
+        "allies": [
+          "brush_wolf"
+        ]
+      },
+      {
+        "enemy": "crystal_beetle",
+        "weight": 15,
+        "min_zone_level": 3,
+        "allies": [
+          "iron_beetle"
+        ]
+      },
+      {
+        "enemy": "glow_mite",
+        "weight": 10,
+        "min_zone_level": 3,
+        "allies": [
+          "glow_mite",
+          "glow_mite",
+          "glow_mite",
+          "glow_mite",
+          "glow_mite",
+          "glow_mite",
+          "glow_mite",
+          "glow_mite"
+        ]
       }
     ]
   },

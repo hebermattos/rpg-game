@@ -6,8 +6,33 @@ const TextCatalog = preload("res://engine/content/text_catalog.gd")
 var catalog: RefCounted = TextCatalog.new()
 
 var members: Array[Dictionary]
-var enemy: Dictionary
-var enemy_hp: int
+const MAX_ENEMIES := 9
+var enemies: Array[Dictionary] = []
+var enemy_health: Array[int] = []
+var selected_enemy := 0
+# Compatibility accessors for single-enemy callers and the current target.
+var enemy: Dictionary:
+	get: return enemies[selected_enemy]
+var enemy_hp: int:
+	get: return enemy_health[selected_enemy]
+	set(value): enemy_health[selected_enemy] = value
+
+func select_enemy(index: int) -> bool:
+	if index < 0 or index >= enemies.size() or enemy_health[index] <= 0 or not outcome.is_empty():
+		return false
+	selected_enemy = index
+	return true
+
+func _select_enemy() -> void:
+	if enemy_hp > 0:
+		return
+	for i in enemy_health.size():
+		if enemy_health[i] > 0:
+			selected_enemy = i
+			return
+
+func _all_enemies_defeated() -> bool:
+	return not enemy_health.any(func(value: int) -> bool: return value > 0)
 var attack_attributes: Array
 var defense_attribute: String
 var turn := 0
@@ -25,13 +50,21 @@ func _attributes(member: Dictionary) -> Dictionary:
 	return equipment.effective_attributes(member) if equipment != null else member.attributes
 
 func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, localization: RefCounted = null, equipment_service: RefCounted = null) -> void:
+	setup_group(party, [definition], rules, localization, equipment_service)
+
+func setup_group(party: Array[Dictionary], definitions: Array, rules: Dictionary, localization: RefCounted = null, equipment_service: RefCounted = null) -> void:
+	assert(not definitions.is_empty() and definitions.size() <= MAX_ENEMIES)
 	equipment = equipment_service
 	formation = rules.get("formation", {})
 	if localization != null:
 		catalog = localization
 	members = party
-	enemy = definition.duplicate(true)
-	enemy_hp = int(enemy.hp)
+	enemies.clear()
+	enemy_health.clear()
+	selected_enemy = 0
+	for definition: Dictionary in definitions:
+		enemies.append(definition.duplicate(true))
+		enemy_health.append(int(definition.hp))
 	attack_attributes = rules.attack_attributes
 	defense_attribute = rules.defense_attribute
 	turn = 0
@@ -42,7 +75,7 @@ func setup(party: Array[Dictionary], definition: Dictionary, rules: Dictionary, 
 	skill_uses.clear()
 	shields.clear()
 	_select_living()
-	message = catalog.text("enemy_appears", [enemy.name])
+	message = catalog.text("enemy_appears", [enemy.name]) if enemies.size() == 1 else catalog.text("enemy_group_appears", [enemies.size()])
 	if turn >= members.size():
 		outcome = "defeat"
 		message += catalog.text("defeat")
@@ -124,7 +157,7 @@ func act(command: String) -> bool:
 		else:
 			var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _skill_ranged(member, rules.attribute), false)
 			enemy_hp = maxi(0, enemy_hp - damage)
-			event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
+			event.merge({"kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 			message = catalog.text("skill_damage", [member.class_name, chosen.name, damage])
 	elif command == "attack":
 		var power := 0
@@ -132,7 +165,7 @@ func act(command: String) -> bool:
 			power = maxi(power, int(_attributes(member)[attribute]))
 		var damage := _row_damage(maxi(1, power - int(enemy.defense)), member, _weapon_ranged(member), false)
 		enemy_hp = maxi(0, enemy_hp - damage)
-		event.merge({"kind": "attack", "target": -1, "hp": enemy_hp})
+		event.merge({"kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 		message = catalog.text("hit", [member.class_name, damage])
 	else:
 		defended[turn] = true
@@ -140,10 +173,11 @@ func act(command: String) -> bool:
 		message = catalog.text("defends", [member.class_name])
 	if not event.is_empty():
 		last_events.append(event)
-	if enemy_hp <= 0:
+	if _all_enemies_defeated():
 		outcome = "victory"
 		message += catalog.text("victory")
 		return true
+	_select_enemy()
 	turn += 1
 	_select_living()
 	if turn >= members.size():
@@ -157,10 +191,12 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 		for target: int in SkillEffects.targets(effect, members, turn):
 			for hit in int(effect.get("hits", 1)):
 				if target == -1:
+					if enemy_hp <= 0:
+						break
 					var damage := power if effect.type == "true_damage" else maxi(1, power - int(enemy.defense))
 					damage = mini(enemy_hp, _row_damage(damage, member, _skill_ranged(member, effect.attribute), false))
 					enemy_hp -= damage
-					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1, "hp": enemy_hp})
+					last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "attack", "target": -1 - selected_enemy, "hp": enemy_hp})
 					message += catalog.text("skill_damage", [member.class_name, skill.name, damage])
 				else:
 					var ally := members[target]
@@ -174,6 +210,18 @@ func _apply_effects(skill: Dictionary, member: Dictionary) -> void:
 						message += catalog.text("skill_heal", [member.class_name, skill.name, ally.class_name, restored])
 
 func _enemy_turn() -> void:
+	for slot in enemies.size():
+		if enemy_health[slot] > 0:
+			_enemy_action(slot)
+	defended.clear()
+	turn = 0
+	_select_living()
+	if turn >= members.size():
+		outcome = "defeat"
+		message += catalog.text("defeat")
+
+func _enemy_action(slot: int) -> void:
+	var attacker := enemies[slot]
 	var targets: Array[int] = []
 	for i in members.size():
 		if int(members[i].hp) > 0:
@@ -184,21 +232,15 @@ func _enemy_turn() -> void:
 		var index := targets[enemy_target % targets.size()]
 		enemy_target += 1
 		var target := members[index]
-		var damage := _row_damage(maxi(1, int(enemy.attack) - int(_attributes(target)[defense_attribute])), target, enemy.id in formation.get("ranged_enemies", []), true)
+		var damage := _row_damage(maxi(1, int(attacker.attack) - int(_attributes(target)[defense_attribute])), target, attacker.id in formation.get("ranged_enemies", []), true)
 		if defended.has(index):
 			damage = maxi(1, int(ceil(damage / 2.0)))
 		var absorbed := mini(damage, int(shields.get(index, 0)))
 		shields[index] = int(shields.get(index, 0)) - absorbed
 		damage -= absorbed
 		target.hp = maxi(0, int(target.hp) - damage)
-		last_events.append({"kind": "attack", "actor": -1, "target": index, "hp": int(target.hp), "appearance": enemy.get("appearance", "")})
-		message += catalog.text("enemy_hit", [enemy.name, target.class_name, damage])
-	defended.clear()
-	turn = 0
-	_select_living()
-	if turn >= members.size():
-		outcome = "defeat"
-		message += catalog.text("defeat")
+		last_events.append({"kind": "attack", "actor": -1 - slot, "target": index, "hp": int(target.hp), "appearance": attacker.get("appearance", "")})
+		message += catalog.text("enemy_hit", [attacker.name, target.class_name, damage])
 
 func _weapon_ranged(member: Dictionary) -> bool:
 	if equipment == null:

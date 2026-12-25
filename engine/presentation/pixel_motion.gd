@@ -34,7 +34,7 @@ func walk_sprite(base: String, progress: float) -> String:
 func effect_for(event: Dictionary) -> Dictionary:
 	var id: String = effects.get("skills", {}).get(event.get("skill_id", ""), "")
 	if id.is_empty():
-		if event.actor == -1:
+		if event.actor < 0:
 			id = effects.get("enemies", {}).get(event.get("appearance", ""), "")
 		else:
 			id = effects.get("attacks", {}).get(event.get("class_id", ""), "")

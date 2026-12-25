@@ -150,6 +150,23 @@ class ManifestSchemaTest(unittest.TestCase):
         table["pool"][1]["enemy"] = table["pool"][0]["enemy"]
         self.assertTrue(adventure_errors(demo))
 
+    def test_group_encounter_schema_and_references(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        entry = adventure["maps"][-1]["random_encounters"]["pool"][-1]
+        self.assertTrue(self.validator.is_valid(demo))
+        entry["allies"].append("glow_mite")
+        self.assertFalse(self.validator.is_valid(demo))
+        entry["allies"].pop()
+        entry["allies"][0] = "missing"
+        self.assertTrue(any("unknown random encounter ally" in e for e in adventure_errors(demo)))
+        entry["allies"][0] = "glow_mite"
+        entry["min_zone_level"] = 51
+        self.assertTrue(any("invalid minimum encounter zone level" in e for e in adventure_errors(demo)))
+        entry["min_zone_level"] = 3
+        adventure["enemies"][-1]["level_offset"] = 1
+        self.assertFalse(self.validator.is_valid(demo))
+
     def test_roaming_npc_routes(self):
         demo = read_package(ROOT / "games/demo/game.json")
         area = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "starter_village")

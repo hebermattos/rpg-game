@@ -176,6 +176,15 @@
   "enemies": {
     "slime": "fx_enemy_slime",
     "wolf": "fx_enemy_wolf",
-    "beetle": "fx_enemy_beetle"
+    "beetle": "fx_enemy_beetle",
+    "sporeling": "fx_enemy_slime",
+    "bat": "fx_enemy_wolf",
+    "amber_slime": "fx_enemy_slime",
+    "brush_wolf": "fx_enemy_wolf",
+    "iron_beetle": "fx_enemy_beetle",
+    "ridge_bat": "fx_enemy_wolf",
+    "crag_wolf": "fx_enemy_wolf",
+    "crystal_beetle": "fx_enemy_beetle",
+    "glow_mite": "fx_enemy_beetle"
   }
 }

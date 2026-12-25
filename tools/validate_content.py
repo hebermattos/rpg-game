@@ -226,6 +226,11 @@ def adventure_errors(manifest):
             if enemy in pool_ids:
                 errors.append(f"Adventure: duplicate random encounter enemy '{enemy}'")
             pool_ids.add(enemy)
+            for ally in entry.get("allies", []):
+                if ally not in enemies:
+                    errors.append(f"Adventure: unknown random encounter ally '{ally}'")
+            if not valid_zone_level(entry.get("min_zone_level", 1)):
+                errors.append("Adventure: invalid minimum encounter zone level")
         rows = area["rows"]
         if any(len(row) != len(rows[0]) for row in rows):
             errors.append(f"Adventure: uneven rows in '{area['id']}'")

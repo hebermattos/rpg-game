@@ -1,17 +1,22 @@
 extends RefCounted
 ## Plays combat events in order, with independent presentation-only HP snapshots.
-## Actor -1 represents the enemy; nonnegative actors are party slots.
+## Negative actor IDs encode enemy slots (-1 through -9); nonnegative IDs are party slots.
 
 var motion: RefCounted
 var phases: Array[Dictionary] = []
 var elapsed := 0.0
 var hp: Array[int] = []
-var enemy_hp := 0
+var enemy_health: Array[int] = []
+var enemy_hp: int:
+	get: return enemy_health[0] if not enemy_health.is_empty() else 0
 
 func start(player_hp: Array[int], initial_enemy_hp: int, events: Array[Dictionary], animation: RefCounted) -> void:
+	start_group(player_hp, [initial_enemy_hp], events, animation)
+
+func start_group(player_hp: Array[int], initial_enemy_health: Array[int], events: Array[Dictionary], animation: RefCounted) -> void:
 	motion = animation
 	hp = player_hp.duplicate()
-	enemy_hp = initial_enemy_hp
+	enemy_health = initial_enemy_health.duplicate()
 	phases.clear()
 	elapsed = 0.0
 	for event in events:
@@ -38,9 +43,9 @@ func _enter_phase() -> void:
 		return
 	var phase := phases[0]
 	if phase.has("hp"):
-		phase["delta"] = int(phase.hp) - (enemy_hp if phase.actor == -1 else hp[phase.actor])
-		if phase.actor == -1:
-			enemy_hp = phase.hp
+		phase["delta"] = int(phase.hp) - (enemy_health[-1 - phase.actor] if phase.actor < 0 else hp[phase.actor])
+		if phase.actor < 0:
+			enemy_health[-1 - phase.actor] = phase.hp
 		else:
 			hp[phase.actor] = phase.hp
 

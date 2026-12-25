@@ -31,5 +31,113 @@
     "appearance": "beetle",
     "reward_xp": 50,
     "reward_gold_variance": 8
+  },
+  {
+    "id": "sporeling",
+    "name": "Sporeling",
+    "hp": 9,
+    "attack": 5,
+    "defense": 0,
+    "reward_gold": 3,
+    "appearance": "sporeling",
+    "reward_xp": 6,
+    "reward_gold_variance": 1,
+    "level_offset": -1
+  },
+  {
+    "id": "cave_bat",
+    "name": "Cave Bat",
+    "hp": 13,
+    "attack": 8,
+    "defense": 0,
+    "reward_gold": 5,
+    "appearance": "bat",
+    "reward_xp": 9,
+    "reward_gold_variance": 2,
+    "level_offset": -1
+  },
+  {
+    "id": "amber_slime",
+    "name": "Amber Slime",
+    "hp": 27,
+    "attack": 11,
+    "defense": 2,
+    "reward_gold": 12,
+    "appearance": "amber_slime",
+    "reward_xp": 19,
+    "reward_gold_variance": 3,
+    "level_offset": 0
+  },
+  {
+    "id": "brush_wolf",
+    "name": "Brush Wolf",
+    "hp": 25,
+    "attack": 12,
+    "defense": 1,
+    "reward_gold": 10,
+    "appearance": "brush_wolf",
+    "reward_xp": 18,
+    "reward_gold_variance": 3,
+    "level_offset": 0
+  },
+  {
+    "id": "iron_beetle",
+    "name": "Iron Beetle",
+    "hp": 39,
+    "attack": 13,
+    "defense": 5,
+    "reward_gold": 22,
+    "appearance": "iron_beetle",
+    "reward_xp": 34,
+    "reward_gold_variance": 5,
+    "level_offset": 0
+  },
+  {
+    "id": "ridge_bat",
+    "name": "Ridge Bat",
+    "hp": 18,
+    "attack": 11,
+    "defense": 1,
+    "reward_gold": 9,
+    "appearance": "ridge_bat",
+    "reward_xp": 14,
+    "reward_gold_variance": 2,
+    "level_offset": -1
+  },
+  {
+    "id": "crag_wolf",
+    "name": "Crag Wolf",
+    "hp": 44,
+    "attack": 18,
+    "defense": 3,
+    "reward_gold": 28,
+    "appearance": "crag_wolf",
+    "reward_xp": 45,
+    "reward_gold_variance": 5,
+    "level_offset": 0
+  },
+  {
+    "id": "crystal_beetle",
+    "name": "Crystal Beetle",
+    "hp": 48,
+    "attack": 15,
+    "defense": 6,
+    "reward_gold": 31,
+    "appearance": "crystal_beetle",
+    "reward_xp": 50,
+    "reward_gold_variance": 6,
+    "level_offset": 0
+  },
+  {
+    "id": "glow_mite",
+    "name": "Glow Mite",
+    "hp": 5,
+    "attack": 2,
+    "defense": 0,
+    "reward_gold": 2,
+    "appearance": "glow_mite",
+    "reward_xp": 4,
+    "reward_gold_variance": 1,
+    "level_offset": -2
   }
 ]

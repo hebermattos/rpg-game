@@ -219,5 +219,14 @@
   "term.accessory_1": "Acessório 1",
   "term.accessory_2": "Acessório 2",
   "term.max_hp": "PV máximos",
-  "term.max_mp": "PM máximos"
+  "term.max_mp": "PM máximos",
+  "enemy.sporeling.name": "Esporito",
+  "enemy.cave_bat.name": "Morcego da Caverna",
+  "enemy.amber_slime.name": "Slime Âmbar",
+  "enemy.brush_wolf.name": "Lobo do Mato",
+  "enemy.iron_beetle.name": "Besouro de Ferro",
+  "enemy.ridge_bat.name": "Morcego da Crista",
+  "enemy.crag_wolf.name": "Lobo dos Rochedos",
+  "enemy.crystal_beetle.name": "Besouro de Cristal",
+  "enemy.glow_mite.name": "Ácaro Luminoso"
 }

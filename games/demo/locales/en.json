@@ -114,5 +114,6 @@
   "equipment_shared": "Shared inventory",
   "skill_unlock": "Unlocks at level {0}",
   "skill_unlocked": "Unlocked",
-  "skill_locked": "Locked"
+  "skill_locked": "Locked",
+  "enemy_group_appears": "{0} enemies appear!"
 }

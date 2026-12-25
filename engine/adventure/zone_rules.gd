@@ -19,6 +19,7 @@ static func level_for(data: Dictionary, map_id: String, terrain: Dictionary = {}
 
 static func scaled_enemy(enemy: Dictionary, level: int, rates: Dictionary) -> Dictionary:
 	var result := enemy.duplicate(true)
+	level = maxi(1, level + int(enemy.get("level_offset", 0)))
 	result.level = level
 	var fields := {"hp":"enemy_hp", "attack":"enemy_attack", "defense":"enemy_defense", "reward_gold":"enemy_gold", "reward_gold_variance":"enemy_gold", "reward_xp":"enemy_xp"}
 	for field: String in fields:

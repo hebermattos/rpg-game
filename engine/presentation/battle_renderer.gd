@@ -62,6 +62,13 @@ func _draw() -> void:
 		_draw_fallback(battle)
 
 func _draw_fallback(battle: RefCounted) -> void:
+	if battle.enemies.size() > 1:
+		for i in battle.enemies.size():
+			var rect := _enemy_rect(i, battle.enemies.size())
+			if battle.enemy_health[i] > 0:
+				draw_circle(rect.get_center(), rect.size.x * 0.38, ui.color("accent"))
+				_draw_enemy_bar(rect, battle, i, battle.enemy_health[i])
+		return
 	if battle != null:
 		draw_set_transform(Vector2(218, 124))
 		match battle.enemy.get("appearance", "slime"):
@@ -104,7 +111,7 @@ func _draw_arena() -> void:
 
 func _draw_battle_art() -> void:
 	var battle = presentation_battle if presentation_battle != null else state.battle
-	var centers: Dictionary = {-1: Vector2(308, 120)}
+	var centers: Dictionary = {}
 	for i in state.members.size():
 		var member := state.members[i]
 		var column := 0 if member.row == "back" else 1
@@ -129,18 +136,42 @@ func _draw_battle_art() -> void:
 		elif _display_hp(i) == 0:
 			pose = {"scale_y": 25, "tint": "#777777"}
 		PixelDrawing.pose(self, atlas.hero(member.class_id), Rect2(pos, Vector2.ONE * size), pose)
-	var enemy_pose: Dictionary = motion.idle_pose(idle_clock, 0.3)
-	var enemy_hp: int = battle.enemy_hp
-	if presentation_battle != null:
-		enemy_hp = battle_animation.enemy_hp
-		if battle_animation.actor_is_animating(-1):
-			enemy_pose = battle_animation.actor_pose(-1)
-	PixelDrawing.pose(self, atlas.enemy(battle.enemy.get("appearance", "slime")), Rect2(246, 58, 124, 124), enemy_pose, -1)
+	for i in battle.enemies.size():
+		var rect := _enemy_rect(i, battle.enemies.size())
+		var actor: int = -1 - i
+		centers[actor] = rect.get_center()
+		var pose: Dictionary = motion.idle_pose(idle_clock, 0.3 + i * 0.1)
+		var health: int = battle.enemy_health[i]
+		if presentation_battle != null:
+			health = battle_animation.enemy_health[i]
+			if battle_animation.actor_is_animating(actor):
+				pose = battle_animation.actor_pose(actor)
+		if health > 0 or (presentation_battle != null and battle_animation.actor_is_animating(actor)):
+			PixelDrawing.pose(self, atlas.enemy(battle.enemies[i].get("appearance", "slime")), rect, pose, -1)
+		if health > 0:
+			_draw_enemy_bar(rect, battle, i, health)
 	if presentation_battle != null:
 		_draw_combat_effect(centers)
 		_draw_feedback(centers)
-	draw_rect(Rect2(244, 178, 128, 7), ui.color("hp_background"))
-	draw_rect(Rect2(244, 178, 128.0 * enemy_hp / int(battle.enemy.hp), 7), ui.color("accent"))
+
+func _enemy_rect(index: int, count: int) -> Rect2:
+	if count == 1:
+		return Rect2(246, 58, 124, 124)
+	# Stable slots avoid movement when an enemy is defeated.
+	var columns := mini(3, count)
+	var rows := ceili(float(count) / columns)
+	var cell := Vector2(64, 140.0 / rows)
+	var side := minf(60.0, cell.y - 11.0)
+	return Rect2(Vector2(222, 42) + Vector2(index % columns, floori(float(index) / columns)) * cell, Vector2.ONE * side)
+
+func _draw_enemy_bar(rect: Rect2, battle: RefCounted, index: int, health: int) -> void:
+	if battle.enemies.size() > 1:
+		if presentation_battle == null and index == battle.selected_enemy:
+			draw_rect(rect, ui.color("active_turn"), false, 2)
+		draw_string(ui.typeface(), rect.position + Vector2(2, 11), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ui.color("text"))
+	var bar := Rect2(rect.position.x, rect.end.y, rect.size.x, 4)
+	draw_rect(bar, ui.color("hp_background"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(health) / int(battle.enemies[index].hp), 0.0, 1.0), bar.size.y)), ui.color("accent"))
 
 
 func _draw_combat_effect(centers: Dictionary) -> void:

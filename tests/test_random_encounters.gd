@@ -3,6 +3,8 @@ extends SceneTree
 const Loader = preload("res://engine/content/manifest_loader.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
 const Adventure = preload("res://engine/adventure/adventure_state.gd")
+const Timeline = preload("res://engine/presentation/battle_animation.gd")
+const Motion = preload("res://engine/presentation/pixel_motion.gd")
 const Table = preload("res://engine/adventure/encounter_table.gd")
 var checks := 0
 var failures := 0
@@ -16,7 +18,7 @@ func _initialize() -> void:
 	config.start_map = "village" # Exercise the existing district and outskirts route.
 	var roster := Roster.new()
 	roster.setup(data.data.modules.party)
-	check(config.enemies.size() == 3, "three monsters")
+	check(config.enemies.size() == 12, "expanded monster catalog")
 	var table: Dictionary = config.maps[2].random_encounters
 	check(int(table.chance_percent) == 15 and int(table.safe_steps) == 5, "demo frequency")
 	var first := Table.new()
@@ -74,6 +76,7 @@ func _initialize() -> void:
 	var invalid: Dictionary = config.duplicate(true)
 	invalid.maps[2].random_encounters.pool[0].enemy = "missing"
 	check(not Adventure.validate_config(invalid, data.data.modules.party).is_empty(), "unknown pool enemy rejected")
+	_check_groups(data.data.modules.adventure, roster.snapshot())
 	print("%d random encounter checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -87,3 +90,53 @@ func _valid_reward(amount: int, enemy: Dictionary) -> bool:
 	var base := int(enemy.reward_gold)
 	var variance := int(enemy.get("reward_gold_variance", 0))
 	return amount >= maxi(0, base - variance) and amount <= mini(99999, base + variance)
+
+func _check_groups(config: Dictionary, party: Array[Dictionary]) -> void:
+	var table: Dictionary = config.maps[-1].random_encounters.duplicate(true)
+	table.chance_percent = 100
+	var sampler := Table.new()
+	sampler.initialize(712)
+	for zone in [1, 2, 3]:
+		var largest := 0
+		var valid := true
+		for i in 1000:
+			var group := sampler.group_on_step(table, zone)
+			largest = maxi(largest, group.size())
+			for entry: Dictionary in table.pool:
+				if entry.enemy == group[0]:
+					valid = valid and int(entry.get("min_zone_level", 1)) <= zone
+		check(valid and largest == [3, 4, 9][zone - 1], "Area-specific group limits: zone %d" % zone)
+	var state := Adventure.new()
+	state.setup(config, party, 42)
+	state._start_group(["glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite", "glow_mite"])
+	var battle = state.battle
+	check(battle.enemies.size() == 9 and battle.enemy_health.size() == 9, "Nine independent enemy slots")
+	check(battle.select_enemy(8) and not battle.select_enemy(9), "Explicit target selection is bounded")
+	var initial: Array[int] = battle.enemy_health.duplicate()
+	var hero_hp: Array[int] = []
+	for member: Dictionary in state.members:
+		hero_hp.append(int(member.hp))
+	check(state.combat_action("attack") and battle.enemy_health[8] < initial[8] and battle.enemy_health[0] == initial[0], "Attack affects only selected enemy")
+	check(battle.last_events[0].target == -9, "Ninth enemy has a unique animation actor")
+	var timeline := Timeline.new()
+	var motion := Motion.new()
+	motion.setup({})
+	timeline.start_group(hero_hp, initial, battle.last_events, motion)
+	check(timeline.enemy_health == battle.enemy_health, "Animation tracks each enemy independently")
+	check(state.battle != null and not battle.select_enemy(8), "Defeated target cannot be selected; combat continues")
+	var attacks := 0
+	while battle.turn != 0:
+		state.combat_action("defend")
+	for event: Dictionary in battle.last_events:
+		if event.actor < 0:
+			attacks += 1
+	check(attacks == 8, "Every living enemy gets a turn")
+	var gold_before := state.gold
+	var xp_before := int(state.members[0].xp)
+	for i in 100:
+		if state.battle == null:
+			break
+		state.combat_action("attack")
+	check(battle.outcome == "victory" and state.battle == null, "Victory requires defeating all nine enemies")
+	check(state.gold - gold_before >= 9 and state.gold - gold_before <= 27, "Gold rewards sum all enemies")
+	check(int(state.members[0].xp) - xp_before == 36, "XP rewards sum all enemies")

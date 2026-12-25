@@ -106,6 +106,11 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 			if pool_ids.has(entry.enemy):
 				errors.append("Adventure: duplicate random encounter enemy '%s'" % entry.enemy)
 			pool_ids[entry.enemy] = true
+			for ally: String in entry.get("allies", []):
+				if not enemy_index.has(ally):
+					errors.append("Adventure: unknown random encounter ally '%s'" % ally)
+			if not ZoneRules.valid_level(data, entry.get("min_zone_level", 1)):
+				errors.append("Adventure: invalid minimum encounter zone level")
 		var rows: Array = map.rows
 		var width: int = rows[0].length()
 		if map.has("edge_exit"):
@@ -304,16 +309,24 @@ func move(direction: Vector2i) -> bool:
 					_start_battle(event.enemy, key)
 					break
 	elif allows_encounters(current_map(), symbol):
-		var enemy_id := random_encounters.on_step(current_map().get("random_encounters", {}))
-		if not enemy_id.is_empty():
-			_start_battle(enemy_id)
+		var group := random_encounters.group_on_step(current_map().get("random_encounters", {}), zone_level())
+		if not group.is_empty():
+			_start_group(group)
 	return true
 
 func _start_battle(enemy_id: String, fixed_key: String = "") -> void:
-	if not enemies.has(enemy_id):
+	_start_group([enemy_id], fixed_key)
+
+func _start_group(ids: Array, fixed_key: String = "") -> void:
+	if ids.is_empty() or ids.size() > TurnBattle.MAX_ENEMIES:
 		return
+	var definitions: Array[Dictionary] = []
+	for id: String in ids:
+		if not enemies.has(id):
+			return
+		definitions.append(ZoneRules.scaled_enemy(enemies[id], zone_level(), config.get("zone_scaling", {})))
 	battle = TurnBattle.new()
-	battle.setup(members, ZoneRules.scaled_enemy(enemies[enemy_id], zone_level(), config.get("zone_scaling", {})), config, catalog, equipment)
+	battle.setup_group(members, definitions, config, catalog, equipment)
 	encounter_key = fixed_key
 	message = battle.message
 	if battle.outcome == "defeat":
@@ -355,9 +368,12 @@ func combat_action(command: String) -> bool:
 		return false
 	message = battle.message
 	if battle.outcome == "victory":
-		var reward := roll_gold(battle.enemy)
+		var reward := 0
+		var xp := 0
+		for defeated_enemy: Dictionary in battle.enemies:
+			reward += roll_gold(defeated_enemy)
+			xp += int(defeated_enemy.get("reward_xp", 0))
 		gold += reward
-		var xp := int(battle.enemy.get("reward_xp", 0))
 		var progression_message := ""
 		for member: Dictionary in members:
 			var previous_xp := int(member.get("xp", 0))

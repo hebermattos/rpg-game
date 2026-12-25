@@ -293,7 +293,7 @@ func _process(delta: float) -> void:
 			_refresh()
 			set_process(false)
 		else:
-			header.text = ui.text("battle_header", [presentation_battle.enemy.name, battle_animation.enemy_hp, int(presentation_battle.enemy.hp)])
+			header.text = _battle_header(presentation_battle, battle_animation.enemy_health)
 			_redraw_battle()
 	elif walk_elapsed < motion.duration("walk"):
 		walk_elapsed = minf(walk_elapsed + delta, motion.duration("walk"))
@@ -315,21 +315,33 @@ func _close_healer() -> void:
 	state.close_healer()
 	_refresh()
 
+func _battle_header(battle: RefCounted, health: Array[int]) -> String:
+	var index: int = battle.selected_enemy
+	var name: String = battle.enemy.name + (" #%d" % (index + 1) if health.size() > 1 else "")
+	if battle.enemy.has("level"):
+		name += " (" + ui.text("member_level", [battle.enemy.level]) + ")"
+	return ui.text("battle_header", [name, health[index], int(battle.enemy.hp)])
+
 func _combat(command: String) -> void:
 	if suspended or presentation_battle != null or state.battle == null:
 		return
 	var battle = state.battle
+	if command.begins_with("target:"):
+		var target := command.trim_prefix("target:")
+		if target.is_valid_int() and battle.select_enemy(int(target)):
+			_refresh()
+		return
 	var hp: Array[int] = []
 	for member in state.members:
 		hp.append(int(member.hp))
-	var enemy_hp: int = battle.enemy_hp
+	var enemy_health: Array[int] = battle.enemy_health.duplicate()
 	if not state.combat_action(command):
 		return
-	battle_animation.start(hp, enemy_hp, battle.last_events, motion)
+	battle_animation.start_group(hp, enemy_health, battle.last_events, motion)
 	if battle_animation.active() and not atlas.textures.is_empty():
 		presentation_battle = battle
 		for child in panel.get_children():
-			if child is Button:
+			if child is BaseButton:
 				child.disabled = true
 			elif child is Label:
 				child.text = ui.text("resolving")
@@ -396,7 +408,7 @@ func _refresh() -> void:
 		panel = AdventurePanel.new()
 		add_child(panel)
 		if state.battle != null:
-			header.text = ui.text("battle_header", [state.battle.enemy.name, state.battle.enemy_hp, int(state.battle.enemy.hp)])
+			header.text = _battle_header(state.battle, state.battle.enemy_health)
 		elif (not state.healer.is_empty() or not state.shop.is_empty()):
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
 		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas)

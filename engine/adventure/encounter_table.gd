@@ -14,24 +14,34 @@ func initialize(random_seed: int = -1) -> void:
 func reset(table: Dictionary) -> void:
 	safe_steps_remaining = int(table.get("safe_steps", 0))
 
-## Returns an enemy ID, or an empty string if no encounter occurs.
+## Legacy single-enemy selection.
 func on_step(table: Dictionary) -> String:
+	var group := group_on_step(table)
+	return group[0] if not group.is_empty() else ""
+
+## Returns a weighted formation eligible for the current zone.
+func group_on_step(table: Dictionary, zone_level: int = 1) -> Array[String]:
 	if table.is_empty():
-		return ""
+		return []
 	if safe_steps_remaining > 0:
 		safe_steps_remaining -= 1
-		return ""
+		return []
 	var chance := int(table.chance_percent)
 	if chance == 0 or rng.randi_range(1, 100) > chance:
-		return ""
+		return []
 	var total := 0
 	for entry: Dictionary in table.pool:
-		total += int(entry.weight)
+		if zone_level >= int(entry.get("min_zone_level", 1)):
+			total += int(entry.weight)
 	if total <= 0:
-		return ""
+		return []
 	var selection := rng.randi_range(1, total)
 	for entry: Dictionary in table.pool:
+		if zone_level < int(entry.get("min_zone_level", 1)):
+			continue
 		selection -= int(entry.weight)
 		if selection <= 0:
-			return entry.enemy
-	return ""
+			var group: Array[String] = [entry.enemy]
+			group.assign([entry.enemy] + entry.get("allies", []))
+			return group
+	return []
