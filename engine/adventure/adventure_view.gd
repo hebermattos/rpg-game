@@ -26,6 +26,7 @@ var walk_elapsed := 0.0
 var facing := Vector2i.DOWN
 const Chiptune = preload("res://engine/presentation/chiptune.gd")
 var exploration_player: AudioStreamPlayer
+var battle_player: AudioStreamPlayer
 
 var suspended := false
 var held_direction: Vector2i:
@@ -302,8 +303,7 @@ func _walk_position() -> Vector2:
 	return walk_from.lerp(Vector2(state.player), _walk_progress())
 
 func _process(delta: float) -> void:
-	if is_instance_valid(exploration_player):
-		exploration_player.stream_paused = suspended or state.battle != null or presentation_battle != null or state.game_over
+	_sync_music()
 	if suspended:
 		return
 	if presentation_battle != null:
@@ -384,6 +384,20 @@ func _restart() -> void:
 	_reset_walk()
 	_refresh()
 
+## Keep music mutually exclusive and preserve exploration playback position.
+func _sync_music() -> void:
+	var fighting := not state.game_over and (state.battle != null or presentation_battle != null)
+	if is_instance_valid(exploration_player):
+		exploration_player.stream_paused = suspended or fighting or state.game_over
+	if not is_instance_valid(battle_player) or battle_player.stream == null:
+		return
+	if fighting:
+		if not battle_player.playing and not suspended:
+			battle_player.play()
+		battle_player.stream_paused = suspended
+	elif battle_player.playing:
+		battle_player.stop()
+
 func _refresh_location() -> void:
 	header.text = state.current_map().name
 	if state.config.has("zones") or state.current_map().has("terrain"):
@@ -391,6 +405,11 @@ func _refresh_location() -> void:
 	status.text = state.message
 
 func _refresh() -> void:
+	if battle_player == null and not ui.battle_music.is_empty():
+		battle_player = AudioStreamPlayer.new()
+		battle_player.stream = Chiptune.render(ui.battle_music)
+		battle_player.volume_db = float(ui.battle_music.get("volume_db", -14))
+		add_child(battle_player)
 	if exploration_player == null and not ui.exploration_music.is_empty():
 		exploration_player = AudioStreamPlayer.new()
 		exploration_player.stream = Chiptune.render(ui.exploration_music)
@@ -398,8 +417,7 @@ func _refresh() -> void:
 		add_child(exploration_player)
 		if exploration_player.stream != null:
 			exploration_player.play()
-	if is_instance_valid(exploration_player):
-		exploration_player.stream_paused = suspended or state.battle != null or presentation_battle != null or state.game_over
+	_sync_music()
 	_refresh_location()
 	var lines: Array[String] = [ui.text("gold", [state.gold]), ""]
 	for member: Dictionary in state.members:
