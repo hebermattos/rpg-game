@@ -39,14 +39,24 @@
   },
   {
     "id": "warrior_skill_3",
-    "name": "Power Slash",
+    "name": "Iron Guard",
     "required_level": 10,
     "combat": {
-      "kind": "damage",
-      "attribute": "strength",
+      "kind": "heal",
+      "attribute": "defense",
       "bonus": 14,
       "uses": 20,
-      "mp_cost": 8
+      "mp_cost": 8,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "defense",
+          "bonus": 14,
+          "target": "self",
+          "hits": 1,
+          "multiplier": 1
+        }
+      ]
     }
   },
   {
@@ -58,19 +68,39 @@
       "attribute": "strength",
       "bonus": 18,
       "uses": 20,
-      "mp_cost": 11
+      "mp_cost": 11,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "strength",
+          "bonus": 18,
+          "target": "enemy",
+          "hits": 2,
+          "multiplier": 0.55
+        }
+      ]
     }
   },
   {
     "id": "warrior_skill_5",
-    "name": "Iron Strike",
+    "name": "Shield Wall",
     "required_level": 20,
     "combat": {
-      "kind": "damage",
-      "attribute": "strength",
+      "kind": "heal",
+      "attribute": "defense",
       "bonus": 22,
       "uses": 20,
-      "mp_cost": 15
+      "mp_cost": 15,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "defense",
+          "bonus": 22,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.65
+        }
+      ]
     }
   },
   {
@@ -94,7 +124,17 @@
       "attribute": "strength",
       "bonus": 30,
       "uses": 20,
-      "mp_cost": 26
+      "mp_cost": 26,
+      "effects": [
+        {
+          "type": "true_damage",
+          "attribute": "strength",
+          "bonus": 30,
+          "target": "enemy",
+          "hits": 1,
+          "multiplier": 0.75
+        }
+      ]
     }
   },
   {
@@ -106,19 +146,39 @@
       "attribute": "strength",
       "bonus": 34,
       "uses": 20,
-      "mp_cost": 33
+      "mp_cost": 33,
+      "effects": [
+        {
+          "type": "damage",
+          "attribute": "strength",
+          "bonus": 34,
+          "target": "enemy",
+          "hits": 3,
+          "multiplier": 0.45
+        }
+      ]
     }
   },
   {
     "id": "warrior_skill_9",
-    "name": "Titan Strike",
+    "name": "Titan Guard",
     "required_level": 40,
     "combat": {
-      "kind": "damage",
-      "attribute": "strength",
+      "kind": "heal",
+      "attribute": "defense",
       "bonus": 38,
       "uses": 20,
-      "mp_cost": 41
+      "mp_cost": 41,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "defense",
+          "bonus": 38,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 1
+        }
+      ]
     }
   },
   {
