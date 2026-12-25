@@ -136,6 +136,8 @@ The optional adventure visuals pack contains a palette and original 16×16 pixel
 
 The starting village uses original multi-tile cottages, connected dirt paths, flowers, herbs and stones defined in the map layers. The individual tile patterns live in `games/demo/visuals/tiles/` and are referenced by the sprite catalog. Terrain textures fill the entire tile without grid gaps, with deterministic coordinate-based floor variation and soft actor shadows. Decorative layers do not change collision or interaction rules.
 
+The eight original hero classes have individually shaded equipment and silhouettes, with 72 pixel patterns covering standing and alternating footsteps in downward, upward and rightward directions (left is mirrored). The three enemy sprites and four existing service/roaming NPC sprites use the same original palette. Sprite IDs, dimensions, animation mappings and gameplay definitions remain unchanged.
+
 ### Class-specific combat effects and starting skills
 
 The optional `combat` object on a class skill defines its kind (`damage` or `heal`), source attribute, flat bonus and uses per encounter. Damage uses the configured enemy defense, while healing automatically targets the living ally with the lowest HP fraction and caps at maximum HP; it cannot revive or consume a use when nobody is injured. The demo uses mana costs for its 80 skills; packages without MP costs use per-encounter usage limits. Explicit effects may combine damage, healing, shield absorption and revival with configurable targets, multipliers and hit counts. Skills consume one turn. Skill descriptions are generated from these rules rather than inferred from skill names, and are available in the party builder, character details and battle tooltips.

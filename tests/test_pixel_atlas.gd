@@ -33,6 +33,34 @@ func _initialize() -> void:
 			printerr("Missing map theme")
 			quit(1)
 			return
+	# Every direction retains an original standing pose and two distinct steps.
+	for hero_id: String in data.hero_sprites.values():
+		var directions: Dictionary = data.animation.directional_sprites[hero_id]
+		var poses: Array = [hero_id, directions.up, directions.right]
+		for base: String in poses:
+			var frames: Array = data.animation.walk_frames[base]
+			if frames.size() != 4 or frames[1] != base or frames[3] != base:
+				printerr("Invalid hero walk cycle: ", base)
+				quit(1)
+				return
+			if data.sprites[frames[0]] == data.sprites[base] or data.sprites[frames[2]] == data.sprites[base] or data.sprites[frames[0]] == data.sprites[frames[2]]:
+				printerr("Walk cycle must contain three distinct poses: ", base)
+				quit(1)
+				return
+			for frame: String in frames:
+				if atlas.texture(frame) == null or atlas.texture(frame).get_size() != Vector2(16, 16):
+					printerr("Missing directional frame: ", frame)
+					quit(1)
+					return
+		if data.sprites[hero_id] == data.sprites[directions.up] or data.sprites[hero_id] == data.sprites[directions.right] or data.sprites[directions.up] == data.sprites[directions.right]:
+			printerr("Hero directions must be distinct: ", hero_id)
+			quit(1)
+			return
+	for npc_id: String in ["villager_mira", "villager_tomas", "merchant", "doctor"]:
+		if atlas.texture(npc_id) == null or atlas.texture(npc_id).get_size() != Vector2(16, 16):
+			printerr("Missing NPC art: ", npc_id)
+			quit(1)
+			return
 	var bad := data.duplicate(true)
 	bad.hero_sprites.warrior = "missing"
 	if Atlas.validate(bad).is_empty():
