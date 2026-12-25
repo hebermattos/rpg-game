@@ -210,7 +210,12 @@
     "appearance": "sand_scorpion",
     "reward_xp": 24,
     "reward_gold_variance": 3,
-    "level_offset": 0
+    "level_offset": 0,
+    "on_hit_damage_over_time": {
+      "condition": "poison",
+      "attack_percent": 20,
+      "rounds": 2
+    }
   },
   {
     "id": "reed_serpent",
@@ -222,7 +227,12 @@
     "appearance": "reed_serpent",
     "reward_xp": 19,
     "reward_gold_variance": 3,
-    "level_offset": -1
+    "level_offset": -1,
+    "on_hit_damage_over_time": {
+      "condition": "poison",
+      "attack_percent": 20,
+      "rounds": 2
+    }
   },
   {
     "id": "wind_harpy",
@@ -282,6 +292,11 @@
     "appearance": "ash_spider",
     "reward_xp": 21,
     "reward_gold_variance": 3,
-    "level_offset": -1
+    "level_offset": -1,
+    "on_hit_damage_over_time": {
+      "condition": "poison",
+      "attack_percent": 20,
+      "rounds": 2
+    }
   }
 ]

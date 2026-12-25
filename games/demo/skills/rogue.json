@@ -13,7 +13,7 @@
   },
   {
     "id": "rogue_mastery_5",
-    "name": "Backstab",
+    "name": "Poisoned Blade",
     "required_level": 5,
     "combat": {
       "kind": "damage",
@@ -28,7 +28,16 @@
           "bonus": 10,
           "target": "enemy",
           "hits": 1,
-          "multiplier": 0.8
+          "multiplier": 0.5
+        },
+        {
+          "type": "damage_over_time",
+          "target": "enemy",
+          "condition": "poison",
+          "attribute": "agility",
+          "bonus": 10,
+          "multiplier": 0.35,
+          "rounds": 3
         }
       ]
     }

@@ -81,7 +81,16 @@
           "bonus": 22,
           "target": "enemy",
           "hits": 1,
-          "multiplier": 1
+          "multiplier": 0.8
+        },
+        {
+          "type": "damage_over_time",
+          "target": "enemy",
+          "condition": "bleeding",
+          "attribute": "strength",
+          "bonus": 22,
+          "multiplier": 0.3,
+          "rounds": 3
         }
       ]
     }

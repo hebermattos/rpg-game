@@ -77,7 +77,16 @@
           "bonus": 18,
           "target": "enemy",
           "hits": 2,
-          "multiplier": 0.6
+          "multiplier": 0.45
+        },
+        {
+          "type": "damage_over_time",
+          "target": "enemy",
+          "condition": "burn",
+          "attribute": "magic",
+          "bonus": 18,
+          "multiplier": 0.3,
+          "rounds": 3
         }
       ]
     }

@@ -268,6 +268,34 @@ class ManifestSchemaTest(unittest.TestCase):
         mod["type"] = "damage"
         self.assertTrue(party_errors(demo))
 
+    def test_periodic_damage_validation(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        combat = demo["modules"]["party"]["classes"][0]["skills"][0]["combat"]
+        effect = {"type": "damage_over_time", "target": "enemy", "condition": "poison",
+                  "attribute": combat["attribute"], "bonus": 3, "rounds": 3, "multiplier": 0.5}
+        combat["effects"] = [effect]
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], party_errors(demo))
+        effect["rounds"] = 0
+        self.assertFalse(self.validator.is_valid(demo))
+        effect["rounds"] = 3
+        effect["target"] = "all_enemies"
+        self.assertEqual([], party_errors(demo))
+        effect["target"] = "self"
+        self.assertTrue(party_errors(demo))
+        effect["target"] = "enemy"
+        del effect["condition"]
+        self.assertTrue(party_errors(demo))
+        effect["condition"] = "poison"
+        effect["hits"] = 2
+        self.assertTrue(party_errors(demo))
+        del effect["hits"]
+        enemy = demo["modules"]["adventure"]["enemies"][0]
+        enemy["on_hit_damage_over_time"] = {"condition": "poison", "attack_percent": 20, "rounds": 2}
+        self.assertTrue(self.validator.is_valid(demo))
+        enemy["on_hit_damage_over_time"]["attack_percent"] = 101
+        self.assertFalse(self.validator.is_valid(demo))
+
     def test_package_references(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -137,5 +137,9 @@
   "modifier_short_defense": "DEF",
   "modifier_short_healing": "CURA",
   "modifier_short": "{0}{1}{2}",
-  "modifier_applied": " {0}: {1} {2}{3}% ({4} rodadas)."
+  "modifier_applied": " {0}: {1} {2}{3}% ({4} rodadas).",
+  "skill_effect_damage_over_time": "Aplica {1} em {0}: {2} de dano por rodada durante {3} rodadas.",
+  "periodic_short": "{0}:{1}",
+  "periodic_applied": " {0}: {1} ({2} de dano/rodada, {3} rodadas).",
+  "periodic_damage": " {0} sofre {1} de dano por {2}."
 }

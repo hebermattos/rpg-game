@@ -86,7 +86,7 @@
   },
   {
     "id": "archer_skill_5",
-    "name": "Long Shot",
+    "name": "Poison Arrow",
     "required_level": 20,
     "combat": {
       "kind": "damage",
@@ -101,7 +101,16 @@
           "bonus": 22,
           "target": "enemy",
           "hits": 1,
-          "multiplier": 0.85
+          "multiplier": 0.55
+        },
+        {
+          "type": "damage_over_time",
+          "target": "enemy",
+          "condition": "poison",
+          "attribute": "agility",
+          "bonus": 22,
+          "multiplier": 0.35,
+          "rounds": 3
         }
       ]
     }

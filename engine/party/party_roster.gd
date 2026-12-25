@@ -42,19 +42,25 @@ static func validate_config(data: Dictionary) -> Array[String]:
 			if skill.has("combat") and not attributes.has(skill.combat.attribute):
 				errors.append("Party: skill '%s' has unknown combat attribute" % skill.id)
 			var combat: Dictionary = skill.get("combat", {})
-			if combat.get("kind", "") in ["buff", "debuff"] and not combat.has("effects"):
-				errors.append("Party: modifier skill requires effects")
+			if combat.get("kind", "") in ["buff", "debuff", "damage_over_time"] and not combat.has("effects"):
+				errors.append("Party: temporary effect skill requires effects")
 			for effect: Dictionary in combat.get("effects", []):
 				if effect.type in ["buff", "debuff"]:
-					if not effect.has("stat") or not effect.has("percent") or not effect.has("rounds") or effect.has("attribute") or effect.has("bonus") or effect.has("hits") or effect.has("multiplier"):
+					if not effect.has("stat") or not effect.has("percent") or not effect.has("rounds") or effect.has("attribute") or effect.has("bonus") or effect.has("hits") or effect.has("multiplier") or effect.has("condition"):
 						errors.append("Party: modifier requires stat, percent and rounds only")
 					if (effect.type == "buff" and effect.target not in ["self", "all_allies"]) or (effect.type == "debuff" and effect.target not in ["enemy", "all_enemies"]):
 						errors.append("Party: incompatible modifier target")
 					continue
 				if not effect.has("attribute") or not effect.has("bonus") or not attributes.has(effect.get("attribute", "")):
 					errors.append("Party: missing or unknown effect attribute/bonus")
-				if effect.has("stat") or effect.has("percent") or effect.has("rounds"):
-					errors.append("Party: unexpected modifier fields")
+				if effect.type == "damage_over_time":
+					if not effect.has("condition") or not effect.has("rounds") or effect.has("stat") or effect.has("percent") or effect.has("hits"):
+						errors.append("Party: periodic damage requires condition, rounds and power formula")
+					if effect.target not in ["enemy", "all_enemies"]:
+						errors.append("Party: incompatible periodic damage target")
+					continue
+				if effect.has("stat") or effect.has("percent") or effect.has("rounds") or effect.has("condition"):
+					errors.append("Party: unexpected temporary effect fields")
 				if (effect.type in ["damage", "true_damage"]) != (effect.target == "enemy") or (effect.type == "revive") != (effect.target == "defeated_ally") or effect.target == "all_enemies":
 					errors.append("Party: incompatible effect target")
 	if data.default_classes.size() != int(data.size):

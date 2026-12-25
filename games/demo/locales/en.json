@@ -131,5 +131,9 @@
   "modifier_short_defense": "DEF",
   "modifier_short_healing": "HEAL",
   "modifier_short": "{0}{1}{2}",
-  "modifier_applied": " {0}: {1} {2}{3}% ({4} rounds)."
+  "modifier_applied": " {0}: {1} {2}{3}% ({4} rounds).",
+  "skill_effect_damage_over_time": "Inflict {1} on {0}: {2} damage per round for {3} rounds.",
+  "periodic_short": "{0}:{1}",
+  "periodic_applied": " {0}: {1} ({2} damage/round, {3} rounds).",
+  "periodic_damage": " {0} takes {1} damage from {2}."
 }

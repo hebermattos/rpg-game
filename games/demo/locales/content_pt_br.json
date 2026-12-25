@@ -42,7 +42,7 @@
   "class.rogue.name": "Ladino",
   "class.rogue.role": "Dano e agilidade",
   "skill.rogue.sneak_attack.name": "Ataque Furtivo",
-  "skill.rogue.rogue_mastery_5.name": "Punhalada",
+  "skill.rogue.rogue_mastery_5.name": "Lâmina Envenenada",
   "skill.rogue.rogue_skill_3.name": "Lâminas Gêmeas",
   "skill.rogue.rogue_skill_4.name": "Guarda Sombria",
   "skill.rogue.rogue_skill_5.name": "Golpe Sombrio",
@@ -57,7 +57,7 @@
   "skill.archer.archer_mastery_5.name": "Flecha Perfurante",
   "skill.archer.archer_skill_3.name": "Tiro Duplo",
   "skill.archer.archer_skill_4.name": "Tiro de Precisão",
-  "skill.archer.archer_skill_5.name": "Tiro Longo",
+  "skill.archer.archer_skill_5.name": "Flecha Envenenada",
   "skill.archer.archer_skill_6.name": "Rajada Rápida",
   "skill.archer.archer_skill_7.name": "Guarda da Águia",
   "skill.archer.archer_skill_8.name": "Ataque de Falcão",
@@ -241,5 +241,11 @@
   "enemy.frost_wisp.name": "Fogo-Fátuo Glacial",
   "enemy.cliff_drake.name": "Draco dos Penhascos",
   "enemy.ash_spider.name": "Aranha de Cinzas",
-  "map.starter_clinic.name": "Clínica de Fernbrook"
+  "map.starter_clinic.name": "Clínica de Fernbrook",
+  "term.condition.poison": "Veneno",
+  "term.condition.burn": "Queimadura",
+  "term.condition.bleeding": "Sangramento",
+  "term.condition_short.poison": "VEN",
+  "term.condition_short.burn": "QUE",
+  "term.condition_short.bleeding": "SAN"
 }

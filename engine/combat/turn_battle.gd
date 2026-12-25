@@ -219,6 +219,31 @@ func _apply_modifier(effect: Dictionary, skill: Dictionary, member: Dictionary) 
 		message += catalog.text("modifier_applied", [name, stat, "+" if effect.type == "buff" else "-", effect.percent, effect.rounds])
 		last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "modifier", "target": target})
 
+func _apply_periodic(target: int, condition: String, damage: int, rounds: int) -> void:
+	modifiers.apply_periodic(target, condition, damage, rounds)
+	var name: String = enemies[-1 - target].name if target < 0 else members[target].class_name
+	message += catalog.text("periodic_applied", [name, BattleModifiers.condition_label(condition, catalog), damage, rounds])
+
+func _tick_periodic() -> void:
+	for tick: Dictionary in modifiers.periodic_ticks():
+		var target: int = tick.actor
+		var before: int = enemy_health[-1 - target] if target < 0 else int(members[target].hp)
+		if before <= 0:
+			continue
+		var damage := mini(before, int(tick.damage))
+		var hp := before - damage
+		var name: String
+		if target < 0:
+			enemy_health[-1 - target] = hp
+			name = enemies[-1 - target].name
+		else:
+			members[target].hp = hp
+			name = members[target].class_name
+		if hp == 0:
+			modifiers.clear_actor(target)
+		last_events.append({"kind": "periodic_damage", "actor": target, "target": target, "hp": hp, "condition": tick.condition})
+		message += catalog.text("periodic_damage", [name, damage, BattleModifiers.condition_label(tick.condition, catalog)])
+
 func _apply_effects(skill: Dictionary, member: Dictionary, attributes: Dictionary) -> void:
 	message = ""
 	for effect: Dictionary in skill.combat.effects:
@@ -226,6 +251,11 @@ func _apply_effects(skill: Dictionary, member: Dictionary, attributes: Dictionar
 			_apply_modifier(effect, skill, member)
 			continue
 		var power := SkillEffects.power(effect, {"attributes": attributes})
+		if effect.type == "damage_over_time":
+			for target: int in _effect_targets(effect):
+				_apply_periodic(target, effect.condition, power, int(effect.rounds))
+				last_events.append({"actor": turn, "class_id": member.get("class_id", ""), "skill_id": skill.id, "kind": "modifier", "target": target})
+			continue
 		for target: int in _effect_targets(effect):
 			for hit in int(effect.get("hits", 1)):
 				if target < 0:
@@ -266,12 +296,21 @@ func _enemy_turn() -> void:
 		if int(members[index].hp) <= 0:
 			targets = enemy_ai.weighted_targets(members, formation)
 	defended.clear()
+	# A defeated party cannot continue to resolve combat. Otherwise all active
+	# conditions tick together at the end of the round, before outcome checks.
+	if members.any(func(member: Dictionary) -> bool: return int(member.hp) > 0):
+		_tick_periodic()
 	modifiers.end_round()
 	turn = 0
 	_select_living()
 	if turn >= members.size():
 		outcome = "defeat"
 		message += catalog.text("defeat")
+	elif _all_enemies_defeated():
+		outcome = "victory"
+		message += catalog.text("victory")
+	else:
+		_select_enemy()
 
 func _enemy_action(slot: int, index: int, defense: int) -> void:
 	var attacker := enemies[slot]
@@ -288,6 +327,11 @@ func _enemy_action(slot: int, index: int, defense: int) -> void:
 		modifiers.clear_actor(index)
 	last_events.append({"kind": "attack", "actor": -1 - slot, "target": index, "hp": int(target.hp), "appearance": attacker.get("appearance", "")})
 	message += catalog.text("enemy_hit", [attacker.name, target.class_name, damage])
+	var on_hit: Dictionary = attacker.get("on_hit_damage_over_time", {})
+	if damage > 0 and int(target.hp) > 0 and not on_hit.is_empty():
+		var periodic_damage := maxi(1, roundi(float(attacker.attack) * float(on_hit.attack_percent) / 100.0))
+		_apply_periodic(index, on_hit.condition, periodic_damage, int(on_hit.rounds))
+		last_events.append({"kind": "condition_applied", "actor": -1 - slot, "target": index, "condition": on_hit.condition})
 
 func _weapon_ranged(member: Dictionary) -> bool:
 	if equipment == null:

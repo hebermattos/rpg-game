@@ -42,6 +42,7 @@ godot --headless --path . --script tests/test_pixel_atlas.gd
 godot --headless --path . --script tests/test_animation.gd
 godot --headless --path . --script tests/test_skill_effects.gd
 godot --headless --path . --script tests/test_battle_modifiers.gd
+godot --headless --path . --script tests/test_periodic_damage.gd
 godot --headless --path . --script tests/test_polish.gd
 godot --headless --path . --script tests/test_reuse.gd
 godot --headless --path . --quit-after 5
@@ -147,7 +148,7 @@ The eight original hero classes have individually shaded equipment and silhouett
 
 ### Class-specific combat effects and starting skills
 
-The optional `combat` object on a class skill defines its kind (`damage`, `heal`, `buff` or `debuff`), source attribute, flat bonus and uses per encounter. Damage uses the configured enemy defense, while healing automatically targets the living ally with the lowest HP fraction and caps at maximum HP; it cannot revive or consume a use when nobody is injured. The demo uses mana costs for its 80 skills; packages without MP costs use per-encounter usage limits. Explicit effects may combine damage, healing, shield absorption and revival with configurable targets, multipliers and hit counts. Skills consume one turn. Skill descriptions are generated from these rules rather than inferred from skill names, and are available in the party builder, character details and battle tooltips.
+The optional `combat` object on a class skill defines its kind (`damage`, `heal`, `buff`, `debuff` or `damage_over_time`), source attribute, flat bonus and uses per encounter. Damage uses the configured enemy defense, while healing automatically targets the living ally with the lowest HP fraction and caps at maximum HP; it cannot revive or consume a use when nobody is injured. The demo uses mana costs for its 80 skills; packages without MP costs use per-encounter usage limits. Explicit effects may combine damage, healing, shield absorption and revival with configurable targets, multipliers and hit counts. Skills consume one turn. Skill descriptions are generated from these rules rather than inferred from skill names, and are available in the party builder, character details and battle tooltips.
 
 #### Temporary combat modifiers
 
@@ -157,7 +158,20 @@ Skills may also declare a standalone or combined modifier effect, for example:
 {"type": "buff", "target": "all_allies", "stat": "attack", "percent": 25, "rounds": 3}
 ```
 
-Use `buff` for `self` or `all_allies`, or `debuff` for `enemy` or `all_enemies`. Supported stats are `attack` (outgoing damage), `defense` (damage resistance), and `healing` (restoration power). Percentages range from 1 to 75, and durations from 1 to 10 rounds. The round in which an effect is cast counts toward its duration; timers decrease after the enemy phase. Recasting the same type/stat replaces its value and duration, while opposite effects cancel additively. Attack and defense factors combine multiplicatively; true damage ignores defense modifiers, and defense applies before defend and shield absorption. Healing modifiers also affect revival HP, not shields. Effects clear on defeat of their target and when a new encounter begins. Status abbreviations show the direction and remaining rounds in combat; skill descriptions expose magnitude and duration. Enemy action AI still uses basic attacks; enemy skill casting is not part of this change.
+Use `buff` for `self` or `all_allies`, or `debuff` for `enemy` or `all_enemies`. Supported stats are `attack` (outgoing damage), `defense` (damage resistance), and `healing` (restoration power). Percentages range from 1 to 75, and durations from 1 to 10 rounds. The round in which an effect is cast counts toward its duration; timers decrease after the enemy phase. Recasting the same type/stat replaces its value and duration, while opposite effects cancel additively. Attack and defense factors combine multiplicatively; true damage ignores defense modifiers, and defense applies before defend and shield absorption. Healing modifiers also affect revival HP, not shields. Effects clear on defeat of their target and when a new encounter begins. Status abbreviations show the direction and remaining rounds in combat; skill descriptions expose magnitude and duration. Enemy action AI still uses basic attacks; active enemy skill casting is not implemented.
+
+
+#### Damage over time
+
+A skill may apply a condition with an arbitrary package-defined ID:
+
+```json
+{"type": "damage_over_time", "target": "enemy", "condition": "poison", "attribute": "agility", "bonus": 10, "multiplier": 0.35, "rounds": 3}
+```
+
+The amount per tick is snapshotted from the same attribute/bonus/multiplier formula as other effects (minimum 1 HP). The target may be `enemy` or `all_enemies`. After the enemy phase, every active condition deals its damage, including on the round it was applied, then its timer decreases. Durations range from 1 to 10 rounds. Reapplication of the same condition to the same actor replaces damage and duration; different condition IDs stack independently. Ticks bypass armor, defend, shield absorption, formation and attack/defense modifiers. They do not consume an additional turn, and can defeat either side. If both sides are defeated during the same periodic phase, the party loses. If the party is defeated before that phase, it does not run. Conditions clear on knockout and encounter reset, and cannot affect exploration or saved attributes.
+
+Enemy templates may declare an optional `on_hit_damage_over_time` object, for example `{"condition":"poison","attack_percent":20,"rounds":2}`. A damaging basic attack applies it to a surviving target (fully absorbed hits do not apply it); each tick is the configured percentage of the scaled enemy attack, rounded and clamped to at least 1 HP. The demo includes poison, burn and bleeding with player skills and venomous enemy attacks. Set localized condition names and short labels using content keys `term.condition.<id>` and `term.condition_short.<id>`. This keeps condition IDs and balancing independent of engine code.
 
 
 The optional `visuals.effects` pack maps class IDs, skill IDs and enemy appearances to named effects in `definitions`. Each effect references cached original pixel frames, a size and a playback mode (impact, projectile or aura). The renderer samples the ordered combat events to animate projectiles from the source to the target, impact sprites and healing auras. Skill effects override basic class effects; configurations without effects remain playable. The demo contains distinct effects for all eight classes; the twenty-four enemy appearances share three original enemy effects.
