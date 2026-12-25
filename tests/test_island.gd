@@ -296,3 +296,21 @@ func _check_random_wandering(area: Dictionary) -> void:
 	corridor.npcs = [{"id": "patrol", "route": [[2, 1], [3, 1]]}]
 	legacy.sync(corridor, Vector2i(1, 1))
 	check(legacy.advance(Vector2i(1, 1)) and legacy.actors[0].position == Vector2i(3, 1) and legacy.advance(Vector2i(1, 1)) and legacy.actors[0].position == Vector2i(2, 1), "Legacy patrol definitions still work")
+	# Exercise the configured maximum NPC count on a crowded map.
+	var crowded := {"id": "crowded", "rows": ["#######", "#P....#", "#.....#", "#.....#", "#.....#", "#######"], "npcs": []}
+	for i in 16:
+		var cell_index := i + 1
+		crowded.npcs.append({"id": "npc_%d" % i, "spawn": [1 + cell_index % 5, 1 + int(cell_index / 5.0)]})
+	var busy := Roaming.new()
+	busy.initialize(451)
+	busy.sync(crowded, Vector2i(1, 1))
+	var collision_free := busy.actors.size() == 16
+	var moved := false
+	for tick in 300:
+		moved = busy.advance(Vector2i(1, 1)) or moved
+		var occupied := {}
+		for actor: Dictionary in busy.actors:
+			var cell: Vector2i = actor.position
+			collision_free = collision_free and not occupied.has(cell) and Roaming.can_roam(crowded, cell)
+			occupied[cell] = true
+	check(collision_free and moved, "Sixteen NPCs can wander in a crowded map without overlapping")

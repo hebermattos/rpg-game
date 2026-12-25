@@ -1,6 +1,7 @@
 extends RefCounted
 ## Transient NPC movement. New NPCs wander from a configured spawn; legacy routes remain supported.
 
+const MapRules = preload("res://engine/adventure/map_rules.gd")
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 var map_id := ""
 var actors: Array[Dictionary] = []
@@ -17,13 +18,7 @@ func initialize(seed_value: int = -1) -> void:
 
 ## NPC movement never triggers exits, encounters or service events.
 static func can_roam(map: Dictionary, cell: Vector2i) -> bool:
-	var rows: Array = map.rows
-	if cell.y < 0 or cell.y >= rows.size() or cell.x < 0 or cell.x >= rows[cell.y].length():
-		return false
-	if map.has("edge_exit") and (cell.x == 0 or cell.y == 0 or cell.y == rows.size() - 1 or cell.x == rows[cell.y].length() - 1):
-		return false
-	var symbol: String = rows[cell.y][cell.x]
-	return symbol == "." or (symbol not in ["P", "D", "H", "M", "S", "#"] and bool(map.get("terrain", {}).get(symbol, {}).get("walkable", false)))
+	return MapRules.can_roam(map, cell)
 
 static func neighbors(map: Dictionary, cell: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
@@ -94,14 +89,21 @@ func at(cell: Vector2i) -> Dictionary:
 
 func advance(player: Vector2i) -> bool:
 	var changed := false
+	# Rebuild once per tick, then update incrementally as actors move. This
+	# preserves sequential movement and accepts restored/external positions.
+	var occupied: Dictionary = {}
+	for actor: Dictionary in actors:
+		occupied[actor.position] = true
 	for actor: Dictionary in actors:
 		if actor.definition.has("spawn"):
 			var choices: Array[Vector2i] = []
 			for destination in neighbors(area, actor.position):
-				if destination != player and at(destination).is_empty():
+				if destination != player and not occupied.has(destination):
 					choices.append(destination)
 			if not choices.is_empty():
+				occupied.erase(actor.position)
 				actor.position = choices[rng.randi_range(0, choices.size() - 1)]
+				occupied[actor.position] = true
 				changed = true
 		else:
 			var route: Array = actor.definition.route
@@ -110,10 +112,12 @@ func advance(player: Vector2i) -> bool:
 				actor.direction = -int(actor.direction)
 				index = int(actor.index) + int(actor.direction)
 			var destination := _cell(route[index])
-			if destination == player or not at(destination).is_empty():
+			if destination == player or occupied.has(destination):
 				continue
+			occupied.erase(actor.position)
 			actor.index = index
 			actor.position = destination
+			occupied[destination] = true
 			changed = true
 	return changed
 

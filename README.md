@@ -51,7 +51,7 @@ godot --headless --path . --quit-after 5
 - `engine/core/`: reusable bootstrap.
 - `engine/content/`: configuration loading and runtime validation.
 - `engine/party/`: configurable party formation, class selection and roster state.
-- `engine/adventure/`: connected maps, encounter and healing state, exploration UI.
+- `engine/adventure/`: connected maps, shared terrain rules, semantic validation, encounters, roaming NPCs, services and exploration UI.
 - `engine/combat/`: minimal turn-based battle rules.
 - `engine/presentation/`: cached pixel textures, configurable poses and combat playback.
 - `games/demo/`: original example content and entry scene.
@@ -362,3 +362,13 @@ position or consuming a random encounter roll. Doors and fixed monster tiles
 retain their movement-driven transitions. Action is disabled while a dialogue,
 battle or menu is active. The button label and the `explore_action` and
 `action` layout regions are defined in presentation configuration.
+
+### Gameplay performance
+
+Ordinary map steps refresh only location text and the dynamic map, while map
+transitions and modal screens use the full presentation refresh. The NPC
+movement tick uses a temporary spatial occupancy index; combat reuses
+effective attributes within an action and weighted targets within an enemy
+round. These optimizations preserve the content schema and battle ordering.
+See [ADR 0018](docs/adr/0018-exploration-and-combat-hot-paths.md) and the
+[Android profiling guide](docs/android-profiling.md) for measurement boundaries.

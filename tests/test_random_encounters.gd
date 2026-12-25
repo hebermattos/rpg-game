@@ -6,6 +6,16 @@ const Adventure = preload("res://engine/adventure/adventure_state.gd")
 const Timeline = preload("res://engine/presentation/battle_animation.gd")
 const Motion = preload("res://engine/presentation/pixel_motion.gd")
 const Table = preload("res://engine/adventure/encounter_table.gd")
+const Battle = preload("res://engine/combat/turn_battle.gd")
+const Equipment = preload("res://engine/party/equipment.gd")
+
+class CountingEquipment extends Equipment:
+	var attribute_reads := 0
+
+	func effective_attributes(member: Dictionary) -> Dictionary:
+		attribute_reads += 1
+		return super.effective_attributes(member)
+
 var checks := 0
 var failures := 0
 
@@ -77,6 +87,7 @@ func _initialize() -> void:
 	invalid.maps[2].random_encounters.pool[0].enemy = "missing"
 	check(not Adventure.validate_config(invalid, data.data.modules.party).is_empty(), "unknown pool enemy rejected")
 	_check_groups(data.data.modules.adventure, roster.snapshot())
+	_check_round_cache()
 	print("%d random encounter checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -149,3 +160,28 @@ func _check_groups(config: Dictionary, party: Array[Dictionary]) -> void:
 	check(battle.outcome == "victory" and state.battle == null, "Victory requires defeating all nine enemies")
 	check(state.gold - gold_before >= 9 and state.gold - gold_before <= 27, "Gold rewards sum all enemies")
 	check(int(state.members[0].xp) - xp_before == 36, "XP rewards sum all enemies")
+
+
+func _check_round_cache() -> void:
+	var service := CountingEquipment.new()
+	var party: Array[Dictionary] = [
+		{"class_name": "Front A", "hp": 1, "max_hp": 1, "attributes": {"power": 2, "magic": 3, "guard": 0}},
+		{"class_name": "Front B", "hp": 100, "max_hp": 100, "attributes": {"power": 2, "magic": 3, "guard": 0}},
+		{"class_name": "Back", "row": "back", "hp": 100, "max_hp": 100, "attributes": {"power": 2, "magic": 3, "guard": 0}}
+	]
+	var rules := {"attack_attributes": ["power", "magic"], "defense_attribute": "guard", "formation": {"front_target_weight": 2}}
+	var definitions: Array[Dictionary] = []
+	for i in 9:
+		definitions.append({"id": "enemy", "name": "Test enemy", "hp": 100, "attack": 2, "defense": 0})
+	var battle := Battle.new()
+	battle.setup_group(party, definitions, rules, null, service)
+	check(battle.act("attack") and service.attribute_reads == 1 and battle.enemy_hp == 97, "Basic attack calculates equipped attributes once")
+	battle.act("defend")
+	battle.act("defend")
+	var actual: Array[int] = []
+	for event: Dictionary in battle.last_events:
+		if event.actor < 0:
+			actual.append(event.target)
+	check(actual == [0, 1, 2, 1, 1, 2, 1, 1, 2] and party[0].hp == 0, "Enemy target weights and ordering survive a knockout")
+	check(service.attribute_reads == 4, "Nine attacks compute defense at most once per targeted hero")
+	check(party[1].hp == 95 and party[2].hp == 97, "Repeated enemy attacks retain defense and HP effects")

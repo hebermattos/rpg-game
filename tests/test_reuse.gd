@@ -6,6 +6,13 @@ const Main = preload("res://games/demo/main.tscn")
 const Roster = preload("res://engine/party/party_roster.gd")
 const Adventure = preload("res://engine/adventure/adventure_view.gd")
 const PackageReader = preload("res://engine/content/package_reader.gd")
+class TrackingAdventure extends Adventure:
+	var full_refreshes := 0
+
+	func _refresh() -> void:
+		full_refreshes += 1
+		super._refresh()
+
 var checks := 0
 var failures := 0
 
@@ -83,17 +90,22 @@ func _run() -> void:
 	# Verify both cache layers on the original pixel-art demo.
 	var roster := Roster.new()
 	roster.setup(demo.data.modules.party)
-	var other := Adventure.new()
+	var other := TrackingAdventure.new()
 	root.add_child(other)
 	other.setup(demo.data.modules.adventure, roster.snapshot(), pt)
 	check(other.status.text == "Explore a vila de Fernbrook. Saia pelo portão sul para viajar pela ilha.", "Portuguese exploration on actual demo")
 	var count := other.map_canvas.terrain_rebuilds
+	var refreshes := other.full_refreshes
+	var previous_cell := other.state.player
 	other._move(Vector2i.RIGHT)
+	check(other.state.player != previous_cell and other.full_refreshes == refreshes, "Ordinary movement does not rebuild modal or layout state")
+	check(other.status.text == other.state.message and other.header.text.contains(other.state.current_map().name), "Lightweight movement refresh preserves location text")
 	other._process(0.08)
 	other._idle_tick()
 	check(other.map_canvas.terrain_rebuilds == count, "Walking and idle only redraw dynamic actor")
 	other.state._start_battle("mire_slime")
 	other._refresh()
+	check(other.full_refreshes == refreshes + 1 and other.panel != null and not other.controls.visible, "Modal refresh remains available for combat")
 	var arena_count := other.battle_renderer.arena_rebuilds
 	other._idle_tick()
 	other._combat("attack")

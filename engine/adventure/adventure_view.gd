@@ -288,7 +288,13 @@ func _move(direction: Vector2i) -> void:
 			set_process(motion.duration("walk") > 0.0)
 		else:
 			_reset_walk()
-		_refresh()
+		# Ordinary steps only change the camera, location text and actor layer.
+		# Transitions, battles and other modal changes still use a full refresh.
+		if old_map == state.map_id and controls.visible and state.can_manage_equipment():
+			_refresh_location()
+			_redraw_map()
+		else:
+			_refresh()
 	else:
 		_redraw_map()
 
@@ -383,11 +389,14 @@ func _restart() -> void:
 	_reset_walk()
 	_refresh()
 
-func _refresh() -> void:
+func _refresh_location() -> void:
 	header.text = state.current_map().name
 	if state.config.has("zones") or state.current_map().has("terrain"):
 		header.text = ui.text("zone_header", [header.text, state.zone_level()])
 	status.text = state.message
+
+func _refresh() -> void:
+	_refresh_location()
 	var lines: Array[String] = [ui.text("gold", [state.gold]), ""]
 	for member: Dictionary in state.members:
 		lines.append(ui.text("member_hp", [member.class_name, int(member.hp), int(member.max_hp)]))
