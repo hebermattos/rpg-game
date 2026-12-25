@@ -44,6 +44,7 @@ func _run() -> void:
 	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(not paused, "Resume restores tree")
 	main.game_data.modules.adventure.start_map = "village" # Preserve coverage of the district route.
+	main.game_data.modules.adventure.maps[0].edge_exit = {"target_map": "outskirts", "target_x": 6, "target_y": 2}
 	selection._confirm()
 	var view = main.active_view
 	check(view.state.members.size() == 4, "Selected party enters village")
@@ -78,7 +79,7 @@ func _run() -> void:
 		check(motion.walk_sprite(up, 0.0) != up and motion.walk_sprite(right, 0.0) != right, "Directional walking frames for " + base)
 	check(not motion.idle_pose(0.35).is_empty(), "Configured idle motion")
 	view._move(Vector2i.RIGHT)
-	view._process(0.08)
+	view._process(motion.duration("walk") * 0.5)
 	check(view.facing == Vector2i.RIGHT and is_equal_approx(view._walk_position().x, 4.5), "Smooth directional walk")
 	view._process(0.08)
 	check(not view.is_processing(), "Frame updates stop after movement")
