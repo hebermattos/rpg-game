@@ -40,5 +40,8 @@
   },
   "exploration_music": {
     "$file": "audio/exploration_music.json"
+  },
+  "battle_music": {
+    "$file": "audio/battle_music.json"
   }
 }
