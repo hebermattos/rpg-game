@@ -4,13 +4,27 @@ extends Control
 signal new_game
 signal load_game
 
+const Chiptune = preload("res://engine/presentation/chiptune.gd")
+static var cached_score: Dictionary = {}
+static var cached_music: AudioStreamWAV
+
 var suspended := false
 var feedback: Label
 var start_button: Button
 var load_button: Button
 
-func setup(title: String, ui: RefCounted, art: Texture2D, has_save: bool) -> void:
+func setup(title: String, ui: RefCounted, art: Texture2D, has_save: bool, music: Dictionary = {}) -> void:
 	ui.apply_theme(self)
+	if not music.is_empty():
+		if cached_music == null or cached_score != music:
+			cached_music = Chiptune.render(music)
+			cached_score = music.duplicate(true)
+		if cached_music != null:
+			var player := AudioStreamPlayer.new()
+			player.stream = cached_music
+			player.volume_db = float(music.get("volume_db", -15))
+			add_child(player)
+			player.play()
 	var background := ColorRect.new()
 	background.color = ui.color("background")
 	background.size = Vector2(640, 360)
