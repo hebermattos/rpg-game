@@ -26,6 +26,7 @@ func _initialize() -> void:
 		return
 	var config: Dictionary = data.data.modules.adventure.duplicate(true)
 	config.start_map = "village" # Exercise the existing district and outskirts route.
+	config.maps[0].edge_exit = {"target_map": "outskirts", "target_x": 6, "target_y": 2}
 	var roster := Roster.new()
 	roster.setup(data.data.modules.party)
 	check(config.enemies.size() == 24, "expanded monster catalog")
