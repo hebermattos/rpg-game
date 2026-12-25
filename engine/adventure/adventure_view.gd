@@ -24,6 +24,9 @@ var presentation_battle: RefCounted
 var walk_from := Vector2.ZERO
 var walk_elapsed := 0.0
 var facing := Vector2i.DOWN
+const Chiptune = preload("res://engine/presentation/chiptune.gd")
+var exploration_player: AudioStreamPlayer
+
 var suspended := false
 var held_direction: Vector2i:
 	get: return controls.held_direction if controls != null else Vector2i.ZERO
@@ -299,6 +302,8 @@ func _walk_position() -> Vector2:
 	return walk_from.lerp(Vector2(state.player), _walk_progress())
 
 func _process(delta: float) -> void:
+	if is_instance_valid(exploration_player):
+		exploration_player.stream_paused = suspended or state.battle != null or presentation_battle != null or state.game_over
 	if suspended:
 		return
 	if presentation_battle != null:
@@ -386,6 +391,15 @@ func _refresh_location() -> void:
 	status.text = state.message
 
 func _refresh() -> void:
+	if exploration_player == null and not ui.exploration_music.is_empty():
+		exploration_player = AudioStreamPlayer.new()
+		exploration_player.stream = Chiptune.render(ui.exploration_music)
+		exploration_player.volume_db = float(ui.exploration_music.get("volume_db", -19))
+		add_child(exploration_player)
+		if exploration_player.stream != null:
+			exploration_player.play()
+	if is_instance_valid(exploration_player):
+		exploration_player.stream_paused = suspended or state.battle != null or presentation_battle != null or state.game_over
 	_refresh_location()
 	var lines: Array[String] = [ui.text("gold", [state.gold]), ""]
 	for member: Dictionary in state.members:
