@@ -1,5 +1,5 @@
 {
-  "start_map": "village",
+  "start_map": "island",
   "starting_gold": 30,
   "hp_per_vitality": 5,
   "vitality_attribute": "vitality",
@@ -23,6 +23,9 @@
     },
     {
       "$file": "maps/equipment_shop.json"
+    },
+    {
+      "$file": "maps/island.json"
     }
   ],
   "visuals": {

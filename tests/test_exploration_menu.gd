@@ -39,7 +39,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	check(view.map_canvas.get_global_rect() == view.get_viewport_rect(), "Map expands to wide display")
-	check(view.map_canvas.terrain.size.x >= view.map_canvas.size.x and view.map_canvas.terrain.size.y >= view.map_canvas.size.y, "Village terrain covers the wide display")
+	check(view.map_canvas.terrain.size.x >= view.map_canvas.size.x and view.map_canvas.terrain.size.y >= view.map_canvas.size.y, "Island terrain covers the wide display")
 	check(view.map_canvas.tile_size <= view.map_canvas.base_tile_size * 2.0, "Fullscreen zoom remains bounded")
 	check(is_equal_approx(menu.get_global_rect().end.x, initial_menu.end.x + 320) and is_equal_approx(down.get_global_rect().end.x, initial_down.end.x + 320), "Controls follow right edge when viewport widens")
 	var old_position: Vector2i = view.state.player

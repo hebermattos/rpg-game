@@ -13,6 +13,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var config: Dictionary = data.data.modules.adventure.duplicate(true)
+	config.start_map = "village" # Exercise the existing district and outskirts route.
 	var roster := Roster.new()
 	roster.setup(data.data.modules.party)
 	check(config.enemies.size() == 3, "three monsters")

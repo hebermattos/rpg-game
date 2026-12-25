@@ -1,10 +1,10 @@
 {
   "id": "village",
-  "name": "Willowbrook Village",
+  "name": "Willowbrook City",
   "rows": [
     ".............",
     ".............",
-    "..###.###....",
+    "..###.##D....",
     "..#D#.#D#....",
     ".............",
     "....P........",
@@ -25,6 +25,13 @@
       "target_map": "equipment_shop",
       "target_x": 3,
       "target_y": 5
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "target_map": "island",
+      "target_x": 27,
+      "target_y": 9
     }
   ],
   "healers": [],

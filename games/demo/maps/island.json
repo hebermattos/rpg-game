@@ -1,0 +1,189 @@
+{
+  "id": "island",
+  "name": "Ember Isle",
+  "rows": [
+    "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwbbbbbbbbbbbbbbbbbwwwwwwwwwww",
+    "wwwwwwwbbbhhhhhhhppppppppppbbbbwwwwwww",
+    "wwwwwbbhmmmmmmmmhhppppvxxxxxxxxxvbwwww",
+    "wwwwbhmmmmmmmmmmhhhpppxaaacvcdddxpbwww",
+    "wwwbhmmmmmmhhhmmmhhpppxaaacccdddxppbww",
+    "wwbmmmmmmmmhmmmmmmhpppxcccccccccxppbww",
+    "wwbhmmmmmmmhmmmmmhhpppxccccDccccxppbww",
+    "wwbhmmmmmmmhmmmmmhhpppxdddcccaaaxppbww",
+    "wwbhhhmmmmmhmmmmhhhpppxdddcccaaaxppbww",
+    "wwbhhhmmmmmhmmmhhhppppxcccccccccxpppbw",
+    "wwbpphhhhhhhrrrrrrrpppvxxxvcvxxxvpppbw",
+    "wwbpppphhhhhhhpppprpppppppprppppppppbw",
+    "wwbpppppppppppppppPrrrrrrrrrpppppppbww",
+    "wwwbppppppppppppppfppppppppppppppppbww",
+    "wwwbpppppptfttttftffttfttttftppppppbww",
+    "wwwbpppttfttffttftftttttfftftttppppbww",
+    "wwwbpffttttfftttfffttttttftffttttppbww",
+    "wwwwbfffttffftttffftttttffffffttttbwww",
+    "wwwwbfffffffffffffffffffffffffffffbwww",
+    "wwwwbfttttffftffffffttttffffttttfbwwww",
+    "wwwwwbftttftfttffffftftttfffttttbwwwww",
+    "wwwwwwbbftttfffffffffffffftftfbbwwwwww",
+    "wwwwwwwwbbbttfttftfttfttfttbbbwwwwwwww",
+    "wwwwwwwwwwwbbbbtftftftttbbbwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwbbbbbbbbbwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "terrain": {
+    "w": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#174265",
+      "sprites": [
+        "island_ocean",
+        "island_ocean_light"
+      ]
+    },
+    "b": {
+      "walkable": true,
+      "encounters": false,
+      "color": "#dcb38b",
+      "sprites": [
+        "island_sand"
+      ]
+    },
+    "p": {
+      "walkable": true,
+      "encounters": true,
+      "color": "#52854e",
+      "sprites": [
+        "grass",
+        "grass_flowers"
+      ]
+    },
+    "h": {
+      "walkable": true,
+      "encounters": true,
+      "color": "#79a45c",
+      "sprites": [
+        "island_hill"
+      ]
+    },
+    "m": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#525a68",
+      "sprites": [
+        "island_peak",
+        "island_ridge"
+      ]
+    },
+    "t": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#244d38",
+      "sprites": [
+        "island_pines",
+        "forest_tree"
+      ]
+    },
+    "f": {
+      "walkable": true,
+      "encounters": true,
+      "color": "#386844",
+      "sprites": [
+        "forest_floor",
+        "forest_moss"
+      ]
+    },
+    "r": {
+      "walkable": true,
+      "encounters": false,
+      "color": "#ad7046",
+      "sprites": [
+        "dirt"
+      ]
+    },
+    "c": {
+      "walkable": true,
+      "encounters": false,
+      "color": "#87919a",
+      "sprites": [
+        "island_cobbles"
+      ]
+    },
+    "x": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#525a68",
+      "sprites": [
+        "stone_wall"
+      ]
+    },
+    "a": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#b94e42",
+      "sprites": [
+        "roof_red"
+      ]
+    },
+    "d": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#506e99",
+      "sprites": [
+        "island_roof_blue"
+      ]
+    },
+    "v": {
+      "walkable": false,
+      "encounters": false,
+      "color": "#87919a",
+      "sprites": [
+        "island_tower"
+      ]
+    }
+  },
+  "portals": [
+    {
+      "x": 27,
+      "y": 8,
+      "target_map": "village",
+      "target_x": 4,
+      "target_y": 5
+    }
+  ],
+  "healers": [],
+  "encounters": [],
+  "random_encounters": {
+    "chance_percent": 9,
+    "safe_steps": 5,
+    "pool": [
+      {
+        "enemy": "mire_slime",
+        "weight": 40
+      },
+      {
+        "enemy": "thorn_wolf",
+        "weight": 40
+      },
+      {
+        "enemy": "stone_beetle",
+        "weight": 20
+      }
+    ]
+  },
+  "theme": "island",
+  "layers": {
+    "ground": [
+      {
+        "x": 18,
+        "y": 14,
+        "sprite": "dirt"
+      },
+      {
+        "x": 27,
+        "y": 8,
+        "sprite": "island_cobbles"
+      }
+    ]
+  }
+}

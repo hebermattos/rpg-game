@@ -23,6 +23,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var config: Dictionary = loaded.data.modules.adventure.duplicate(true)
+	config.start_map = "village" # Exercise the existing district and outskirts route.
 	config.maps[2].random_encounters.chance_percent = 100
 	config.maps[2].random_encounters.pool = [{"enemy": "mire_slime", "weight": 1}]
 	var roster := Roster.new()

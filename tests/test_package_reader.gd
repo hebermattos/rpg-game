@@ -62,7 +62,7 @@ func _initialize() -> void:
 			map_ids[area.id] = true
 		for enemy: Dictionary in demo.data.modules.adventure.enemies:
 			enemy_ids[enemy.id] = true
-	_check(demo.ok and map_ids.has_all(["village", "clinic", "outskirts", "equipment_shop"]) and enemy_ids.has_all(["mire_slime", "thorn_wolf", "stone_beetle"]), "Split demo loads required areas and enemies")
+	_check(demo.ok and map_ids.has_all(["village", "clinic", "outskirts", "equipment_shop", "island"]) and enemy_ids.has_all(["mire_slime", "thorn_wolf", "stone_beetle"]), "Split demo loads required areas and enemies")
 	_check(demo.ok and demo.data.modules.adventure.visuals.sprites.has_all(["grass", "door", "warrior", "doctor", "town_icon"]), "Split demo loads sprites")
 	_check(demo.ok and demo.data.modules.adventure.visuals.themes.world_map.portal == "town_icon", "World map uses town sprite")
 	var alternate := Loader.load_manifest("res://tests/fixtures/alternate.json")

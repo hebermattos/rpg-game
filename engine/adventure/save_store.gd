@@ -102,7 +102,8 @@ static func restore(data: Variant, game: Dictionary, localization: RefCounted = 
 		return {}
 	var cell := Vector2i(int(position[0]), int(position[1]))
 	var map: Dictionary = state.maps[map_id]
-	if State.tile_in(map.rows, cell) not in [".", "P", "M"]:
+	var symbol := State.tile_in(map.rows, cell)
+	if not State.is_ground(map, symbol) and symbol != "M":
 		return {}
 	var defeated: Variant = data.get("defeated")
 	if not defeated is Array:

@@ -21,7 +21,7 @@
   "clinic_header": "{0}  |  Clinic",
   "treat": "Treat {0} ({1} gold)  {2}/{3} HP",
   "leave_clinic": "Leave clinic",
-  "explore": "Explore the village.",
+  "explore": "Explore the island. Follow the road to Willowbrook City.",
   "treatment_cost": "{0}: Treatment costs {1} gold per hero.",
   "entered": "Entered {0}.",
   "healthy": "This hero is already healthy.",

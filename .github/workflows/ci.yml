@@ -48,6 +48,7 @@ jobs:
             tests/test_party.gd \
             tests/test_party_view.gd \
             tests/test_adventure.gd \
+            tests/test_island.gd \
             tests/test_adventure_view.gd \
             tests/test_exploration_menu.gd \
             tests/test_save_game.gd \

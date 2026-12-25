@@ -54,6 +54,10 @@ static func load_manifest(path: String) -> Dictionary:
 			adventure_errors.append_array(PixelAtlas.validate(visual_data))
 			adventure_errors.append_array(PixelAtlas.validate_bindings(visual_data, data.modules.party, data.modules.adventure.enemies))
 			for map: Dictionary in data.modules.adventure.maps:
+				for symbol: String in map.get("terrain", {}):
+					for sprite: String in map.terrain[symbol].get("sprites", []):
+						if not visual_data.sprites.has(sprite):
+							adventure_errors.append("Visuals: unknown terrain sprite '%s' in %s" % [sprite, map.id])
 				for layer: String in map.get("layers", {}):
 					var occupied: Dictionary = {}
 					for cell: Dictionary in map.layers[layer]:

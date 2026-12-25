@@ -193,6 +193,9 @@ def adventure_errors(manifest):
     def tile(rows, x, y):
         return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "#"
 
+    def ground(area, symbol):
+        return symbol in ".P" or area.get("terrain", {}).get(symbol, {}).get("walkable", False)
+
     for area in adventure["maps"]:
         pool_ids = set()
         for entry in area.get("random_encounters", {}).get("pool", []):
@@ -207,22 +210,33 @@ def adventure_errors(manifest):
             errors.append(f"Adventure: uneven rows in '{area['id']}'")
         if sum(row.count("P") for row in rows) != 1:
             errors.append(f"Adventure: expected one spawn in '{area['id']}'")
+        definitions = area.get("terrain", {})
+        for symbol, definition in definitions.items():
+            if not definition["walkable"] and definition.get("encounters", False):
+                errors.append(f"Adventure: blocked terrain cannot trigger encounters in '{area['id']}': {symbol}")
+        for symbol in sorted(set("".join(rows)) - set(".#PDHMS") - definitions.keys()):
+            errors.append(f"Adventure: undefined terrain in '{area['id']}': {symbol}")
+        if "edge_exit" in area:
+            event = area["edge_exit"]
+            target = maps.get(event["target_map"])
+            if target is None or not ground(target, tile(target["rows"], int(event["target_x"]), int(event["target_y"]))):
+                errors.append("Adventure: invalid edge exit destination")
         used = set()
-        for collection, symbol in [("portals", "D"), ("healers", "H"), ("encounters", "M")]:
-            for event in area[collection]:
+        for collection, symbol in [("portals", "D"), ("healers", "H"), ("encounters", "M"), ("shops", "S")]:
+            for event in area.get(collection, []):
                 point = (int(event["x"]), int(event["y"]))
                 if tile(rows, *point) != symbol or point in used:
                     errors.append(f"Adventure: invalid or duplicate event in '{area['id']}'")
                 used.add(point)
                 if collection == "portals":
                     target = maps.get(event["target_map"])
-                    if target is None or tile(target["rows"], int(event["target_x"]), int(event["target_y"])) not in ".P":
+                    if target is None or not ground(target, tile(target["rows"], int(event["target_x"]), int(event["target_y"]))):
                         errors.append("Adventure: invalid portal destination")
                 elif collection == "encounters" and event["enemy"] not in enemies:
                     errors.append("Adventure: unknown encounter enemy")
         for y, row in enumerate(rows):
             for x, symbol in enumerate(row):
-                if symbol in "DHM" and (x, y) not in used:
+                if symbol in "DHMS" and (x, y) not in used:
                     errors.append("Adventure: event tile without definition")
     return errors
 
@@ -272,6 +286,10 @@ def visual_errors(manifest):
         if ref not in sprites:
             errors.append(f"Visuals: missing sprite '{ref}'")
     for area in adventure["maps"]:
+        for definition in area.get("terrain", {}).values():
+            for sprite in definition.get("sprites", []):
+                if sprite not in sprites:
+                    errors.append(f"Visuals: unknown terrain sprite '{sprite}' in '{area['id']}'")
         if "theme" in area and area["theme"] not in visuals["themes"]:
             errors.append(f"Visuals: unknown theme '{area['theme']}'")
     return errors

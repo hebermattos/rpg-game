@@ -41,6 +41,7 @@ func _run() -> void:
 	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(not paused, "Resume restores tree")
+	main.game_data.modules.adventure.start_map = "village" # Preserve coverage of the district route.
 	selection._confirm()
 	var view = main.active_view
 	check(view.state.members.size() == 4, "Selected party enters village")

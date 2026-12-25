@@ -54,6 +54,29 @@ class ManifestSchemaTest(unittest.TestCase):
         demo["modules"]["adventure"]["maps"][2]["random_encounters"]["pool"][0]["enemy"] = "missing"
         self.assertEqual(2, len(adventure_errors(demo)))
 
+    def test_island_terrain_schema_and_references(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        adventure = demo["modules"]["adventure"]
+        island = next(area for area in adventure["maps"] if area["id"] == "island")
+        self.assertEqual("island", adventure["start_map"])
+        self.assertTrue(self.validator.is_valid(demo))
+        self.assertEqual([], adventure_errors(demo))
+        original = island["rows"][0]
+        island["rows"][0] = "z" + original[1:]
+        self.assertTrue(any("undefined terrain" in error for error in adventure_errors(demo)))
+        island["rows"][0] = original
+        island["terrain"]["w"]["encounters"] = True
+        self.assertTrue(any("blocked terrain" in error for error in adventure_errors(demo)))
+        island["terrain"]["w"]["encounters"] = False
+        island["terrain"]["w"]["sprites"] = ["unknown"]
+        self.assertTrue(any("unknown terrain sprite" in error for error in visual_errors(demo)))
+        island["terrain"]["w"]["sprites"] = ["island_ocean"]
+        island["terrain"]["#"] = {"walkable": True, "color": "#000000"}
+        self.assertFalse(self.validator.is_valid(demo))
+        del island["terrain"]["#"]
+        island["rows"][0] = "w" * 49
+        self.assertFalse(self.validator.is_valid(demo))
+
     def test_random_encounter_schema(self):
         demo = read_package(ROOT / "games/demo/game.json")
         table = demo["modules"]["adventure"]["maps"][2]["random_encounters"]

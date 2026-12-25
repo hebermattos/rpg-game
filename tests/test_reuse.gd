@@ -84,7 +84,7 @@ func _run() -> void:
 	var other := Adventure.new()
 	root.add_child(other)
 	other.setup(demo.data.modules.adventure, roster.snapshot(), pt)
-	check(other.status.text == "Explore a vila.", "Portuguese exploration on actual demo")
+	check(other.status.text == "Explore a ilha. Siga a estrada até Willowbrook City.", "Portuguese exploration on actual demo")
 	var count := other.map_canvas.terrain_rebuilds
 	other._move(Vector2i.RIGHT)
 	other._process(0.08)

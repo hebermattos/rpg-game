@@ -32,6 +32,16 @@ static func tile_in(rows: Array, at: Vector2i) -> String:
 		return "#"
 	return rows[at.y][at.x]
 
+## Ordinary traversable terrain is a safe arrival/save tile; event tiles are separate.
+static func is_ground(map: Dictionary, symbol: String) -> bool:
+	return symbol in [".", "P"] or bool(map.get("terrain", {}).get(symbol, {}).get("walkable", false))
+
+static func is_walkable(map: Dictionary, symbol: String) -> bool:
+	return is_ground(map, symbol) or symbol in ["D", "H", "M", "S"]
+
+static func allows_encounters(map: Dictionary, symbol: String) -> bool:
+	return symbol in [".", "P"] or (is_ground(map, symbol) and bool(map.get("terrain", {}).get(symbol, {}).get("encounters", false)))
+
 static func validate_config(data: Dictionary, party: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var loadout_service := Equipment.new()
@@ -98,8 +108,19 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 			var exit: Dictionary = map.edge_exit
 			if not map_index.has(exit.target_map):
 				errors.append("Adventure: unknown edge exit destination")
-			elif tile_in(map_index[exit.target_map].rows, Vector2i(int(exit.target_x), int(exit.target_y))) not in [".", "P"]:
+			elif not is_ground(map_index[exit.target_map], tile_in(map_index[exit.target_map].rows, Vector2i(int(exit.target_x), int(exit.target_y)))):
 				errors.append("Adventure: invalid edge exit destination tile")
+		var definitions: Dictionary = map.get("terrain", {})
+		for symbol: String in definitions:
+			if not definitions[symbol].walkable and definitions[symbol].get("encounters", false):
+				errors.append("Adventure: blocked terrain cannot trigger encounters in '%s': %s" % [map.id, symbol])
+		var unknown := {}
+		for row: String in rows:
+			for symbol: String in row:
+				if symbol not in [".", "#", "P", "D", "H", "M", "S"] and not definitions.has(symbol):
+					unknown[symbol] = true
+		for symbol: String in unknown:
+			errors.append("Adventure: undefined terrain in '%s': %s" % [map.id, symbol])
 		var spawns := 0
 		var used: Dictionary = {}
 		for row: String in rows:
@@ -118,7 +139,7 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 				if collection == "portals":
 					if not map_index.has(event.target_map):
 						errors.append("Adventure: unknown portal destination")
-					elif tile_in(map_index[event.target_map].rows, Vector2i(int(event.target_x), int(event.target_y))) not in [".", "P"]:
+					elif not is_ground(map_index[event.target_map], tile_in(map_index[event.target_map].rows, Vector2i(int(event.target_x), int(event.target_y)))):
 						errors.append("Adventure: invalid portal destination tile")
 				elif collection == "encounters" and not enemy_index.has(event.enemy):
 					errors.append("Adventure: unknown encounter enemy")
@@ -191,7 +212,7 @@ func move(direction: Vector2i) -> bool:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
-	if symbol == "#":
+	if not is_walkable(current_map(), symbol):
 		return false
 	if symbol == "S":
 		for event: Dictionary in current_map().get("shops", []):
@@ -209,7 +230,7 @@ func move(direction: Vector2i) -> bool:
 				message = catalog.text("treatment_cost", [healer.name, int(healer.cost)])
 				return true
 	var rows: Array = current_map().rows
-	if symbol in [".", "P"] and current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
+	if is_ground(current_map(), symbol) and current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
 		var exit: Dictionary = current_map().edge_exit
 		map_id = exit.target_map
 		player = Vector2i(int(exit.target_x), int(exit.target_y))
@@ -232,7 +253,7 @@ func move(direction: Vector2i) -> bool:
 				if Vector2i(int(event.x), int(event.y)) == destination:
 					_start_battle(event.enemy, key)
 					break
-	elif symbol in [".", "P"]:
+	elif allows_encounters(current_map(), symbol):
 		var enemy_id := random_encounters.on_step(current_map().get("random_encounters", {}))
 		if not enemy_id.is_empty():
 			_start_battle(enemy_id)

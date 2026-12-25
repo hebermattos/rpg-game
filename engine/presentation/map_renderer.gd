@@ -113,6 +113,7 @@ func _draw_terrain() -> void:
 	var origin := Vector2.ZERO
 	var font := ui.typeface()
 	var tile_theme := atlas.theme_for(state.current_map())
+	var terrain_types: Dictionary = state.current_map().get("terrain", {})
 	var ground: Dictionary = {}
 	for entry: Dictionary in state.current_map().get("layers", {}).get("ground", []):
 		ground[Vector2i(int(entry.x), int(entry.y))] = entry.sprite
@@ -122,6 +123,17 @@ func _draw_terrain() -> void:
 			var pos := origin + Vector2(cell) * step
 			var tile := Rect2(pos, Vector2.ONE * (step - 1))
 			var symbol: String = rows[y][x]
+			if terrain_types.has(symbol):
+				var definition: Dictionary = terrain_types[symbol]
+				var full_tile := Rect2(pos, Vector2.ONE * step)
+				terrain.draw_rect(full_tile, Color(definition.color))
+				var sprites: Array = definition.get("sprites", [])
+				if not sprites.is_empty():
+					var sprite: String = sprites[(x * 13 + y * 7) % sprites.size()]
+					_draw_map_sprite(atlas.texture(sprite), full_tile)
+				if ground.has(cell):
+					_draw_map_sprite(atlas.texture(ground[cell]), full_tile)
+				continue
 			if not tile_theme.is_empty():
 				var floor_id: String = tile_theme.floor[(x * 13 + y * 7) % tile_theme.floor.size()]
 				_draw_map_sprite(atlas.texture(floor_id), tile)

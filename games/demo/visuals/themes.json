@@ -38,5 +38,15 @@
     "portal": "town_icon",
     "healer": "doctor",
     "battle_floor": "grass"
+  },
+  "island": {
+    "floor": [
+      "grass",
+      "grass_flowers"
+    ],
+    "wall": "stone_wall",
+    "portal": "town_icon",
+    "healer": "doctor",
+    "battle_floor": "grass"
   }
 }
