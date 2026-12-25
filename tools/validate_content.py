@@ -246,6 +246,22 @@ def adventure_errors(manifest):
             target = maps.get(event["target_map"])
             if target is None or not ground(target, tile(target["rows"], int(event["target_x"]), int(event["target_y"]))):
                 errors.append("Adventure: invalid edge exit destination")
+        npc_ids = set()
+        patrol_cells = set()
+        for npc in area.get("npcs", []):
+            if npc["id"] in npc_ids:
+                errors.append(f"Adventure: duplicate NPC ID in '{area['id']}'")
+            npc_ids.add(npc["id"])
+            previous = None
+            for point in npc["route"]:
+                at = tuple(map(int, point))
+                symbol = tile(rows, *at)
+                if symbol == "P" or not ground(area, symbol) or at in patrol_cells:
+                    errors.append(f"Adventure: invalid or overlapping NPC patrol cell in '{area['id']}'")
+                if previous is not None and sum(abs(a - b) for a, b in zip(at, previous)) != 1:
+                    errors.append(f"Adventure: non-adjacent NPC patrol cells in '{area['id']}'")
+                patrol_cells.add(at)
+                previous = at
         used = set()
         for collection, symbol in [("portals", "D"), ("healers", "H"), ("encounters", "M"), ("shops", "S")]:
             for event in area.get(collection, []):
@@ -314,6 +330,9 @@ def visual_errors(manifest):
         for portal in area["portals"]:
             if "sprite" in portal and portal["sprite"] not in sprites:
                 errors.append(f"Visuals: unknown portal sprite '{portal['sprite']}' in '{area['id']}'")
+        for npc in area.get("npcs", []):
+            if "sprite" in npc and npc["sprite"] not in sprites:
+                errors.append(f"Visuals: unknown NPC sprite '{npc['sprite']}' in '{area['id']}'")
         for shop in area.get("shops", []):
             if "sprite" in shop and shop["sprite"] not in sprites:
                 errors.append(f"Visuals: unknown shop sprite '{shop['sprite']}' in '{area['id']}'")
@@ -347,6 +366,8 @@ def presentation_errors(manifest):
     fields.update(f"enemy.{enemy['id']}.name" for enemy in adventure.get("enemies", []))
     fields.update(f"map.{area['id']}.name" for area in adventure.get("maps", []))
     for area in adventure.get("maps", []):
+        for npc in area.get("npcs", []):
+            fields.update(f"npc.{area['id']}.{npc['id']}.{key}" for key in ("name", "dialogue"))
         for shop in area.get("shops", []):
             prefix = f"shop.{area['id']}.{shop['x']}.{shop['y']}"
             fields.update(f"{prefix}.{key}" for key in ("name", "greeting") if key in shop)

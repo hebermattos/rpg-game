@@ -150,6 +150,24 @@ class ManifestSchemaTest(unittest.TestCase):
         table["pool"][1]["enemy"] = table["pool"][0]["enemy"]
         self.assertTrue(adventure_errors(demo))
 
+    def test_roaming_npc_routes(self):
+        demo = read_package(ROOT / "games/demo/game.json")
+        area = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "starter_village")
+        first, second = area["npcs"]
+        self.assertEqual([], adventure_errors(demo))
+        self.assertEqual([], visual_errors(demo))
+        self.assertEqual([], presentation_errors(demo))
+        first["route"] = [[5, 4], [7, 4]]
+        self.assertTrue(any("non-adjacent NPC" in error for error in adventure_errors(demo)))
+        first["route"] = [[7, 5], [7, 6]]
+        self.assertTrue(any("invalid or overlapping NPC" in error for error in adventure_errors(demo)))
+        first["route"] = second["route"]
+        self.assertTrue(any("invalid or overlapping NPC" in error for error in adventure_errors(demo)))
+        first["sprite"] = "missing"
+        self.assertTrue(any("unknown NPC sprite" in error for error in visual_errors(demo)))
+        first["route"] = [[5, 4]]
+        self.assertFalse(self.validator.is_valid(demo))
+
     def test_shop_npc_content(self):
         demo = read_package(ROOT / "games/demo/game.json")
         area = next(area for area in demo["modules"]["adventure"]["maps"] if area["id"] == "equipment_shop")

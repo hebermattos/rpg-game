@@ -66,6 +66,8 @@ func _run() -> void:
 		skills_button.pressed.emit()
 		check(world.character_page == "skills", "Localized skill action opens the character skills")
 	world._close_menu()
+	var villagers := world.state.active_npcs()
+	check(villagers.size() == 2 and villagers[0].definition.dialogue.begins_with("Que dia bonito"), "Villager dialogue is localized")
 	var original_map: String = world.state.map_id
 	var original_position: Vector2i = world.state.player
 	world.state.map_id = "equipment_shop"

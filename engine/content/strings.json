@@ -101,6 +101,7 @@
   "skill_effect_shield": "Shield {0}: absorbs {1} damage.",
   "skill_effect_revive": "Revive {0}: restores {1} HP.",
   "skill_hits": "{0} hits.",
+  "npc_speaks": "{0}: {1}",
   "shop_greeting": "Hello! Welcome to my shop. Would you like to buy something?",
   "shop_yes": "Yes",
   "shop_no": "No",

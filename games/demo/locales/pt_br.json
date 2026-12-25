@@ -101,6 +101,7 @@
   "skill_effect_shield": "Protege {0}: absorve {1} de dano.",
   "skill_effect_revive": "Revive {0}: restaura {1} PV.",
   "skill_hits": "{0} acertos.",
+  "npc_speaks": "{0}: {1}",
   "shop_greeting": "Olá! Boas-vindas à minha loja. Gostariam de comprar alguma coisa?",
   "shop_yes": "Sim",
   "shop_no": "Não",

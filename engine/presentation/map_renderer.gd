@@ -22,6 +22,9 @@ var facing := Vector2i.DOWN
 var idle_clock := 0.0
 var terrain_key := ""
 var terrain_rebuilds := 0
+var npc_visual_positions: Dictionary = {}
+var npc_tween: Tween
+var npc_render_map := ""
 
 func setup(model: AdventureState, textures: PixelAtlas, animation: PixelMotion, settings: UiSettings) -> void:
 	state = model
@@ -65,6 +68,9 @@ func camera_origin(position: Vector2) -> Vector2:
 func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, clock: float) -> void:
 	if not visible:
 		return
+	if npc_render_map != state.map_id:
+		_clear_npc_motion()
+		npc_render_map = state.map_id
 	player_position = position
 	progress = walk_progress
 	facing = direction
@@ -98,6 +104,7 @@ func update_frame(position: Vector2, walk_progress: float, direction: Vector2i, 
 
 func invalidate() -> void:
 	terrain_key = ""
+	_clear_npc_motion()
 
 func _encounter_appearance(cell: Vector2i) -> String:
 	for encounter: Dictionary in state.current_map().encounters:
@@ -192,6 +199,15 @@ func _draw_foreground() -> void:
 func _draw_actor() -> void:
 	if state.maps.is_empty():
 		return
+	for npc: Dictionary in state.active_npcs():
+		var cell: Vector2 = npc_visual_positions.get(npc.definition.id, Vector2(npc.position))
+		var npc_tile := Rect2((cell * tile_size).round(), Vector2.ONE * (tile_size - 1))
+		var texture := atlas.texture(npc.definition.get("sprite", ""))
+		if texture != null:
+			PixelDrawing.sprite(actor_layer, texture, npc_tile)
+		else:
+			actor_layer.draw_rect(Rect2(npc_tile.position + Vector2(0.26, 0.42) * tile_size, Vector2(0.48, 0.43) * tile_size), ui.color("accent"))
+			actor_layer.draw_circle(npc_tile.position + Vector2(0.5, 0.30) * tile_size, tile_size * 0.19, ui.color("text"))
 	var destination := Rect2((player_position * tile_size).round(), Vector2.ONE * (tile_size - 1))
 	if not atlas.theme_for(state.current_map()).is_empty():
 		var base := motion.facing_sprite(atlas.hero_id(state.members[0].class_id), facing)
@@ -217,3 +233,34 @@ func _draw_shop_npc(tile: Rect2, sprite: String) -> void:
 	var origin := tile.position
 	terrain.draw_rect(Rect2(origin + Vector2(0.26, 0.42) * step, Vector2(0.48, 0.43) * step), ui.color("accent"))
 	terrain.draw_circle(origin + Vector2(0.5, 0.30) * step, step * 0.19, ui.color("text"))
+
+## Interpolate transient patrol steps without rebuilding static terrain.
+func animate_npcs(previous: Dictionary, duration: float) -> void:
+	_clear_npc_motion()
+	if duration <= 0.0 or npc_render_map != state.map_id:
+		return
+	var destinations: Dictionary = {}
+	for actor: Dictionary in state.active_npcs():
+		var id: String = actor.definition.id
+		var target := Vector2(actor.position)
+		if previous.has(id) and previous[id] != target:
+			destinations[id] = target
+			npc_visual_positions[id] = previous[id]
+	if destinations.is_empty():
+		return
+	npc_tween = create_tween()
+	npc_tween.tween_method(func(fraction: float) -> void:
+		for id: String in destinations:
+			npc_visual_positions[id] = Vector2(previous[id]).lerp(destinations[id], fraction)
+		if visible:
+			actor_layer.queue_redraw()
+	, 0.0, 1.0, duration)
+	npc_tween.finished.connect(func() -> void:
+		npc_visual_positions.clear()
+		actor_layer.queue_redraw()
+	)
+
+func _clear_npc_motion() -> void:
+	if npc_tween != null and npc_tween.is_running():
+		npc_tween.kill()
+	npc_visual_positions.clear()

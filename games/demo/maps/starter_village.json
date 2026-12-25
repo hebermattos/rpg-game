@@ -48,6 +48,57 @@
     }
   ],
   "encounters": [],
+  "npc_step_interval_ms": 1200,
+  "npcs": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "dialogue": "It is a lovely day in the village, isn't it?",
+      "sprite": "villager_mira",
+      "route": [
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "tomas",
+      "name": "Tomas",
+      "dialogue": "I hope your travels go well, friends.",
+      "sprite": "villager_tomas",
+      "route": [
+        [
+          9,
+          4
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          9,
+          1
+        ]
+      ]
+    }
+  ],
   "theme": "village",
   "layers": {
     "ground": [

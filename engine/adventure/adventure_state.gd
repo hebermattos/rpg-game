@@ -1,6 +1,7 @@
 extends RefCounted
 ## Map transitions, paid healing, and encounter lifecycle; independent of presentation.
 
+const RoamingNpcs = preload("res://engine/adventure/roaming_npcs.gd")
 const TextCatalog = preload("res://engine/content/text_catalog.gd")
 const Equipment = preload("res://engine/party/equipment.gd")
 const Progression = preload("res://engine/party/progression.gd")
@@ -18,6 +19,8 @@ var healer: Dictionary = {}
 var shop: Dictionary = {}
 var shop_member := -1
 var shop_pending := false
+var roaming_npcs := RoamingNpcs.new()
+var npc_dialogue_active := false
 var equipment = Equipment.new()
 var battle: RefCounted
 var encounter_key := ""
@@ -147,6 +150,22 @@ static func validate_config(data: Dictionary, party: Dictionary) -> Array[String
 						errors.append("Adventure: invalid portal destination tile")
 				elif collection == "encounters" and not enemy_index.has(event.enemy):
 					errors.append("Adventure: unknown encounter enemy")
+		var npc_ids: Dictionary = {}
+		var patrol_cells: Dictionary = {}
+		for npc: Dictionary in map.get("npcs", []):
+			if npc_ids.has(npc.id):
+				errors.append("Adventure: duplicate NPC ID in '%s'" % map.id)
+			npc_ids[npc.id] = true
+			var previous := Vector2i(-1, -1)
+			for point: Array in npc.route:
+				var at := Vector2i(int(point[0]), int(point[1]))
+				var symbol := tile_in(rows, at)
+				if symbol == "P" or not is_ground(map, symbol) or patrol_cells.has(at):
+					errors.append("Adventure: invalid or overlapping NPC patrol cell in '%s'" % map.id)
+				if previous.x >= 0 and (absi(at.x - previous.x) + absi(at.y - previous.y)) != 1:
+					errors.append("Adventure: non-adjacent NPC patrol cells in '%s'" % map.id)
+				patrol_cells[at] = true
+				previous = at
 		for y in rows.size():
 			for x in rows[y].length():
 				if rows[y][x] in ["D", "H", "M", "S"] and not used.has(Vector2i(x, y)):
@@ -166,6 +185,8 @@ func setup(data: Dictionary, party: Array[Dictionary], random_seed: int = -1, lo
 	shop.clear()
 	shop_member = -1
 	shop_pending = false
+	roaming_npcs = RoamingNpcs.new()
+	npc_dialogue_active = false
 	var items: Array = []
 	for group: Array in config.get("equipment_catalogs", []):
 		items.append_array(group)
@@ -212,6 +233,18 @@ func _mana_max(member: Dictionary) -> int:
 func current_map() -> Dictionary:
 	return maps[map_id]
 
+func active_npcs() -> Array[Dictionary]:
+	if not maps.has(map_id):
+		return []
+	roaming_npcs.sync(current_map(), player)
+	return roaming_npcs.actors
+
+func advance_npcs() -> bool:
+	if not maps.has(map_id) or not can_manage_equipment():
+		return false
+	active_npcs()
+	return roaming_npcs.advance(player)
+
 func move(direction: Vector2i) -> bool:
 	if not maps.has(map_id) or game_over or battle != null or not healer.is_empty() or not shop.is_empty() or abs(direction.x) + abs(direction.y) != 1:
 		return false
@@ -219,6 +252,15 @@ func move(direction: Vector2i) -> bool:
 	var symbol := tile_in(current_map().rows, destination)
 	if not is_walkable(current_map(), symbol):
 		return false
+	active_npcs()
+	var npc := roaming_npcs.at(destination)
+	if not npc.is_empty():
+		npc_dialogue_active = true
+		message = catalog.text("npc_speaks", [npc.definition.name, npc.definition.dialogue])
+		return true
+	if npc_dialogue_active:
+		npc_dialogue_active = false
+		message = catalog.text("explore")
 	if symbol == "S":
 		for event: Dictionary in current_map().get("shops", []):
 			if Vector2i(int(event.x), int(event.y)) == destination:
@@ -239,6 +281,7 @@ func move(direction: Vector2i) -> bool:
 	if is_ground(current_map(), symbol) and current_map().has("edge_exit") and (destination.x == 0 or destination.y == 0 or destination.y == rows.size() - 1 or destination.x == rows[destination.y].length() - 1):
 		var exit: Dictionary = current_map().edge_exit
 		map_id = exit.target_map
+		roaming_npcs.map_id = ""
 		player = Vector2i(int(exit.target_x), int(exit.target_y))
 		random_encounters.reset(current_map().get("random_encounters", {}))
 		message = catalog.text("entered", [current_map().name])
@@ -248,6 +291,7 @@ func move(direction: Vector2i) -> bool:
 		for event: Dictionary in current_map().portals:
 			if Vector2i(int(event.x), int(event.y)) == destination:
 				map_id = event.target_map
+				roaming_npcs.map_id = ""
 				player = Vector2i(int(event.target_x), int(event.target_y))
 				random_encounters.reset(current_map().get("random_encounters", {}))
 				message = catalog.text("entered", [current_map().name])

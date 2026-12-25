@@ -27,6 +27,7 @@ var suspended := false
 var held_direction := Vector2i.ZERO
 var repeat_timer: Timer
 var idle_timer: Timer
+var npc_timer: Timer
 var idle_clock := 0.0
 var map_canvas: MapRenderer
 var battle_renderer: BattleRenderer
@@ -85,6 +86,9 @@ func setup(config: Dictionary, party: Array[Dictionary], settings: UiSettings = 
 	add_child(idle_timer)
 	if motion.duration("idle") > 0.0 and not atlas.textures.is_empty():
 		idle_timer.start()
+	npc_timer = Timer.new()
+	npc_timer.timeout.connect(_tick_npcs)
+	add_child(npc_timer)
 	header = _label("", ui.rect("header").position, ui.font("heading"), ui.rect("header").size)
 	status = _label("", ui.rect("status").position, ui.font("body"), ui.rect("status").size)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -157,6 +161,24 @@ func _repeat_move() -> void:
 	_move(held_direction)
 	if held_direction != Vector2i.ZERO and controls.visible:
 		repeat_timer.start(maxf(0.16, motion.duration("walk")))
+
+func _tick_npcs() -> void:
+	if suspended or not controls.visible or presentation_battle != null:
+		return
+	var previous: Dictionary = {}
+	for actor: Dictionary in state.active_npcs():
+		previous[actor.definition.id] = Vector2(actor.position)
+	if state.advance_npcs():
+		map_canvas.animate_npcs(previous, minf(motion.duration("walk"), npc_timer.wait_time * 0.5))
+		_redraw_map()
+
+func _update_npc_timer() -> void:
+	if not controls.visible or state.current_map().get("npcs", []).is_empty():
+		npc_timer.stop()
+		return
+	var interval := float(state.current_map().get("npc_step_interval_ms", 1200)) / 1000.0
+	if npc_timer.is_stopped() or not is_equal_approx(npc_timer.wait_time, interval):
+		npc_timer.start(interval)
 
 func _idle_tick() -> void:
 	if suspended:
@@ -239,7 +261,7 @@ func _move(direction: Vector2i) -> void:
 	var old_map := state.map_id
 	var old_cell := state.player
 	if state.move(direction):
-		if old_map != state.map_id:
+		if old_map != state.map_id or state.npc_dialogue_active:
 			_stop_repeat()
 		if old_map == state.map_id and old_cell != state.player and state.battle == null and state.healer.is_empty() and state.shop.is_empty():
 			walk_from = Vector2(old_cell)
@@ -345,6 +367,7 @@ func _refresh() -> void:
 	var modal := party_modal or (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
 	controls.visible = not modal
 	map_canvas.visible = not modal
+	_update_npc_timer()
 	roster.visible = not party_modal and (modal or not ui.fullscreen_exploration)
 	status.visible = not party_modal
 	_resize_exploration()

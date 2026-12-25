@@ -29,6 +29,7 @@ func _run() -> void:
 	var config: Dictionary = main.game_data.modules.adventure
 	check(state.map_id == "starter_village" and state.player == Vector2i(7, 5), "New game starts inside Fernbrook Village")
 	check(state.zone_level() == 1 and not state.current_map().has("random_encounters"), "Starter village is level one and encounter-free")
+	_check_villagers(view, state)
 	var starter_save := SaveStore.restore(SaveStore.snapshot(main.game_data.id, state), main.game_data)
 	check(not starter_save.is_empty() and starter_save.state.map_id == "starter_village", "Save restores starter village")
 	check(_walk(state, Vector2i.LEFT, 3) and state.move(Vector2i.DOWN) and not state.healer.is_empty(), "Starter village healer is accessible")
@@ -200,3 +201,32 @@ func _reachable(map: Dictionary, spawn: Vector2i) -> Dictionary:
 				seen[next] = true
 				queue.append(next)
 	return seen
+
+func _check_villagers(view: Control, state: State) -> void:
+	var actors := state.active_npcs()
+	check(actors.size() == 2 and not view.npc_timer.is_stopped(), "Two villagers patrol while exploration is active")
+	if actors.size() != 2:
+		return
+	check(view.atlas.texture(actors[0].definition.sprite) != null and view.atlas.texture(actors[1].definition.sprite) != null, "Both villagers have original sprites")
+	var first: Vector2i = actors[0].position
+	var second: Vector2i = actors[1].position
+	view._tick_npcs()
+	check(actors[0].position != first and actors[1].position != second, "Independent timer advances both patrols without player movement")
+	first = actors[0].position
+	view._open_menu()
+	view._tick_npcs()
+	check(actors[0].position == first and view.npc_timer.is_stopped(), "Patrols pause in the party menu")
+	view._close_menu()
+	state.player = first + Vector2i.DOWN
+	view._move(Vector2i.UP)
+	check(state.player == first + Vector2i.DOWN and state.npc_dialogue_active and view.status.text.begins_with("Mira:"), "Walking toward a villager displays dialogue without entering its tile")
+	check(view.controls.visible and view.panel == null, "Villager dialogue needs no response or modal")
+	state.player = Vector2i(6, 3)
+	state.advance_npcs()
+	check(actors[0].position == first, "Patrol waits rather than walking into the party")
+	state.player = Vector2i(7, 5)
+	state.npc_dialogue_active = false
+	state.message = state.catalog.text("explore")
+	state.roaming_npcs.map_id = ""
+	view._reset_walk()
+	view._refresh()

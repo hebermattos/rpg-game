@@ -104,6 +104,20 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then the enemy acts. A victory awards configurable gold. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool contains Mire Slime (50), Thorn Wolf (30) and Stone Beetle (20). The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy values and skill balance remain provisional. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
+### Roaming NPCs
+
+Maps can define up to 16 optional `npcs`. Each has a stable map-local ID, name,
+dialogue, optional atlas sprite and a two-to-32-cell `route`. Patrols move back and
+forth on adjacent walkable non-event tiles; duplicate and overlapping route cells
+are rejected. NPCs wait rather than move onto the party. Approach and move toward
+an NPC to read a short message in the exploration status area without opening a
+menu or requiring any answer. NPCs move on the configured map
+`npc_step_interval_ms` (1200 by default); patrols pause while menus, battles or
+service screens are open. Patrol positions are transient and reset on map entry
+or load. Translate names and dialogue with
+`npc.<map-id>.<npc-id>.name` and `npc.<map-id>.<npc-id>.dialogue`.
+The demo defines two original villagers in Fernbrook Village.
+
 ### Merchant NPCs
 
 A shop event occupies its existing S tile and displays a configurable original NPC sprite.

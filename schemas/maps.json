@@ -357,6 +357,61 @@
           }
         }
       },
+      "npc_step_interval_ms": {
+        "type": "integer",
+        "minimum": 250,
+        "maximum": 10000
+      },
+      "npcs": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "dialogue",
+            "route"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "dialogue": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sprite": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$(?![\\s\\S])"
+            },
+            "route": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 47
+                }
+              }
+            }
+          }
+        }
+      },
       "shops": {
         "type": "array",
         "items": {
