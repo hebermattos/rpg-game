@@ -11,7 +11,7 @@ func _initialize() -> void:
 		for error: String in demo.errors:
 			printerr("Manifest: ", error)
 	_check(demo.ok, "demo loads")
-	_check(demo.data.get("id") == "demo", "demo id")
+	_check(demo.data.get("id") == "last_adventure", "Last Adventure game id")
 	_check(demo.data.get("modules", {}).has("world"), "world module loaded")
 	_check(typeof(demo.data.get("schema_version")) == TYPE_INT, "version normalized")
 	var alternate := Loader.load_manifest("res://tests/fixtures/alternate.json")

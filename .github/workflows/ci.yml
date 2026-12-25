@@ -72,7 +72,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --quit-after 5 | tee "$RUNNER_TEMP/demo.log"
-          grep -F 'Loaded game package: demo' "$RUNNER_TEMP/demo.log"
+          grep -F 'Loaded game package: last_adventure' "$RUNNER_TEMP/demo.log"
 
   increment-version:
     needs: foundation

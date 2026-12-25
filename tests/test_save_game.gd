@@ -36,7 +36,7 @@ func _run() -> void:
 			has_title = true
 	check(has_art, "Demo title includes configured art")
 	check(has_title and main.get_window().title == "Last Adventure", "Game and window use the Last Adventure title")
-	check(main.game_data.id == "demo", "Game identity remains stable for existing saves")
+	check(main.game_data.id == "last_adventure", "Game uses the Last Adventure save identity")
 	main.title_view.start_button.pressed.emit()
 	check(main.party_view != null, "New game opens party selection")
 	main._party_confirmed(main.party_view.roster.snapshot())

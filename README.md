@@ -132,7 +132,7 @@ Prioritize stability and real-device touchscreen verification without expanding 
 
 The Engine CI workflow runs only on pushes to the `main` branch, including merged pull requests. It validates game content and runs engine tests and a demo smoke test, then publishes the next patch version for the tested main revision. It does not build APKs.
 
-The demo is displayed as **Last Adventure** in-game and on Android. The engine project name, legacy Android application ID and game manifest ID remain unchanged to preserve existing installation and save identities. On desktop the window title follows the loaded game manifest.
+The demo is named **Last Adventure** in the Godot project, in-game and on Android. Its game manifest ID is `last_adventure` and its Android application ID is `com.hebermattos.lastadventure`. Earlier development builds with the legacy package ID are separate Android installations; their save files are not migrated. On desktop the window title follows the loaded game manifest.
 
 ### Public test signing
 

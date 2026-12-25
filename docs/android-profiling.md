@@ -14,7 +14,7 @@ Run from the repository root:
 
 ```sh
 mkdir -p build/profiles
-python tools/profile_android.py startup --package com.hebermattos.embervale --samples 5 > build/profiles/startup.json
+python tools/profile_android.py startup --package com.hebermattos.lastadventure --samples 5 > build/profiles/startup.json
 ```
 
 **The startup mode force-stops the selected app before each launch.** Do not
@@ -28,8 +28,8 @@ Start the game manually, then sample memory without restarting at each
 existing gameplay stage:
 
 ```sh
-python tools/profile_android.py sample --package com.hebermattos.embervale --samples 10 > build/profiles/village.json
-python tools/profile_android.py sample --package com.hebermattos.embervale --samples 10 > build/profiles/battle.json
+python tools/profile_android.py sample --package com.hebermattos.lastadventure --samples 10 > build/profiles/village.json
+python tools/profile_android.py sample --package com.hebermattos.lastadventure --samples 10 > build/profiles/battle.json
 ```
 
 Collect separate reports at party selection, village, healer, exterior and
