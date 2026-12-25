@@ -37,14 +37,24 @@
   },
   {
     "id": "cleric_skill_4",
-    "name": "Holy Bolt",
+    "name": "Holy Ward",
     "required_level": 15,
     "combat": {
-      "kind": "damage",
-      "attribute": "magic",
+      "kind": "heal",
+      "attribute": "spirit",
       "bonus": 18,
       "uses": 20,
-      "mp_cost": 11
+      "mp_cost": 11,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "spirit",
+          "bonus": 18,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.6
+        }
+      ]
     }
   },
   {
@@ -56,19 +66,39 @@
       "attribute": "spirit",
       "bonus": 22,
       "uses": 20,
-      "mp_cost": 15
+      "mp_cost": 15,
+      "effects": [
+        {
+          "type": "heal",
+          "attribute": "spirit",
+          "bonus": 22,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.6
+        }
+      ]
     }
   },
   {
     "id": "cleric_skill_6",
-    "name": "Sacred Light",
+    "name": "Resurrection",
     "required_level": 25,
     "combat": {
-      "kind": "damage",
-      "attribute": "magic",
+      "kind": "heal",
+      "attribute": "spirit",
       "bonus": 26,
       "uses": 20,
-      "mp_cost": 20
+      "mp_cost": 20,
+      "effects": [
+        {
+          "type": "revive",
+          "attribute": "spirit",
+          "bonus": 26,
+          "target": "defeated_ally",
+          "hits": 1,
+          "multiplier": 0.65
+        }
+      ]
     }
   },
   {
@@ -80,19 +110,39 @@
       "attribute": "spirit",
       "bonus": 30,
       "uses": 20,
-      "mp_cost": 26
+      "mp_cost": 26,
+      "effects": [
+        {
+          "type": "heal",
+          "attribute": "spirit",
+          "bonus": 30,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.7
+        }
+      ]
     }
   },
   {
     "id": "cleric_skill_8",
-    "name": "Radiance",
+    "name": "Radiant Ward",
     "required_level": 35,
     "combat": {
-      "kind": "damage",
-      "attribute": "magic",
+      "kind": "heal",
+      "attribute": "spirit",
       "bonus": 34,
       "uses": 20,
-      "mp_cost": 33
+      "mp_cost": 33,
+      "effects": [
+        {
+          "type": "shield",
+          "attribute": "spirit",
+          "bonus": 34,
+          "target": "all_allies",
+          "hits": 1,
+          "multiplier": 0.85
+        }
+      ]
     }
   },
   {
@@ -112,11 +162,21 @@
     "name": "Miracle",
     "required_level": 50,
     "combat": {
-      "kind": "damage",
-      "attribute": "magic",
+      "kind": "heal",
+      "attribute": "spirit",
       "bonus": 42,
       "uses": 20,
-      "mp_cost": 50
+      "mp_cost": 50,
+      "effects": [
+        {
+          "type": "revive",
+          "attribute": "spirit",
+          "bonus": 42,
+          "target": "defeated_ally",
+          "hits": 1,
+          "multiplier": 1.4
+        }
+      ]
     }
   }
 ]
