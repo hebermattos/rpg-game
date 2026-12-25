@@ -37,5 +37,8 @@
   },
   "title_music": {
     "$file": "audio/title_music.json"
+  },
+  "exploration_music": {
+    "$file": "audio/exploration_music.json"
   }
 }
