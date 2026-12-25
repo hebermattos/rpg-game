@@ -70,8 +70,15 @@ func _run() -> void:
 	for direction: Vector2i in [Vector2i.UP, Vector2i.UP, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP,
 		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP]:
 		view._move(direction)
-	if view.state.healer.is_empty() or view.panel == null:
+	if view.state.healer.is_empty() or view.panel == null or view.panel.dialogue == null or not view.map_canvas.visible or view.status.visible:
 		printerr("Treatment UI not visible")
+		quit(1)
+		return
+	await process_frame
+	await process_frame
+	var bubble: Control = view.panel.dialogue
+	if bubble.position + bubble.size * 0.5 != Vector2(320, 180) or not Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(Rect2(bubble.position, bubble.size)):
+		printerr("Treatment bubble must remain centered after container layout")
 		quit(1)
 		return
 	var treat := _find_button(view.panel, "Treat Warrior", false)
@@ -119,7 +126,7 @@ func _check_shop_dialogue(view: Control) -> bool:
 	view._move(Vector2i.UP)
 	var yes := _find_button(view.panel, "Yes")
 	var no := _find_button(view.panel, "No")
-	if not state.shop_pending or yes == null or no == null or view.controls.visible or not _has_label(view.panel, "Hello, travelers! Welcome. Would you like to buy something?"):
+	if not state.shop_pending or yes == null or no == null or view.controls.visible or not view.map_canvas.visible or view.panel.dialogue == null or view.status.visible or not _has_label(view.panel, "Hello, travelers! Welcome. Would you like to buy something?"):
 		printerr("Merchant must greet and offer Yes/No before presenting stock")
 		return false
 	if state.player != Vector2i(3, 3) or state.move(Vector2i.DOWN) or state.can_manage_equipment() or state.select_shop_member(0) or state.buy_equipment("iron_sword", "main_hand") or state.sell_equipment("shortbow"):

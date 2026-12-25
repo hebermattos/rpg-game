@@ -194,8 +194,8 @@ func _scene_key() -> String:
 		return "defeat"
 	if state.battle != null or presentation_battle != null:
 		return "battle"
-	if (not state.healer.is_empty() or not state.shop.is_empty()):
-		return "clinic_dialog"
+	if not state.shop.is_empty() and not state.shop_pending:
+		return "shop_inventory"
 	return state.map_id
 
 func _update_transition() -> void:
@@ -244,7 +244,11 @@ func _button(parent: Control, title: String, at: Vector2, dimensions: Vector2, a
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if suspended or menu_open or presentation_battle != null or state.game_over or state.battle != null or (not state.healer.is_empty() or not state.shop.is_empty()):
+	if not suspended and state.npc_dialogue_active and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]:
+		_dismiss_dialogue()
+		get_viewport().set_input_as_handled()
+		return
+	if suspended or state.npc_dialogue_active or menu_open or presentation_battle != null or state.game_over or state.battle != null or (not state.healer.is_empty() or not state.shop.is_empty()):
 		return
 	match event.keycode:
 		KEY_UP, KEY_W: _move(Vector2i.UP)
@@ -255,7 +259,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(direction: Vector2i) -> void:
-	if suspended or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog):
+	if suspended or state.npc_dialogue_active or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog):
 		return
 	facing = direction
 	var old_map := state.map_id
@@ -302,6 +306,10 @@ func _process(delta: float) -> void:
 			set_process(false)
 	else:
 		set_process(false)
+
+func _dismiss_dialogue() -> void:
+	if not suspended and state.dismiss_npc_dialogue():
+		_refresh()
 
 func _heal(slot: int) -> void:
 	if suspended:
@@ -376,12 +384,13 @@ func _refresh() -> void:
 		panel.queue_free()
 		panel = null
 	var party_modal := menu_open or equipment_member >= 0
-	var modal := party_modal or (not state.healer.is_empty() or not state.shop.is_empty()) or state.battle != null or state.game_over
+	var dialogue_open := state.npc_dialogue_active or not state.healer.is_empty() or state.shop_pending
+	var modal := party_modal or dialogue_open or not state.shop.is_empty() or state.battle != null or state.game_over
 	controls.visible = not modal
-	map_canvas.visible = not modal
+	map_canvas.visible = not modal or dialogue_open
 	_update_npc_timer()
-	roster.visible = not party_modal and (modal or not ui.fullscreen_exploration)
-	status.visible = not party_modal
+	roster.visible = not party_modal and not dialogue_open and (modal or not ui.fullscreen_exploration)
+	status.visible = not party_modal and not dialogue_open
 	_resize_exploration()
 	if equipment_member >= 0:
 		_stop_repeat()
@@ -411,13 +420,13 @@ func _refresh() -> void:
 			header.text = _battle_header(state.battle, state.battle.enemy_health)
 		elif (not state.healer.is_empty() or not state.shop.is_empty()):
 			header.text = state.shop.name if not state.shop.is_empty() else ui.text("clinic_header", [state.healer.name])
-		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas)
+		panel.setup(state, ui, _combat, _heal, _close_healer, _restart, _shop_action, _request_title if not title_requested.get_connections().is_empty() else Callable(), atlas, _dismiss_dialogue)
 	_update_transition()
 	_redraw_battle()
 
 func _draw() -> void:
 	draw_rect(ui.rect("canvas"), ui.color("background"))
-	if state.maps.is_empty() or menu_open or equipment_member >= 0 or (ui.fullscreen_exploration and controls != null and controls.visible):
+	if state.maps.is_empty() or menu_open or equipment_member >= 0 or (ui.fullscreen_exploration and map_canvas != null and map_canvas.visible):
 		return
 	draw_rect(ui.rect("sidebar"), ui.color("sidebar"))
 	if not atlas.textures.is_empty():
@@ -560,7 +569,7 @@ func exploration_region() -> Rect2:
 func _resize_exploration() -> void:
 	if map_canvas == null or controls == null or fade_overlay == null:
 		return
-	var fullscreen := ui.fullscreen_exploration and controls.visible
+	var fullscreen := ui.fullscreen_exploration and map_canvas.visible
 	var region := exploration_region() if fullscreen else ui.rect("canvas")
 	if ui.fullscreen_exploration:
 		var map_region := exploration_region()

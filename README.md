@@ -102,7 +102,7 @@ Enable the optional `modules.party` configuration with party size (1–8), front
 
 ### Linked maps, healing and combat
 
-The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. The doctor charges 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then each surviving enemy acts. Victory requires defeating the entire formation and awards the sum of its configured gold and XP. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool includes the original three monsters and additional level-2 formations. The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy values and skill balance remain provisional.
+The optional adventure module requires a party module and defines maps, portal destinations, healers, enemies, starting gold and HP/combat attribute settings. Reserved map tiles: # walls, . floor, P entry point, D portal, H healer, M encounter, S shop. Event tiles require corresponding definitions; portals target walkable ordinary terrain or a spawn. Maps may additionally define lowercase terrain symbols. The demo starts inside Fernbrook Village (level 1), with a paid healer and a south exit to Ember Isle. Enter the village or northeastern Willowbrook City by walking onto its distinct overworld icon. The city leads to the existing market district, clinic, equipment shop and outskirts. Fernbrook’s healer is inside the left cottage; use the door and walk to the doctor, then exit through the interior door. The city clinic also keeps its doctor indoors. Both doctors charge 10 gold per injured character, and healing is individual; full-health characters are not charged. HP and gold persist across transitions. Each living party member can attack or defend, then each surviving enemy acts. Victory requires defeating the entire formation and awards the sum of its configured gold and XP. Fixed encounters remain supported and award gold once; random battles can recur. The outskirts has 5 safe steps after entry and after each victory, then a 15% chance per valid walking step. Its weighted enemy pool includes the original three monsters and additional level-2 formations. The city district and clinic have no random encounter table. Island wilderness rolls a 9% encounter chance after five eligible grace steps, including roads and beaches; only settlement maps and indoor services are encounter-free. Defeat allows restarting the adventure. The starter enemy values and skill balance remain provisional.
 
 Random encounter pool entries may specify `min_zone_level` (default 1) and `allies` (up to eight enemy IDs, including repeated IDs). The primary enemy and allies form a single weighted encounter of up to nine monsters. Entries below the required zone level are excluded before the weighted roll. Enemy definitions optionally specify a nonpositive `level_offset` (default 0), applied to the area level before stat scaling and clamped to level 1. The demo has 24 monsters (12 original entries and 12 additional species introduced across zone levels 1–3); forest formations contain up to three, plains up to four, and mountain formations up to nine weaker swarm members. Each enemy has independent HP and a stable battle slot; players select targets with the battle selector, and the next living target is selected automatically after a kill. The expanded bestiary adds four new encounter leaders per area tier: moss toad, briar imp, bark crawler and duskmoth in the forest; tusk boar, sand scorpion, reed serpent and wind harpy in the plains and city outskirts; granite golem, frost wisp, cliff drake and ash spider in the mountains. Lower-tier encounters remain eligible in higher zones. Existing single-enemy tables and fixed encounters retain their behavior. Open Menu during exploration to inspect the party, manage equipment, save the current adventure, or return to the title screen.
 
@@ -112,10 +112,10 @@ Maps can define up to 16 optional `npcs`. Each has a stable map-local ID, name,
 dialogue, optional atlas sprite and a two-to-32-cell `route`. Patrols move back and
 forth on adjacent walkable non-event tiles; duplicate and overlapping route cells
 are rejected. NPCs wait rather than move onto the party. Approach and move toward
-an NPC to read a short message in the exploration status area without opening a
-menu or requiring any answer. NPCs move on the configured map
+an NPC to read a short message in a centered speech bubble over the map.
+Continue closes the bubble without requiring a conversational answer. NPCs move on the configured map
 `npc_step_interval_ms` (1200 by default); patrols pause while menus, battles or
-service screens are open. Patrol positions are transient and reset on map entry
+service screens or dialogue bubbles are open. Patrol positions are transient and reset on map entry
 or load. Translate names and dialogue with
 `npc.<map-id>.<npc-id>.name` and `npc.<map-id>.<npc-id>.dialogue`.
 The demo defines two original villagers in Fernbrook Village.
@@ -337,3 +337,15 @@ The island terrain artwork is original 16×16 pixel data stored in the demo pale
 and sprites JSON; no external artwork was used. Water, mountain peaks, dense trees,
 walls and roofs are blocking terrain. The static draw cache remains independent
 of per-step actor and camera updates.
+
+### NPC dialogue presentation
+
+Roaming NPC conversations, the merchant greeting and treatment interactions use
+a shared speech-bubble component centered on the logical canvas. Dialogue
+colors, font size and layout are configurable through the presentation pack
+(`dialogue_background`, `dialogue_text`, `dialogue_border`, `dialogue` and
+`healer_dialogue`). The demo uses a black background and white text. The map
+remains visible while movement and NPC patrols pause; Continue dismisses a
+roaming NPC conversation without requiring a reply. Merchant Yes/No choices
+retain the existing stock flow, and the healer accepts individual treatment
+choices in the bubble. Combat and inventory screens are unchanged.

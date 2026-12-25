@@ -121,5 +121,6 @@
   "skill_unlock": "Unlocks at level {0}",
   "skill_unlocked": "Unlocked",
   "skill_locked": "Locked",
-  "enemy_group_appears": "{0} enemies appear!"
+  "enemy_group_appears": "{0} enemies appear!",
+  "dialogue_continue": "Continue"
 }

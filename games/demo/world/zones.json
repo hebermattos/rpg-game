@@ -16,7 +16,8 @@
     "name": "Fernbrook Region",
     "level": 1,
     "maps": [
-      "starter_village"
+      "starter_village",
+      "starter_clinic"
     ]
   }
 ]

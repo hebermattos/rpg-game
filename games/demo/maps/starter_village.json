@@ -5,10 +5,10 @@
     "ttttttttttttttt",
     "t.............t",
     "t.aaa.....aaa.t",
-    "t.aaa.....aaa.t",
+    "t.aDa.....aaa.t",
     "t.............t",
     "t......P......t",
-    "t...H.........t",
+    "t.............t",
     "t.............t",
     "t.............t",
     "tttttttDttttttt"
@@ -37,16 +37,17 @@
       "target_map": "island",
       "target_x": 18,
       "target_y": 16
-    }
-  ],
-  "healers": [
+    },
     {
-      "x": 4,
-      "y": 6,
-      "name": "Healer Elin",
-      "cost": 10
+      "x": 3,
+      "y": 3,
+      "target_map": "starter_clinic",
+      "target_x": 3,
+      "target_y": 5,
+      "sprite": "cottage_1_1"
     }
   ],
+  "healers": [],
   "encounters": [],
   "npc_step_interval_ms": 1200,
   "npcs": [

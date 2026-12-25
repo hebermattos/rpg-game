@@ -121,5 +121,6 @@
   "skill_unlock": "Desbloqueia no nível {0}",
   "skill_unlocked": "Desbloqueada",
   "skill_locked": "Bloqueada",
-  "enemy_group_appears": "{0} inimigos aparecem!"
+  "enemy_group_appears": "{0} inimigos aparecem!",
+  "dialogue_continue": "Continuar"
 }

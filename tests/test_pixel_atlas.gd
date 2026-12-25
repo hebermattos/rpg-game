@@ -91,7 +91,10 @@ func _initialize() -> void:
 				return
 			if entry.sprite.begins_with("cottage_"):
 				cottage_count += 1
-				if State.is_walkable(map, State.tile_in(map.rows, Vector2i(int(entry.x), int(entry.y)))):
+				var cell := Vector2i(int(entry.x), int(entry.y))
+				var symbol := State.tile_in(map.rows, cell)
+				var clinic_door := cell == Vector2i(3, 3) and symbol == "D"
+				if State.is_walkable(map, symbol) and not clinic_door:
 					printerr("Cottage must occupy blocked terrain")
 					quit(1)
 					return

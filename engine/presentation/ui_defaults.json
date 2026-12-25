@@ -20,7 +20,10 @@
     "fade": "#050a0d",
     "legacy_floor": "#415b48",
     "legacy_wall": "#697d67",
-    "legacy_player": "#d7e9ff"
+    "legacy_player": "#d7e9ff",
+    "dialogue_background": "#000000",
+    "dialogue_text": "#FFFFFF",
+    "dialogue_border": "#FFFFFF"
   },
   "font_sizes": {
     "heading": 20,
@@ -34,7 +37,8 @@
     "button": 16,
     "legacy_heading": 21,
     "legacy_direction": 22,
-    "title": 32
+    "title": 32,
+    "dialogue": 16
   },
   "layout": {
     "canvas": [
@@ -432,6 +436,18 @@
       303,
       100,
       44
+    ],
+    "dialogue": [
+      100,
+      90,
+      440,
+      180
+    ],
+    "healer_dialogue": [
+      100,
+      26,
+      440,
+      308
     ]
   },
   "metrics": {

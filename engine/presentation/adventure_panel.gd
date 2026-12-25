@@ -1,14 +1,16 @@
 extends Control
 ## Builds the existing battle, clinic and defeat actions independently of exploration.
 
+const DialogueBubble = preload("res://engine/presentation/dialogue_bubble.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const SkillDetails = preload("res://engine/presentation/skill_details.gd")
 const ItemDetails = preload("res://engine/presentation/item_details.gd")
 const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 const AdventureState = preload("res://engine/adventure/adventure_state.gd")
 var ui: UiSettings
+var dialogue: DialogueBubble
 
-func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable(), atlas: PixelAtlas = null) -> void:
+func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: Callable, close_healer: Callable, restart: Callable, shop_action: Callable = Callable(), title_action: Callable = Callable(), _atlas: PixelAtlas = null, dismiss_dialogue: Callable = Callable()) -> void:
 	ui = settings
 	if state.game_over:
 		_button(ui.text("restart_adventure"), ui.rect("restart").position, ui.rect("restart").size, restart)
@@ -58,8 +60,12 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 					popup.set_item_disabled(i, not battle.can_use(skill))
 				popup.id_pressed.connect(func(i: int) -> void: combat.call("skill:" + skills[i].id))
 				add_child(menu)
+	elif state.npc_dialogue_active:
+		dialogue = _bubble()
+		dialogue.add_message(state.message, true)
+		dialogue.add_choice(dialogue.content, ui.text("dialogue_continue"), dismiss_dialogue)
 	elif state.shop_pending:
-		_shop_greeting(state, shop_action, atlas)
+		_shop_greeting(state, shop_action)
 	elif not state.shop.is_empty():
 		var formation: Dictionary = state.config.get("formation", {})
 		var scroll := ScrollContainer.new()
@@ -121,62 +127,36 @@ func setup(state: AdventureState, settings: UiSettings, combat: Callable, heal: 
 			list.add_child(button)
 		_button(ui.text("shop_leave"), ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, shop_action.bind("leave", ""))
 	else:
+		dialogue = _bubble("healer_dialogue")
+		dialogue.add_message(state.message)
+		dialogue.add_message(ui.text("gold", [state.gold]))
 		var scroll := ScrollContainer.new()
-		ui.place(scroll, "clinic_list")
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		add_child(scroll)
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		dialogue.content.add_child(scroll)
 		var list := VBoxContainer.new()
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(list)
 		for slot in state.members.size():
 			var member := state.members[slot]
-			var button := Button.new()
-			button.text = ui.text("treat", [member.class_name, int(state.healer.cost), int(member.hp), int(member.max_hp)])
-			button.custom_minimum_size.y = 42
-			button.focus_mode = Control.FOCUS_NONE
-			button.pressed.connect(heal.bind(slot))
-			list.add_child(button)
-		_button(ui.text("leave_clinic"), ui.rect("clinic_leave").position, ui.rect("clinic_leave").size, close_healer)
+			dialogue.add_choice(list, ui.text("treat", [member.class_name, int(state.healer.cost), int(member.hp), int(member.max_hp)]), heal.bind(slot))
+		dialogue.add_choice(dialogue.content, ui.text("leave_clinic"), close_healer)
 
-func _shop_greeting(state: AdventureState, action: Callable, atlas: PixelAtlas) -> void:
-	var scroll := ScrollContainer.new()
-	ui.place(scroll, "clinic_list")
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 12)
-	scroll.add_child(column)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	column.add_child(row)
-	if atlas != null:
-		var texture := atlas.texture(state.shop.get("sprite", ""))
-		if texture != null:
-			var portrait := TextureRect.new()
-			portrait.texture = texture
-			portrait.custom_minimum_size = Vector2(88, 88)
-			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			row.add_child(portrait)
-	var greeting := Label.new()
-	greeting.text = state.shop.get("greeting", ui.text("shop_greeting"))
-	greeting.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	greeting.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	greeting.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(greeting)
+func _bubble(layout_key: String = "dialogue") -> DialogueBubble:
+	var bubble := DialogueBubble.new()
+	add_child(bubble)
+	bubble.setup(ui, layout_key)
+	return bubble
+
+func _shop_greeting(state: AdventureState, action: Callable) -> void:
+	dialogue = _bubble()
+	dialogue.add_message(state.shop.name)
+	dialogue.add_message(state.shop.get("greeting", ui.text("shop_greeting")), true)
 	var choices := HBoxContainer.new()
 	choices.add_theme_constant_override("separation", 12)
-	column.add_child(choices)
+	dialogue.content.add_child(choices)
 	for choice: String in ["accept", "decline"]:
-		var button := Button.new()
-		button.text = ui.text("shop_yes" if choice == "accept" else "shop_no")
-		button.custom_minimum_size.y = 44
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui.style_button(button)
-		button.pressed.connect(action.bind(choice, ""))
-		choices.add_child(button)
+		dialogue.add_choice(choices, ui.text("shop_yes" if choice == "accept" else "shop_no"), action.bind(choice, ""))
 
 func _skill_label(skill: Dictionary, battle: RefCounted) -> String:
 	if skill.combat.has("mp_cost"):

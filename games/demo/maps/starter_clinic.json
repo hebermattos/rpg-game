@@ -1,0 +1,51 @@
+{
+  "id": "starter_clinic",
+  "name": "Fernbrook Clinic",
+  "rows": [
+    "#######",
+    "#.....#",
+    "#..H..#",
+    "#.....#",
+    "#.....#",
+    "#..P..#",
+    "###D###"
+  ],
+  "portals": [
+    {
+      "x": 3,
+      "y": 6,
+      "target_map": "starter_village",
+      "target_x": 3,
+      "target_y": 4
+    }
+  ],
+  "healers": [
+    {
+      "x": 3,
+      "y": 2,
+      "name": "Healer Elin",
+      "cost": 10
+    }
+  ],
+  "encounters": [],
+  "theme": "clinic",
+  "layers": {
+    "ground": [
+      {
+        "x": 2,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "sprite": "clinic_rug"
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "sprite": "clinic_rug"
+      }
+    ]
+  }
+}

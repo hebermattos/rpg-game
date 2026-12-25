@@ -28,6 +28,9 @@
       "$file": "maps/starter_village.json"
     },
     {
+      "$file": "maps/starter_clinic.json"
+    },
+    {
       "$file": "maps/island.json"
     }
   ],

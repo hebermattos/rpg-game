@@ -240,5 +240,6 @@
   "enemy.granite_golem.name": "Golem de Granito",
   "enemy.frost_wisp.name": "Fogo-Fátuo Glacial",
   "enemy.cliff_drake.name": "Draco dos Penhascos",
-  "enemy.ash_spider.name": "Aranha de Cinzas"
+  "enemy.ash_spider.name": "Aranha de Cinzas",
+  "map.starter_clinic.name": "Clínica de Fernbrook"
 }

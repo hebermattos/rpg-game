@@ -251,7 +251,7 @@ func advance_npcs() -> bool:
 	return roaming_npcs.advance(player)
 
 func move(direction: Vector2i) -> bool:
-	if not maps.has(map_id) or game_over or battle != null or not healer.is_empty() or not shop.is_empty() or abs(direction.x) + abs(direction.y) != 1:
+	if not maps.has(map_id) or game_over or battle != null or npc_dialogue_active or not healer.is_empty() or not shop.is_empty() or abs(direction.x) + abs(direction.y) != 1:
 		return false
 	var destination := player + direction
 	var symbol := tile_in(current_map().rows, destination)
@@ -263,9 +263,6 @@ func move(direction: Vector2i) -> bool:
 		npc_dialogue_active = true
 		message = catalog.text("npc_speaks", [npc.definition.name, npc.definition.dialogue])
 		return true
-	if npc_dialogue_active:
-		npc_dialogue_active = false
-		message = catalog.text("explore")
 	if symbol == "S":
 		for event: Dictionary in current_map().get("shops", []):
 			if Vector2i(int(event.x), int(event.y)) == destination:
@@ -333,6 +330,13 @@ func _start_group(ids: Array, fixed_key: String = "") -> void:
 		game_over = true
 		battle = null
 		encounter_key = ""
+
+func dismiss_npc_dialogue() -> bool:
+	if not npc_dialogue_active:
+		return false
+	npc_dialogue_active = false
+	message = catalog.text("explore")
+	return true
 
 func heal(slot: int) -> bool:
 	if healer.is_empty() or slot < 0 or slot >= members.size():
@@ -464,7 +468,7 @@ func _refresh_equipment_resources(member: Dictionary) -> void:
 		member.mp = clampi(int(member.mp) + int(member.max_mp) - old_mp, 0, int(member.max_mp))
 
 func can_manage_equipment() -> bool:
-	return battle == null and not game_over and healer.is_empty() and shop.is_empty()
+	return battle == null and not game_over and not npc_dialogue_active and healer.is_empty() and shop.is_empty()
 
 func equip_inventory(member_index: int, slot: String, id: String) -> bool:
 	if not can_manage_equipment() or member_index < 0 or member_index >= members.size():

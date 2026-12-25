@@ -7,5 +7,6 @@
   "turn": 18,
   "direction": 26,
   "portal": 12,
-  "button": 16
+  "button": 16,
+  "dialogue": 16
 }

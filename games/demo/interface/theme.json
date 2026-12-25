@@ -16,5 +16,8 @@
   "feedback_damage": "#fff0bb",
   "feedback_outline": "#19212b",
   "active_turn": "#ffd76c",
-  "fade": "#050a0d"
+  "fade": "#050a0d",
+  "dialogue_background": "#000000",
+  "dialogue_text": "#FFFFFF",
+  "dialogue_border": "#FFFFFF"
 }
