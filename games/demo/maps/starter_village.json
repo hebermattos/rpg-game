@@ -2,26 +2,18 @@
   "id": "starter_village",
   "name": "Fernbrook Village",
   "rows": [
-    "ttttttttttttttt",
-    "t.............t",
-    "t.aaa.....aaa.t",
-    "t.aDa.....aaa.t",
-    "t.............t",
-    "t......P......t",
-    "t.............t",
-    "t.............t",
-    "t.............t",
-    "tttttttDttttttt"
+    "...............",
+    "...............",
+    "..aaa.....aaa..",
+    "..aDa.....aaa..",
+    "...............",
+    ".......P.......",
+    "...............",
+    "...............",
+    "...............",
+    "..............."
   ],
   "terrain": {
-    "t": {
-      "walkable": false,
-      "color": "#244d38",
-      "sprites": [
-        "forest_tree",
-        "island_pines"
-      ]
-    },
     "a": {
       "walkable": false,
       "color": "#52854e",
@@ -31,13 +23,6 @@
     }
   },
   "portals": [
-    {
-      "x": 7,
-      "y": 9,
-      "target_map": "island",
-      "target_x": 18,
-      "target_y": 16
-    },
     {
       "x": 3,
       "y": 3,
@@ -278,5 +263,10 @@
         "sprite": "village_wildflowers"
       }
     ]
+  },
+  "edge_exit": {
+    "target_map": "island",
+    "target_x": 18,
+    "target_y": 16
   }
 }
