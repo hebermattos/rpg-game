@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Loader = preload("res://engine/content/manifest_loader.gd")
 const State = preload("res://engine/adventure/adventure_state.gd")
 const Roster = preload("res://engine/party/party_roster.gd")
@@ -171,7 +173,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(backup)
 	main.queue_free()
-	await process_frame
+	await AudioTeardown.drain(self)
 	print("%d save and title checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

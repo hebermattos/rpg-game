@@ -39,6 +39,7 @@ jobs:
         run: godot --headless --path . --editor --import --quit
       - name: Run engine tests
         run: |
+          set -o pipefail
           failed=0
           for script in \
             tests/test_manifest.gd \
@@ -67,18 +68,27 @@ jobs:
             tests/test_hardening.gd \
           ; do
             echo "::group::$script"
-            if ! godot --headless --path . --script "$script"; then
+            log="$RUNNER_TEMP/$(basename "$script").log"
+            if ! godot --headless --path . --script "$script" 2>&1 | tee "$log"; then
               echo "::error::Failed: $script"
+              failed=1
+            fi
+            if grep -Ei 'ObjectDB.*leaked at exit|Leaked instance:|resources? still in use at exit' "$log"; then
+              echo "::error::Object or resource leak: $script"
               failed=1
             fi
             echo "::endgroup::"
           done
           exit "$failed"
-      - name: Smoke test demo
+      - name: Smoke test demo and audio lifecycle
         run: |
           set -o pipefail
-          godot --headless --path . --quit-after 5 | tee "$RUNNER_TEMP/demo.log"
+          godot --headless --verbose --path . --script tests/test_audio_lifecycle.gd 2>&1 | tee "$RUNNER_TEMP/demo.log"
           grep -F 'Loaded game package: last_adventure' "$RUNNER_TEMP/demo.log"
+          if grep -Ei 'ObjectDB.*leaked at exit|Leaked instance:|resources? still in use at exit' "$RUNNER_TEMP/demo.log"; then
+            echo "::error::Object or resource leak during demo shutdown"
+            exit 1
+          fi
 
   increment-version:
     needs: foundation

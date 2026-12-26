@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Main = preload("res://games/demo/main.tscn")
 const PartyMenu = preload("res://engine/presentation/party_menu.gd")
 const EquipmentPanel = preload("res://engine/presentation/equipment_panel.gd")
@@ -149,7 +151,7 @@ func _run() -> void:
 	action.pressed.emit()
 	check(not view.menu_open and view.state.battle != null, "Exploration controls cannot act during battle")
 	main.queue_free()
-	await process_frame
+	await AudioTeardown.drain(self)
 	print("%d fullscreen exploration and menu checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

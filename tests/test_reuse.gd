@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Loader = preload("res://engine/content/manifest_loader.gd")
 const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const Main = preload("res://games/demo/main.tscn")
@@ -111,6 +113,7 @@ func _run() -> void:
 	other._combat("attack")
 	other._process(0.1)
 	check(other.battle_renderer.arena_rebuilds == arena_count, "Battle animation preserves static background")
-	await process_frame
+	other.queue_free()
+	await AudioTeardown.drain(self)
 	print("%d engine reuse checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

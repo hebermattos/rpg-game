@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Main = preload("res://games/demo/main.tscn")
 const State = preload("res://engine/adventure/adventure_state.gd")
 const Roaming = preload("res://engine/adventure/roaming_npcs.gd")
@@ -193,7 +195,7 @@ func _run() -> void:
 		member.level = 50
 	check(high_state.move(Vector2i.UP) and high_state.zone_level() == 2 and high_state.battle != null and high_state.battle.enemy.level == 2, "High-level party does not raise a low-level zone")
 	main.queue_free()
-	await process_frame
+	await AudioTeardown.drain(self)
 	print("%d island exploration checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

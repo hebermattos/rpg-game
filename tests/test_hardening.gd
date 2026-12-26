@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Reader = preload("res://engine/content/package_reader.gd")
 const StrictJson = preload("res://engine/content/strict_json.gd")
 const Validator = preload("res://engine/content/schema_validator.gd")
@@ -79,6 +81,6 @@ func _run() -> void:
 	state._start_battle("mire_slime")
 	check(state.game_over and state.battle == null, "All-defeated party cannot enter a stuck battle")
 	main.queue_free()
-	await process_frame
+	await AudioTeardown.drain(self)
 	print("%d hardening checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

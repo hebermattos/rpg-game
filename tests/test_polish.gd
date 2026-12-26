@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Main = preload("res://games/demo/main.tscn")
 const Motion = preload("res://engine/presentation/pixel_motion.gd")
 const Atlas = preload("res://engine/presentation/pixel_atlas.gd")
@@ -155,5 +157,6 @@ func _run() -> void:
 	bad.animation.directional_sprites.warrior.up = "missing"
 	check(not Atlas.validate(bad).is_empty(), "Invalid directional sprite rejected")
 	main.queue_free()
+	await AudioTeardown.drain(self)
 	print("%d polish integration checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

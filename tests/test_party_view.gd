@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/support/audio_teardown.gd")
+
 const Main = preload("res://games/demo/main.tscn")
 const AdventureView = preload("res://engine/adventure/adventure_view.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
@@ -108,7 +110,7 @@ func _run() -> void:
 	check(not Localization.validate(invalid).is_empty(), "Runtime rejects unknown translation reference")
 	DirAccess.remove_absolute(main.save_path)
 	main.queue_free()
-	await process_frame
+	await AudioTeardown.drain(self)
 	print("%d party UI and language checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

@@ -46,7 +46,7 @@ godot --headless --path . --script tests/test_periodic_damage.gd
 godot --headless --path . --script tests/test_consumables.gd
 godot --headless --path . --script tests/test_polish.gd
 godot --headless --path . --script tests/test_reuse.gd
-godot --headless --path . --quit-after 5
+godot --headless --verbose --path . --script tests/test_audio_lifecycle.gd
 ```
 
 ## Repository layout
@@ -575,3 +575,15 @@ Optional `presentation.exploration_music` uses the same score format as title mu
 ### Battle music
 
 Optional `presentation.battle_music` uses the shared chiptune score format. The demo uses `audio/battle_music.json`. Combat playback starts from the beginning of each encounter, continues through battle animations, and stops on return to exploration or game over. Exploration resumes from its paused position.
+
+Audio playback is owned by the corresponding view. Godot 4.8's Dummy audio
+driver retires stopped playback references asynchronously. A forced headless
+exit (such as `--quit-after 5`) can report `AudioStreamWAV` and
+`AudioStreamPlaybackWAV` ObjectDB warnings even in a minimal scene. Use the
+audio lifecycle smoke test above instead: it starts the configured main scene,
+cycles through title, exploration and combat, and checks weak references to
+retired playback objects and noncached PCM streams after mixer updates.
+Integration tests destroy their views before allowing the mixer to drain.
+CI treats remaining ObjectDB/resource leak warnings as failures; it does not
+mute audio or ignore warnings. This is headless verification, not an Android
+memory benchmark.
