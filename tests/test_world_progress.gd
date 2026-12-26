@@ -106,6 +106,7 @@ func _run() -> void:
 		recovered.state.gold = 11
 		check(SaveStore.write(path, loaded.data, recovered.state), "Recovered world can be saved again")
 		check(FileAccess.get_file_as_string(SaveStore.backup_path(path)) == first_text, "Damaged generation never replaces the good backup")
+		check(not FileAccess.file_exists(object_path) and not FileAccess.file_exists(object_path + ".mirror"), "Unreachable damaged root and mirror reclaimed after recovery")
 	# Hash integrity alone does not authorize invalid map or encounter IDs.
 	var storage := WorldStore.new(path)
 	var bad := storage.update("", {"unknown_city": ["2:1"]})

@@ -141,19 +141,21 @@ func lookup(root: String, id: String) -> Dictionary:
 
 ## Verify one complete committed generation using depth-first traversal.
 ## Prefix validation prevents misplaced/repeated leaves. No global index is loaded.
-func verify(root: String, visit: Callable) -> bool:
-	return valid_root(root) and (root.is_empty() or _verify_node(root, "", visit))
+func verify(root: String, visit: Callable, visit_node: Callable = Callable()) -> bool:
+	return valid_root(root) and (root.is_empty() or _verify_node(root, "", visit, visit_node))
 
-func _verify_node(hash: String, prefix: String, visit: Callable) -> bool:
+func _verify_node(hash: String, prefix: String, visit: Callable, visit_node: Callable) -> bool:
 	var node := _read_node(hash)
 	if node.is_empty():
+		return false
+	if visit_node.is_valid() and not bool(visit_node.call(hash)):
 		return false
 	if node.has("map"):
 		return node.map.sha256_text().begins_with(prefix) and bool(visit.call(node.map, node.defeated))
 	if prefix.length() >= 64:
 		return false
 	for digit: String in node.children:
-		if not _verify_node(node.children[digit], prefix + digit, visit):
+		if not _verify_node(node.children[digit], prefix + digit, visit, visit_node):
 			return false
 	return true
 

@@ -422,13 +422,24 @@ lose the most recent unsalvageable progress; it does not rewrite the primary
 until the next explicit save.
 
 Complete generation validation has I/O cost proportional to saved progress,
-but traverses it without retaining a global encounter list. Obsolete objects
-are currently retained; safe garbage collection remains a maintenance
-improvement. Pending unsaved changes consume memory proportional to changed
+but traverses it without retaining a global encounter list. After a successful
+checkpoint, the engine automatically marks every object reachable by the
+primary, previous and active roots using temporary disk-backed markers. It
+reclaims up to 128 obsolete object files, mirrors or interrupted object
+temporaries per pass. It never removes a reachable object's published copies,
+unknown files, symbolic links or save headers. Invalid or changed generation
+metadata and incomplete graph validation prevent sweeping. Maintenance is
+best effort; an unsuccessful pass does not invalidate a published save, and
+later successful saves retry it. It runs synchronously with the single slot
+writer, with additional I/O proportional to committed progress and scanned
+directory entries. Android performance has not yet been measured. Save or
+copy the entire slot with the game closed. Pending unsaved changes consume
+memory proportional to changed
 maps, so save periodically during very long sessions. This implementation
 segments the existing permanent state (fixed encounters); future quest and
 persistent NPC state need explicit map-record schemas. See
-[ADR 0027](docs/adr/0027-segmented-world-progress.md), which extends
+[ADR 0028](docs/adr/0028-safe-world-object-maintenance.md) and
+[ADR 0027](docs/adr/0027-segmented-world-progress.md), which extend
 [ADR 0020](docs/adr/0020-recoverable-saves-and-bounded-rewards.md).
 
 The demo title artwork (`games/demo/visuals/title.webp`) is original fantasy artwork

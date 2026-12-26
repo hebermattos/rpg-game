@@ -10,6 +10,7 @@ const Progression = preload("res://engine/party/progression.gd")
 const PartyResources = preload("res://engine/party/party_resources.gd")
 const Currency = preload("res://engine/economy/currency.gd")
 const WorldStore = preload("res://engine/adventure/world_store.gd")
+const WorldCleanup = preload("res://engine/adventure/world_cleanup.gd")
 const VERSION = 2
 const LEGACY_VERSION = 1
 
@@ -80,7 +81,58 @@ static func write(path: String, game: Dictionary, state: State) -> bool:
 	if not _write_atomic(path, encoded):
 		return false
 	state.world_progress.attach(storage, result.root)
+	# Checkpoint publication is final. Maintenance is best effort: a failed
+	# sweep never changes the save outcome or clears unsaved gameplay data.
+	collect_garbage(path, game.id, state)
 	return true
+
+## Read only the generation metadata needed for reachability. Even a header
+## with unusable party data protects its referenced graph. Malformed metadata,
+## unknown formats and unsafe header paths prevent any sweep.
+static func _maintenance_header(path: String, game_id: String, store: WorldStore, optional: bool) -> Dictionary:
+	var parent := DirAccess.open(path.get_base_dir())
+	var name := path.get_file()
+	if parent == null or parent.is_link(name) or parent.dir_exists(name):
+		return {"ok": false}
+	if not parent.file_exists(name):
+		return {"ok": optional, "present": false, "fingerprint": "", "root": ""}
+	var read := Reader.read_json(path, true)
+	if not read.ok or not read.data is Dictionary:
+		return {"ok": false}
+	var data: Dictionary = read.data
+	if data.get("game_id") != game_id or not _integer(data.get("version"), LEGACY_VERSION, VERSION):
+		return {"ok": false}
+	var root := ""
+	if int(data.version) == VERSION:
+		if data.has("defeated") or not data.get("world_root") is String or not store.valid_root(data.world_root):
+			return {"ok": false}
+		root = data.world_root
+	elif data.has("world_root") or not data.get("defeated") is Array:
+		return {"ok": false}
+	return {"ok": true, "present": true, "fingerprint": read.source.sha256_text(), "root": root}
+
+## Slot-scoped maintenance. The active session root is protected even when it
+## is not one of the two currently published generations. Call on the same
+## thread as checkpoint writes; multiple processes writing a slot are not supported.
+static func collect_garbage(path: String, game_id: String, state: State = null, budget: int = WorldCleanup.DELETE_BUDGET) -> Dictionary:
+	var store := WorldStore.new(path)
+	var primary := _maintenance_header(path, game_id, store, false)
+	var backup := _maintenance_header(backup_path(path), game_id, store, true)
+	if not primary.ok or not backup.ok:
+		return {"ok": false, "removed": 0, "limited": false, "reason": "unverified save header"}
+	var roots: Array = [primary.root]
+	if backup.root not in roots:
+		roots.append(backup.root)
+	var active_root := ""
+	if state != null:
+		active_root = state.world_progress.root
+		if not active_root.is_empty() and (state.world_progress.store == null or state.world_progress.store.directory != store.directory):
+			return {"ok": false, "removed": 0, "limited": false, "reason": "active root belongs to another slot"}
+		if active_root not in roots:
+			roots.append(active_root)
+	var unchanged := func() -> bool:
+		return _maintenance_header(path, game_id, store, false) == primary and _maintenance_header(backup_path(path), game_id, store, true) == backup and (state == null or state.world_progress.root == active_root)
+	return WorldCleanup.new(store).collect(roots, unchanged, budget)
 
 static func _write_atomic(path: String, encoded: String) -> bool:
 	if encoded.to_utf8_buffer().size() > Reader.MAX_BYTES:

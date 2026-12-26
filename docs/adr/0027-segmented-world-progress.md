@@ -50,8 +50,9 @@ committed progress with bounded caches and costs I/O proportional to the saved
 progress, not the authored world. The unsaved dirty set grows with changes
 since the last explicit save. Repeated unchanged saves reuse existing objects.
 
-Obsolete and interrupted checkpoint objects are retained for now; safe
-reachability-based garbage collection is a follow-up maintenance task.
+Obsolete and interrupted checkpoint objects were initially retained.
+[ADR 0028](0028-safe-world-object-maintenance.md) adds safe,
+reachability-based maintenance after successful checkpoints.
 Mirrors protect a single damaged copy, not loss of both copies or the device.
 The engine's file flush/rename behavior is not a claim of hardware-level
 power-loss durability. Future persistent quests, NPCs and other map state

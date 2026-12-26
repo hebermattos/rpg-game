@@ -54,6 +54,7 @@ jobs:
             tests/test_exploration_menu.gd \
             tests/test_save_game.gd \
             tests/test_world_progress.gd \
+            tests/test_world_cleanup.gd \
             tests/test_random_encounters.gd \
             tests/test_pixel_atlas.gd \
             tests/test_animation.gd \
