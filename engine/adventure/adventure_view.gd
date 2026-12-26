@@ -3,6 +3,7 @@ extends Control
 
 signal save_requested
 signal title_requested
+signal exit_requested
 
 const ExplorationControls = preload("res://engine/presentation/exploration_controls.gd")
 const AdventureRoster = preload("res://engine/presentation/adventure_roster.gd")
@@ -50,7 +51,7 @@ var controls: ExplorationControls
 var panel: Control
 var equipment_member := -1
 var character_page := "menu"
-var title_dialog: ConfirmationDialog
+var leave_dialog: ConfirmationDialog
 var menu_open := false
 var overlay_buttons: Dictionary:
 	get: return controls.buttons if controls != null else {}
@@ -265,7 +266,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _interact() -> void:
-	if suspended or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog) or not controls.visible:
+	if suspended or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(leave_dialog) or not controls.visible:
 		return
 	_stop_repeat()
 	if state.interact(facing):
@@ -273,7 +274,7 @@ func _interact() -> void:
 		_refresh()
 
 func _move(direction: Vector2i) -> void:
-	if suspended or state.npc_dialogue_active or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(title_dialog):
+	if suspended or state.npc_dialogue_active or presentation_battle != null or menu_open or equipment_member >= 0 or is_instance_valid(leave_dialog):
 		return
 	facing = direction
 	var old_map := state.map_id
@@ -463,7 +464,8 @@ func _refresh() -> void:
 		add_child(panel)
 		panel.setup(state, ui, atlas, _open_character, _close_menu,
 			_request_save if not save_requested.get_connections().is_empty() else Callable(),
-			_request_title if not title_requested.get_connections().is_empty() else Callable())
+			_request_title if not title_requested.get_connections().is_empty() else Callable(),
+			_request_exit if not exit_requested.get_connections().is_empty() else Callable())
 	elif modal:
 		_stop_repeat()
 		panel = AdventurePanel.new()
@@ -506,7 +508,7 @@ func _shop_action(action: String, id: String) -> void:
 	_refresh()
 
 func _open_menu() -> void:
-	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(title_dialog):
+	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(leave_dialog):
 		return
 	_stop_repeat()
 	_reset_walk()
@@ -515,7 +517,7 @@ func _open_menu() -> void:
 	_refresh()
 
 func _close_menu() -> void:
-	if suspended or is_instance_valid(title_dialog):
+	if suspended or is_instance_valid(leave_dialog):
 		return
 	menu_open = false
 	equipment_member = -1
@@ -528,7 +530,7 @@ func _open_equipment(index: int = 0) -> void:
 	_open_member(index, "equipment_menu")
 
 func _open_member(index: int, page: String) -> void:
-	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(title_dialog):
+	if suspended or presentation_battle != null or not state.can_manage_equipment() or is_instance_valid(leave_dialog):
 		return
 	if index < 0 or index >= state.members.size():
 		return
@@ -557,7 +559,7 @@ func _equipment_action(action: String, slot: String, id: String) -> void:
 	_refresh()
 
 func can_save() -> bool:
-	return not suspended and presentation_battle == null and equipment_member < 0 and not is_instance_valid(title_dialog) and state.can_manage_equipment()
+	return not suspended and presentation_battle == null and equipment_member < 0 and not is_instance_valid(leave_dialog) and state.can_manage_equipment()
 
 func _request_save() -> void:
 	if can_save():
@@ -565,16 +567,26 @@ func _request_save() -> void:
 		save_requested.emit()
 
 func _request_title() -> void:
-	if suspended or presentation_battle != null or (not state.game_over and not can_save()) or is_instance_valid(title_dialog):
+	if suspended or presentation_battle != null or (not state.game_over and not can_save()) or is_instance_valid(leave_dialog):
 		return
+	_confirm_leave("title_confirm", "return_title", func(): title_requested.emit())
+
+func _request_exit() -> void:
+	if not menu_open or not can_save() or exit_requested.get_connections().is_empty():
+		return
+	_confirm_leave("exit_confirm", "exit_game", func(): exit_requested.emit())
+
+func _confirm_leave(message_key: String, action_key: String, action: Callable) -> void:
 	_stop_repeat()
 	var dialog := ConfirmationDialog.new()
-	title_dialog = dialog
-	dialog.dialog_text = ui.text("title_confirm")
-	dialog.ok_button_text = ui.text("return_title")
+	leave_dialog = dialog
+	dialog.title = ui.text(action_key)
+	dialog.dialog_text = ui.text(message_key)
+	dialog.ok_button_text = ui.text(action_key)
+	dialog.cancel_button_text = ui.text("cancel")
 	dialog.confirmed.connect(func():
 		if not suspended:
-			title_requested.emit()
+			action.call()
 		dialog.queue_free()
 	)
 	dialog.canceled.connect(dialog.queue_free)

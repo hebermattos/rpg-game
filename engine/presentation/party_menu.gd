@@ -7,7 +7,7 @@ const PixelAtlas = preload("res://engine/presentation/pixel_atlas.gd")
 
 var member_buttons: Array[Button] = []
 
-func setup(state: RefCounted, ui: UiSettings, atlas: PixelAtlas, select_member: Callable, close_menu: Callable, save_game: Callable, return_title: Callable) -> void:
+func setup(state: RefCounted, ui: UiSettings, atlas: PixelAtlas, select_member: Callable, close_menu: Callable, save_game: Callable, return_title: Callable, exit_game: Callable = Callable()) -> void:
 	var gold := Label.new()
 	gold.text = ui.text("gold", [state.gold])
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -34,6 +34,8 @@ func setup(state: RefCounted, ui: UiSettings, atlas: PixelAtlas, select_member: 
 		_button(ui, "save_game", "party_menu_save", save_game)
 	if return_title.is_valid():
 		_button(ui, "return_title", "party_menu_title", return_title)
+	if exit_game.is_valid():
+		_button(ui, "exit_game", "party_menu_exit", exit_game)
 	_button(ui, "menu_close", "party_menu_close", close_menu)
 
 func _add_member(grid: GridContainer, member: Dictionary, index: int, progression: Dictionary, ui: UiSettings, atlas: PixelAtlas, select_member: Callable) -> void:

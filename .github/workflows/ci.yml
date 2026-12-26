@@ -53,6 +53,7 @@ jobs:
             tests/test_island.gd \
             tests/test_adventure_view.gd \
             tests/test_exploration_menu.gd \
+            tests/test_exit_game.gd \
             tests/test_save_game.gd \
             tests/test_world_progress.gd \
             tests/test_world_cleanup.gd \

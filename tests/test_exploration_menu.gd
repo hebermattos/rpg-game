@@ -107,7 +107,7 @@ func _run() -> void:
 	await process_frame
 	for button: Button in view.panel.member_buttons:
 		check(view.get_viewport_rect().encloses(button.get_global_rect()), "Character action is within display")
-	check(_find_button(view.panel, "Save") != null and _find_button(view.panel, "Title") != null and _find_button(view.controls, "Save") == null, "Save and title moved into the party menu")
+	check(_find_button(view.panel, "Save") != null and _find_button(view.panel, "Title") != null and _find_button(view.panel, "Exit game") != null and _find_button(view.controls, "Save") == null, "Save, title and exit are available in the party menu")
 	view._move(Vector2i.RIGHT)
 	check(view.state.player == old_position, "Party menu blocks movement")
 	# Click the card body (not merely emit its button signal).

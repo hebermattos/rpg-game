@@ -8,6 +8,7 @@ const UiSettings = preload("res://engine/presentation/ui_settings.gd")
 const GameLocalization = preload("res://engine/content/game_localization.gd")
 const LanguageView = preload("res://engine/presentation/language_view.gd")
 const TitleView = preload("res://engine/presentation/title_view.gd")
+const AudioShutdown = preload("res://engine/presentation/audio_shutdown.gd")
 const SaveStore = preload("res://engine/adventure/save_store.gd")
 const ManifestLoader = preload("res://engine/content/manifest_loader.gd")
 
@@ -24,6 +25,7 @@ var ui := UiSettings.new()
 var atlas := PixelAtlas.new()
 var app_backgrounded := false
 var focus_lost := false
+var exiting := false
 
 func _notification(what: int) -> void:
 	match what:
@@ -137,6 +139,8 @@ func _clear_active() -> void:
 	language_view = null
 
 func _open_title() -> void:
+	if exiting:
+		return
 	_clear_active()
 	%Status.hide()
 	var art: Texture2D
@@ -223,6 +227,19 @@ func _party_confirmed(members: Array[Dictionary]) -> void:
 	_clear_active()
 	_open_world()
 
+## The exploration menu confirms unsaved progress before requesting exit.
+## Retire the active view and let the audio mixer release its playback objects.
+func _exit_game(view: AdventureView) -> void:
+	if exiting or app_backgrounded or focus_lost or not is_instance_valid(view) or view != active_view:
+		return
+	if not view.menu_open or view.equipment_member >= 0 or view.presentation_battle != null or not view.state.can_manage_equipment():
+		return
+	exiting = true
+	var tree := get_tree()
+	_clear_active()
+	await AudioShutdown.drain(tree)
+	tree.quit()
+
 func _open_world(restored_state: RefCounted = null) -> void:
 	if game_data.modules.has("adventure"):
 		%Status.hide()
@@ -230,6 +247,7 @@ func _open_world(restored_state: RefCounted = null) -> void:
 		_mount(adventure)
 		adventure.save_requested.connect(_save_game)
 		adventure.title_requested.connect(_open_title)
+		adventure.exit_requested.connect(_exit_game.bind(adventure))
 		adventure.setup(game_data.modules.adventure, party, ui, atlas, restored_state)
 		_apply_lifecycle()
 	elif game_data.modules.has("world"):
